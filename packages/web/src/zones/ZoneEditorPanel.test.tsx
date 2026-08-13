@@ -28,7 +28,7 @@ afterEach(() => {
 });
 
 describe("ZoneEditorPanel", () => {
-  it("renders zone editing with the event-sidebar form structure", () => {
+  it("renders zone editing with a multiline name in the event-sidebar form structure", () => {
     zoneEditorActions.create({
       kind: "create",
       calendarId,
@@ -39,9 +39,11 @@ describe("ZoneEditorPanel", () => {
     render(<ZoneEditorPanel />);
 
     expect(screen.getByRole("form", { name: "New zone" })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Zone name" })).toHaveValue(
-      "Focus zone",
-    );
+    const name = screen.getByRole("textbox", { name: "Zone name" });
+    expect(name.tagName).toBe("TEXTAREA");
+    expect(name).toHaveAttribute("rows", "1");
+    expect(name).toHaveClass("whitespace-pre-wrap", "break-words");
+    expect(name).toHaveValue("Focus zone");
     expect(
       screen.getByRole("group", { name: "Zone schedule" }),
     ).toBeInTheDocument();
@@ -49,6 +51,24 @@ describe("ZoneEditorPanel", () => {
       screen.getByRole("group", { name: "Zone color" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+  });
+
+  it("keeps line breaks in a zone name", async () => {
+    const user = userEvent.setup();
+    zoneEditorActions.create({
+      kind: "create",
+      calendarId,
+      start: new Date("2026-05-12T09:00:00.000Z"),
+      end: new Date("2026-05-12T10:00:00.000Z"),
+    });
+    render(<ZoneEditorPanel />);
+    const name = screen.getByRole("textbox", { name: "Zone name" });
+
+    await user.clear(name);
+    await user.type(name, "Deep work{Enter}No interruptions");
+
+    expect(name).toHaveValue("Deep work\nNo interruptions");
+    expect(selectIsZoneEditorOpen(useZoneEditorStore.getState())).toBe(true);
   });
 
   it("closes a new zone editor on Escape", async () => {

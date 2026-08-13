@@ -34,6 +34,7 @@ import {
   shouldDeferEnterToTarget,
 } from "@web/common/utils/form/form.util";
 import { showErrorToast } from "@web/common/utils/toast/error-toast.util";
+import { AutoResizeTextarea } from "@web/components/AutoResizeTextarea/AutoResizeTextarea";
 import { DescriptionEditor } from "@web/components/DescriptionEditor/DescriptionEditor";
 import {
   Focusable,
@@ -400,7 +401,7 @@ export const EventForm: React.FC<GridEventFormProps> = memo(
     /***********
      * Handlers
      **********/
-    const onChangeTitle = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const onChangeTitle = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       patchDraftFields({ title: e.target.value });
     };
 
@@ -444,22 +445,8 @@ export const EventForm: React.FC<GridEventFormProps> = memo(
       }
     };
 
-    const handleTitleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-      if (
-        isDraft &&
-        !isExistingEvent &&
-        e.key === "Enter" &&
-        !e.metaKey &&
-        !e.ctrlKey
-      ) {
-        e.preventDefault();
-        e.stopPropagation();
-        onSubmitForm();
-        return;
-      }
-
+    const handleTitleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) =>
       handleIgnoredKeys(e);
-    };
 
     const onSubmitForm = () => {
       // Belt for the read-only gate above: the Save button doesn't render,
@@ -731,15 +718,8 @@ export const EventForm: React.FC<GridEventFormProps> = memo(
           <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4 [scrollbar-gutter:stable]">
             <TitleActionsRow
               title={
-                <Focusable
+                <AutoResizeTextarea
                   id={EVENT_FORM_TITLE_ID}
-                  Component="input"
-                  className={classNames(
-                    INPUT_RESET_CLASSNAME,
-                    // w-full: an input's intrinsic size-attribute width would
-                    // overflow the sidebar-width form and force horizontal scroll
-                    "w-full bg-transparent font-semibold text-xl",
-                  )}
                   autoFocus
                   disabled={isReadOnly}
                   onChange={onChangeTitle}

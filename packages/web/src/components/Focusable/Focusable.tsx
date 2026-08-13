@@ -34,6 +34,7 @@ export interface Props
   name?: string;
   onChange?: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>;
   placeholder?: string;
+  rows?: number;
   underlineColor?: string;
   value?: string | number | readonly string[];
 }

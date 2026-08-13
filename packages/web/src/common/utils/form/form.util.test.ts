@@ -145,7 +145,8 @@ describe("form.util", () => {
     const mountForm = () => {
       const form = document.createElement("form");
       form.setAttribute("name", ID_EVENT_FORM);
-      const title = document.createElement("input");
+      const title = document.createElement("textarea");
+      title.id = "event-form-title";
       title.name = "Event Title";
       const location = document.createElement("input");
       location.id = "event-form-location";

@@ -271,6 +271,8 @@ describe("EventForm", () => {
     expect(actions.parentElement).toHaveClass("shrink-0");
     expect(row?.firstElementChild?.contains(title)).toBe(true);
     expect(row?.lastElementChild?.contains(actions)).toBe(true);
+    expect(title.tagName).toBe("TEXTAREA");
+    expect(title).toHaveClass("whitespace-pre-wrap", "break-words");
   });
 
   it("renders as a transparent sidebar column with the save footer after the fields", () => {
@@ -1078,7 +1080,7 @@ describe("EventForm", () => {
     expect(eventResult.defaultPrevented).toBe(false);
   });
 
-  it("submits a typed draft title when Enter is pressed", async () => {
+  it("adds a line break instead of submitting a draft title on Enter", async () => {
     const user = userEvent.setup();
     const onSubmit = mock();
 
@@ -1118,15 +1120,10 @@ describe("EventForm", () => {
     const titleField = screen.getByPlaceholderText("Title");
     act(() => titleField.focus());
 
-    await user.type(titleField, "Plan");
-    await user.keyboard("{Enter}");
+    await user.type(titleField, "Plan{Enter}launch");
 
-    expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(onSubmit).toHaveBeenCalledWith(
-      expect.objectContaining({
-        values: expect.objectContaining({ title: "Plan" }),
-      }),
-    );
+    expect(titleField).toHaveValue("Plan\nlaunch");
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("does not submit an existing event title with plain Enter", async () => {

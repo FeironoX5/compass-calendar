@@ -1,4 +1,3 @@
-import classNames from "classnames";
 import fastDeepEqual from "fast-deep-equal/react";
 import {
   type Dispatch,
@@ -18,10 +17,7 @@ import {
   getBrowserTimeZone,
   getTimeOptionByValue,
 } from "@web/common/utils/datetime/web.date.util";
-import {
-  Focusable,
-  INPUT_RESET_CLASSNAME,
-} from "@web/components/Focusable/Focusable";
+import { AutoResizeTextarea } from "@web/components/AutoResizeTextarea/AutoResizeTextarea";
 import { type GridEventDraft } from "@web/events/event-draft.types";
 import {
   createGridEventDraft,
@@ -228,12 +224,7 @@ function ZoneEditor({ state }: { state: OpenZoneEditorState }) {
         <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pb-4 [scrollbar-gutter:stable]">
           <TitleActionsRow
             title={
-              <Focusable
-                Component="input"
-                className={classNames(
-                  INPUT_RESET_CLASSNAME,
-                  "w-full bg-transparent font-semibold text-xl",
-                )}
+              <AutoResizeTextarea
                 aria-label="Zone name"
                 autoFocus
                 maxLength={200}

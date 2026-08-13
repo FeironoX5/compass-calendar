@@ -38,6 +38,7 @@ export const focusEventFormField = (field: EventFormFocusField): boolean => {
   switch (field) {
     case "title":
       return focusFirstMatch([
+        `${EVENT_FORM_SELECTOR} #event-form-title`,
         `${EVENT_FORM_SELECTOR} input[name="Event Title"]`,
       ]);
     case "location":
