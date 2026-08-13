@@ -27,6 +27,9 @@ type StorageKey =
   // S39 A2: client-owned calendar visibility (default visible). Device-local,
   // matching other compass.* prefs — not synced across browsers.
   | "compass.calendars.hidden-ids"
+  // Named snapshots of visible calendars. Device-local like visibility;
+  // switching a set writes its snapshot into hidden-ids.
+  | "compass.calendars.sets"
   // Which calendar new events are created on. Device-local like the rest;
   // an unknown or stale id falls back to the derived default.
   | "compass.calendars.default-id"
@@ -55,6 +58,7 @@ export const STORAGE_KEYS: Record<
   | "DEFAULT_VIEW"
   | "THEME"
   | "HIDDEN_CALENDAR_IDS"
+  | "CALENDAR_SETS"
   | "DEFAULT_CALENDAR_ID"
   | "COLLAPSED_ACCOUNTS"
   | "RECENT_COMMANDS",
@@ -80,6 +84,7 @@ export const STORAGE_KEYS: Record<
   DEFAULT_VIEW: "compass.view.default",
   THEME: "compass.theme",
   HIDDEN_CALENDAR_IDS: "compass.calendars.hidden-ids",
+  CALENDAR_SETS: "compass.calendars.sets",
   DEFAULT_CALENDAR_ID: "compass.calendars.default-id",
   COLLAPSED_ACCOUNTS: "compass.calendars.collapsed-accounts",
   RECENT_COMMANDS: "compass.commands.recent",

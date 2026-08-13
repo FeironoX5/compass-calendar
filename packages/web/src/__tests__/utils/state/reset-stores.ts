@@ -13,6 +13,7 @@ import {
   initialCalendarToolState,
   useCalendarToolStore,
 } from "@web/calendar-tools/calendar-tool.store";
+import { resetCalendarSetsStoreForTests } from "@web/calendars/calendar-sets.store";
 import { resetCalendarVisibilityStoreForTests } from "@web/calendars/calendar-visibility.store";
 import { resetCollapsedAccountsStoreForTests } from "@web/calendars/collapsed-accounts.store";
 import { resetDefaultCalendarStoreForTests } from "@web/calendars/default-calendar.store";
@@ -67,6 +68,7 @@ const storeResets: StoreReset[] = [
   // Storage itself is cleared by resetBrowserState() (test-lifecycle.ts)
   // before this runs; this just resyncs the module-singleton store to match.
   resetCalendarVisibilityStoreForTests,
+  resetCalendarSetsStoreForTests,
   resetDefaultCalendarStoreForTests,
   resetCollapsedAccountsStoreForTests,
   resetRecentCommandsStoreForTests,

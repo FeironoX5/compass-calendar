@@ -22,6 +22,7 @@ import { useConnectedAccountEmails } from "@web/calendars/useDefaultTargetCalend
 import { AccountSectionHeader } from "./AccountSectionHeader";
 import { AnonymousCalendarRow } from "./AnonymousCalendarRow";
 import { CalendarListHeader } from "./CalendarListHeader";
+import { CalendarSetPicker } from "./CalendarSetPicker";
 
 export const CalendarList: FC = () => {
   const { authenticated } = useSession();
@@ -102,6 +103,7 @@ export const CalendarList: FC = () => {
         </p>
       ) : (
         <div className="flex flex-col gap-3">
+          {!isAnonymous ? <CalendarSetPicker calendars={calendars} /> : null}
           {groups.map((group) => (
             <section
               aria-label={`Calendars for ${group.accountEmail}`}

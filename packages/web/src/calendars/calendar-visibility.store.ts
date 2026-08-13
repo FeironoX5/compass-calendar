@@ -49,6 +49,26 @@ export function setCalendarVisibility(
   return saved;
 }
 
+/**
+ * Apply a saved visibility snapshot to the supplied calendars. Hidden ids
+ * outside this calendar universe are preserved, so temporarily inactive or
+ * disconnected calendars keep their previous client-side preference.
+ */
+export function applyCalendarSetVisibility(
+  calendarIds: readonly CalendarId[],
+  visibleCalendarIds: ReadonlySet<string>,
+): boolean {
+  const next = new Set(hiddenIdsStore.get());
+  for (const calendarId of calendarIds) {
+    if (visibleCalendarIds.has(calendarId)) next.delete(calendarId);
+    else next.add(calendarId);
+  }
+
+  const saved = writeHiddenCalendarIds(next);
+  if (saved) hiddenIdsStore.set(next);
+  return saved;
+}
+
 function subscribe(onChange: () => void): () => void {
   const unsubscribeStore = hiddenIdsStore.subscribe(onChange);
   const unsubscribeStorage = subscribeToStorageKey(
