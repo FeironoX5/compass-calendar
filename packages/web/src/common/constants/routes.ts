@@ -10,6 +10,8 @@ export const ROOT_ROUTES = {
   DAY_DATE: "/day/$dateString",
 } as const;
 
+// Safe recovery target for auth/API flows that cannot preserve a return path.
+// Normal app startup goes through `/` and resolves the user's default view.
 export const DEFAULT_CALENDAR_ROUTE = ROOT_ROUTES.WEEK;
 
 // TanStack route *ids* (used for useMatch/useParams `from`), which diverge

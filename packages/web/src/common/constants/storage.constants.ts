@@ -22,6 +22,8 @@ type StorageKey =
   | "compass.theme"
   | "compass.life.preferences"
   | "compass.view.sidebar-open"
+  // View opened by the app's root URL. Device-local like other view prefs.
+  | "compass.view.default"
   // S39 A2: client-owned calendar visibility (default visible). Device-local,
   // matching other compass.* prefs — not synced across browsers.
   | "compass.calendars.hidden-ids"
@@ -50,6 +52,7 @@ export const STORAGE_KEYS: Record<
   | "LIFE_PREFERENCES"
   | "SIDEBAR_WIDTH"
   | "SIDEBAR_OPEN"
+  | "DEFAULT_VIEW"
   | "THEME"
   | "HIDDEN_CALENDAR_IDS"
   | "DEFAULT_CALENDAR_ID"
@@ -74,6 +77,7 @@ export const STORAGE_KEYS: Record<
   LIFE_PREFERENCES: "compass.life.preferences",
   SIDEBAR_WIDTH: "compass.sidebar.width",
   SIDEBAR_OPEN: "compass.view.sidebar-open",
+  DEFAULT_VIEW: "compass.view.default",
   THEME: "compass.theme",
   HIDDEN_CALENDAR_IDS: "compass.calendars.hidden-ids",
   DEFAULT_CALENDAR_ID: "compass.calendars.default-id",

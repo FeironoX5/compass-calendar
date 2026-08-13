@@ -5,6 +5,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createTestRouter } from "@web/__tests__/utils/providers/createTestRouter";
 import { ROOT_ROUTES } from "@web/common/constants/routes";
+import { STORAGE_KEYS } from "@web/common/constants/storage.constants";
 import { afterAll, beforeEach, describe, expect, it, mock } from "bun:test";
 
 const mockNavigate = mock();
@@ -48,6 +49,7 @@ describe("SelectView", () => {
 
   beforeEach(() => {
     mockNavigate.mockClear();
+    localStorage.removeItem(STORAGE_KEYS.DEFAULT_VIEW);
     onToday = mock();
   });
 
@@ -102,7 +104,7 @@ describe("SelectView", () => {
       ).toBeInTheDocument();
     });
 
-    it("orders This Week, Day, Week, and Life options with shortcut hints", async () => {
+    it("orders the view options with stars replacing their shortcut hints", async () => {
       await renderWithRouter("July 2026");
 
       await openDropdown();
@@ -114,14 +116,16 @@ describe("SelectView", () => {
         withinDropdown
           .getAllByRole("option")
           .map((option) => option.textContent),
-      ).toEqual(["This WeekT", "DayD", "WeekW", "LifeL"]);
+      ).toEqual(["This WeekT", "Day", "Week", "Life"]);
 
       const shortcutHints = withinDropdown.getAllByTestId("shortcut-hint");
-      expect(shortcutHints).toHaveLength(4);
+      expect(shortcutHints).toHaveLength(1);
       expect(shortcutHints[0]).toHaveTextContent("T");
-      expect(shortcutHints[1]).toHaveTextContent("D");
-      expect(shortcutHints[2]).toHaveTextContent("W");
-      expect(shortcutHints[3]).toHaveTextContent("L");
+      expect(
+        withinDropdown.getByRole("button", {
+          name: "Week is the default view",
+        }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -179,7 +183,7 @@ describe("SelectView", () => {
         within(screen.getByTestId("view-select-dropdown"))
           .getAllByRole("option")
           .map((option) => option.textContent),
-      ).toEqual(["DayD", "WeekW", "LifeL"]);
+      ).toEqual(["Day", "Week", "Life"]);
     });
 
     it("defaults to Week selected for unknown routes", async () => {
@@ -271,6 +275,48 @@ describe("SelectView", () => {
   });
 
   describe("User Interactions", () => {
+    it("marks Week as the fallback default view", async () => {
+      await renderWithRouter("July 2026");
+      await openDropdown();
+
+      expect(
+        screen.getByRole("button", { name: "Week is the default view" }),
+      ).toHaveAttribute("aria-pressed", "true");
+      expect(
+        screen.getByRole("button", { name: "Set Day as default view" }),
+      ).toHaveAttribute("aria-pressed", "false");
+    });
+
+    it("persists a starred default without navigating or closing", async () => {
+      await renderWithRouter("July 2026");
+      const { user } = await openDropdown();
+
+      await user.click(
+        screen.getByRole("button", { name: "Set Life as default view" }),
+      );
+
+      expect(localStorage.getItem(STORAGE_KEYS.DEFAULT_VIEW)).toBe("life");
+      expect(
+        screen.getByRole("button", { name: "Life is the default view" }),
+      ).toHaveAttribute("aria-pressed", "true");
+      expect(screen.getByTestId("view-select-dropdown")).toBeInTheDocument();
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it("renders the star as a bare icon without padding or a hover plate", async () => {
+      await renderWithRouter("July 2026");
+      await openDropdown();
+
+      const star = screen.getByRole("button", {
+        name: "Week is the default view",
+      });
+      const weekOption = screen.getByRole("option", { name: /^week/i });
+
+      expect(weekOption).toContainElement(star);
+      expect(star.className).not.toMatch(/\bp[trblxy]?-/);
+      expect(star.className).not.toContain("hover:bg-");
+    });
+
     it("navigates to Day route when Day option is clicked", async () => {
       await renderWithRouter("July 2026");
 
@@ -348,28 +394,20 @@ describe("SelectView", () => {
   });
 
   describe("Shortcut Hints", () => {
-    it("displays d shortcut hint for Day option", async () => {
+    it("does not display shortcut hints for starred view options", async () => {
       await renderWithRouter("July 2026");
 
       await openDropdown();
 
       const dayOption = screen.getByRole("option", { name: /^day/i });
-      const shortcutHint = dayOption.querySelector(
-        '[data-testid="shortcut-hint"]',
-      );
-      expect(shortcutHint).toHaveTextContent("D");
-    });
-
-    it("displays w shortcut hint for Week option", async () => {
-      await renderWithRouter("July 2026");
-
-      await openDropdown();
-
       const weekOption = screen.getByRole("option", { name: /^week/i });
-      const shortcutHint = weekOption.querySelector(
-        '[data-testid="shortcut-hint"]',
-      );
-      expect(shortcutHint).toHaveTextContent("W");
+
+      expect(
+        dayOption.querySelector('[data-testid="shortcut-hint"]'),
+      ).toBeNull();
+      expect(
+        weekOption.querySelector('[data-testid="shortcut-hint"]'),
+      ).toBeNull();
     });
 
     it("displays t shortcut hint for the today action", async () => {

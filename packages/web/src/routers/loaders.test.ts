@@ -6,14 +6,15 @@ import {
   isRedirect,
 } from "@tanstack/react-router";
 import { ROOT_ROUTES } from "@web/common/constants/routes";
+import { STORAGE_KEYS } from "@web/common/constants/storage.constants";
 import {
   loadDateParam,
   loadTodayData,
-  redirectToDefaultCalendar,
+  redirectToDefaultView,
   redirectToToday,
   validateWeekDateParam,
 } from "@web/routers/loaders";
-import { describe, expect, it } from "bun:test";
+import { beforeEach, describe, expect, it } from "bun:test";
 
 function getRedirect(fn: () => unknown) {
   try {
@@ -31,6 +32,10 @@ function getRedirect(fn: () => unknown) {
 // running later in the same process.
 function createTestRouter(initialEntries: string[]) {
   const rootRoute = createRootRoute();
+  const lifeRoute = createRoute({
+    getParentRoute: () => rootRoute,
+    path: ROOT_ROUTES.LIFE,
+  });
   const dayRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: ROOT_ROUTES.DAY,
@@ -61,13 +66,14 @@ function createTestRouter(initialEntries: string[]) {
   const rootIndexRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: "/",
-    beforeLoad: redirectToDefaultCalendar,
+    beforeLoad: redirectToDefaultView,
   });
 
   return createRouter({
     routeTree: rootRoute.addChildren([
       dayRoute.addChildren([dayIndexRoute, dayDateRoute]),
       weekRoute.addChildren([weekIndexRoute, weekDateRoute]),
+      lifeRoute,
       rootIndexRoute,
     ]),
     history: createMemoryHistory({ initialEntries }),
@@ -76,6 +82,8 @@ function createTestRouter(initialEntries: string[]) {
 }
 
 describe("router redirects", () => {
+  beforeEach(() => localStorage.removeItem(STORAGE_KEYS.DEFAULT_VIEW));
+
   it("redirects / to the bare week route", async () => {
     const router = createTestRouter(["/"]);
 
@@ -91,6 +99,25 @@ describe("router redirects", () => {
 
     expect(router.state.location.pathname).toBe(ROOT_ROUTES.WEEK);
     expect(router.state.location.search).toEqual({ auth: "google" });
+  });
+
+  it("redirects / to today's date in the stored Day view", async () => {
+    const { dateString } = loadTodayData();
+    localStorage.setItem(STORAGE_KEYS.DEFAULT_VIEW, "day");
+    const router = createTestRouter(["/"]);
+
+    await router.load();
+
+    expect(router.state.location.pathname).toBe(`/day/${dateString}`);
+  });
+
+  it("redirects / to the stored Life view", async () => {
+    localStorage.setItem(STORAGE_KEYS.DEFAULT_VIEW, "life");
+    const router = createTestRouter(["/"]);
+
+    await router.load();
+
+    expect(router.state.location.pathname).toBe(ROOT_ROUTES.LIFE);
   });
 
   it("redirects /day to today's dated day route", async () => {

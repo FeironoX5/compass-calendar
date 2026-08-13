@@ -1,10 +1,8 @@
 import { redirect } from "@tanstack/react-router";
 import { zYearMonthDayString } from "@core/types/type.utils";
 import dayjs, { type Dayjs } from "@core/util/date/dayjs";
-import {
-  DEFAULT_CALENDAR_ROUTE,
-  ROOT_ROUTES,
-} from "@web/common/constants/routes";
+import { ROOT_ROUTES } from "@web/common/constants/routes";
+import { readDefaultView } from "@web/common/storage/default-view.storage";
 
 export interface DayLoaderData {
   // Local-mode, not UTC: dayEventQueryRange formats this to build the day's
@@ -48,9 +46,16 @@ export function redirectToToday(
   });
 }
 
-export function redirectToDefaultCalendar(): never {
+export function redirectToDefaultView(): never {
+  const view = readDefaultView();
+  const route = {
+    day: ROOT_ROUTES.DAY,
+    week: ROOT_ROUTES.WEEK,
+    life: ROOT_ROUTES.LIFE,
+  }[view];
+
   throw redirect({
-    to: DEFAULT_CALENDAR_ROUTE,
+    to: route,
     search: (prev: Record<string, unknown>) => prev,
   });
 }

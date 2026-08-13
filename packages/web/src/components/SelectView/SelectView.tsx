@@ -4,14 +4,18 @@ import {
   useFloating,
   useInteractions,
   useListNavigation,
-  useRole,
 } from "@floating-ui/react";
-import { CaretDownIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, StarIcon } from "@phosphor-icons/react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import classNames from "classnames";
 import { useRef, useState } from "react";
 import { ROOT_ROUTES } from "@web/common/constants/routes";
 import { Z_INDEX_FLOATING_MENU } from "@web/common/constants/web.constants";
+import {
+  type DefaultView,
+  readDefaultView,
+  writeDefaultView,
+} from "@web/common/storage/default-view.storage";
 import { ShortcutKeys } from "@web/components/Shortcuts/ShortcutKeys";
 import { useFloatingLayer } from "@web/shortcuts/floating-layer";
 import {
@@ -28,26 +32,27 @@ interface SelectViewProps {
 export const SelectView = ({ label, onToday }: SelectViewProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [defaultView, setDefaultView] = useState(readDefaultView);
   const location = useLocation();
   const navigate = useNavigate();
   const listRef = useRef<Array<HTMLElement | null>>([]);
   useFloatingLayer("viewSelect", isOpen);
 
-  const getCurrentView = (): "Day" | "Week" | "Life" => {
+  const getCurrentView = (): DefaultView => {
     const pathname = location.pathname;
     if (
       pathname === ROOT_ROUTES.DAY ||
       pathname.startsWith(`${ROOT_ROUTES.DAY}/`)
     ) {
-      return "Day";
+      return "day";
     }
     if (pathname === ROOT_ROUTES.WEEK) {
-      return "Week";
+      return "week";
     }
     if (pathname === ROOT_ROUTES.LIFE) {
-      return "Life";
+      return "life";
     }
-    return "Week";
+    return "week";
   };
 
   const currentView = getCurrentView();
@@ -56,7 +61,7 @@ export const SelectView = ({ label, onToday }: SelectViewProps) => {
     ...(onToday
       ? [
           {
-            label: currentView === "Week" ? "This Week" : "Today",
+            label: currentView === "week" ? "This Week" : "Today",
             view: null,
             key: "t",
             onSelect: onToday,
@@ -65,19 +70,19 @@ export const SelectView = ({ label, onToday }: SelectViewProps) => {
       : []),
     {
       label: VIEW_SHORTCUTS.day.label,
-      view: "Day" as const,
+      view: "day" as const,
       key: VIEW_SHORTCUTS.day.key,
       onSelect: () => navigate({ to: VIEW_SHORTCUTS.day.route }),
     },
     {
       label: VIEW_SHORTCUTS.week.label,
-      view: "Week" as const,
+      view: "week" as const,
       key: VIEW_SHORTCUTS.week.key,
       onSelect: () => navigate({ to: VIEW_SHORTCUTS.week.route }),
     },
     {
       label: LIFE_SHORTCUT.label,
-      view: "Life" as const,
+      view: "life" as const,
       key: LIFE_SHORTCUT.key,
       onSelect: () => navigate({ to: LIFE_SHORTCUT.route }),
     },
@@ -100,8 +105,6 @@ export const SelectView = ({ label, onToday }: SelectViewProps) => {
 
   const click = useClick(context);
   const dismiss = useDismiss(context);
-  const role = useRole(context, { role: "menu" });
-
   const listNavigation = useListNavigation(context, {
     listRef,
     activeIndex,
@@ -110,12 +113,17 @@ export const SelectView = ({ label, onToday }: SelectViewProps) => {
   });
 
   const { getReferenceProps, getFloatingProps, getItemProps } = useInteractions(
-    [click, dismiss, role, listNavigation],
+    [click, dismiss, listNavigation],
   );
 
   const selectOption = (onSelect: () => void) => {
     onSelect();
     setIsOpen(false);
+  };
+
+  const selectDefaultView = (view: DefaultView) => {
+    writeDefaultView(view);
+    setDefaultView(view);
   };
 
   const dropdownId = "view-select-dropdown";
@@ -177,8 +185,8 @@ export const SelectView = ({ label, onToday }: SelectViewProps) => {
           id={dropdownId}
           data-testid="view-select-dropdown"
           className="absolute inset-inline-start-0 top-full mt-1 min-w-[180px] rounded border border-border bg-surface py-1 shadow-lg"
-          role="listbox"
           style={{ zIndex: Z_INDEX_FLOATING_MENU }}
+          role="listbox"
         >
           {options.map((option, index) => {
             const isSelected =
@@ -199,13 +207,47 @@ export const SelectView = ({ label, onToday }: SelectViewProps) => {
                 aria-selected={isSelected}
                 tabIndex={isActive ? 0 : -1}
                 className={classNames(
-                  "c-focus-ring flex w-full cursor-pointer items-center gap-2 whitespace-nowrap px-3 py-2 text-left text-sm transition-colors",
+                  "c-focus-ring flex min-h-11 w-full cursor-pointer items-center gap-2 whitespace-nowrap px-3 text-left text-sm transition-colors",
                   isSelected ? "text-accent" : "text-text-muted",
                   isActive ? "bg-text/10" : "hover:bg-text/10",
                 )}
               >
                 <span>{option.label}</span>
-                <ShortcutKeys keys={option.key} className="ml-auto" />
+                {option.view === null ? (
+                  <ShortcutKeys keys={option.key} className="ml-auto" />
+                ) : (
+                  <button
+                    type="button"
+                    aria-label={
+                      defaultView === option.view
+                        ? `${option.label} is the default view`
+                        : `Set ${option.label} as default view`
+                    }
+                    aria-pressed={defaultView === option.view}
+                    title={
+                      defaultView === option.view
+                        ? `${option.label} is the default view`
+                        : `Open ${option.label} when Compass starts`
+                    }
+                    className={classNames(
+                      "c-focus-ring ml-auto flex shrink-0 rounded-sm leading-none transition-colors",
+                      defaultView === option.view
+                        ? "text-accent"
+                        : "text-text-muted hover:text-text",
+                    )}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      selectDefaultView(option.view);
+                    }}
+                    onKeyDown={(event) => event.stopPropagation()}
+                  >
+                    <StarIcon
+                      size={16}
+                      weight={defaultView === option.view ? "fill" : "regular"}
+                      aria-hidden="true"
+                    />
+                  </button>
+                )}
               </div>
             );
           })}
