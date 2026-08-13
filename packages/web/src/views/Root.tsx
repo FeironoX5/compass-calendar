@@ -4,10 +4,10 @@ import { hasUserEverAuthenticated } from "@web/auth/compass/state/auth.state.uti
 import { UserProvider } from "@web/auth/compass/user/context/UserProvider";
 import { isMobileOS } from "@web/common/utils/device/device.util";
 import { AuthenticatedLayout } from "@web/components/AuthenticatedLayout/AuthenticatedLayout";
+import { BottomToolbar } from "@web/components/BottomToolbar/BottomToolbar";
 import { GlobalShortcutsHost } from "@web/components/CompassProvider/CompassProvider";
 import { DocumentTitle } from "@web/components/DocumentTitle/DocumentTitle";
 import { MobileGate } from "@web/components/MobileGate/MobileGate";
-import { UpNextBanner } from "@web/components/Sidebar/UpNextCard/UpNextBanner";
 import SSEProvider from "@web/sse/provider/SSEProvider";
 import { BackendDownView } from "@web/views/BackendDown/BackendDown";
 
@@ -33,7 +33,7 @@ export const RootView = () => {
       <SSEProvider>
         <GlobalShortcutsHost />
         <DocumentTitle />
-        <UpNextBanner />
+        <BottomToolbar />
         <AuthenticatedLayout />
       </SSEProvider>
     </UserProvider>

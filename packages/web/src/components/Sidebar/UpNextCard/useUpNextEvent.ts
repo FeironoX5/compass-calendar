@@ -47,13 +47,15 @@ export function useUpNextEvent() {
 
   const upNext = nowEvents[0] || upcomingEvents[0];
   const isCurrentEvent = !!nowEvents[0];
-
-  const sourceEvent = upNext
-    ? events.find((candidate) => candidate.id === upNext._id)
-    : undefined;
+  const bannerEvents =
+    nowEvents.length > 0 ? nowEvents : upNext ? [upNext] : [];
 
   const openEventDetails = useCallback(
-    (activity: "gridClick" | "keyboardEdit") => {
+    (
+      activity: "gridClick" | "keyboardEdit",
+      eventId: string | undefined = upNext?._id,
+    ) => {
+      const sourceEvent = events.find((candidate) => candidate.id === eventId);
       if (!sourceEvent) return;
 
       const draft = editGridEventDraft(sourceEvent);
@@ -62,13 +64,23 @@ export function useUpNextEvent() {
       draftActions.startGridDraft({ activity, draft });
       draftActions.setFormOpen(true);
     },
-    [sourceEvent],
+    [events, upNext?._id],
   );
 
+  const sourceEvent = upNext
+    ? events.find((candidate) => candidate.id === upNext._id)
+    : undefined;
   const conferenceUrl =
     sourceEvent?.content.kind === "details"
       ? sourceEvent.content.conference?.url
       : undefined;
 
-  return { now, openEventDetails, upNext, conferenceUrl, isCurrentEvent };
+  return {
+    now,
+    openEventDetails,
+    upNext,
+    bannerEvents,
+    conferenceUrl,
+    isCurrentEvent,
+  };
 }

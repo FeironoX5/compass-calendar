@@ -1,99 +1,193 @@
+import {
+  CaretDownIcon,
+  CaretLeftIcon,
+  CaretRightIcon,
+  CaretUpIcon,
+} from "@phosphor-icons/react";
 import { type FC, useState } from "react";
 import dayjs from "@core/util/date/dayjs";
-import { BANNER_DISMISS_MS } from "@web/common/constants/motion.constants";
-import { Z_INDEX_FLOATING_MENU } from "@web/common/constants/web.constants";
-import { useDismissTransition } from "@web/common/hooks/useDismissTransition";
 import { ShortcutHint } from "@web/components/Shortcuts/ShortcutHint";
 import { useAppShortcutUp } from "@web/shortcuts/useAppShortcut";
 import { formatEventStatus } from "./UpNextCard";
 import { useUpNextEvent } from "./useUpNextEvent";
 
 const MINUTES_BEFORE_START = 2;
+const BANNER_CONTENT_ID = "bottom-toolbar-event-banner-content";
 
 /**
- * A centered banner that surfaces the next timed event when it is about to
- * start, mirroring Vimcal. N opens the event's details; when the event has a
- * meeting link, the primary action switches to V for "Join" instead.
+ * Contextual event section shown above the bottom tool picker. Concurrent
+ * events can be paged without hiding the others, and the section collapses to
+ * a compact strip instead of being dismissed.
  */
 export const UpNextBanner: FC = () => {
-  const { now, openEventDetails, upNext, conferenceUrl, isCurrentEvent } =
+  const { now, openEventDetails, upNext, bannerEvents, isCurrentEvent } =
     useUpNextEvent();
-  const [dismissedId, setDismissedId] = useState<string | undefined>(undefined);
-  const { closing, beginDismiss } = useDismissTransition(BANNER_DISMISS_MS);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [selectedEventId, setSelectedEventId] = useState<string>();
 
   const isWithinWindow =
     Boolean(upNext) &&
     (isCurrentEvent ||
       dayjs(upNext?.startDate).diff(now, "minute", true) <=
         MINUTES_BEFORE_START);
-  const isVisible = isWithinWindow && upNext?._id !== dismissedId;
+  const selectedIndex = bannerEvents.findIndex(
+    (event) => event._id === selectedEventId,
+  );
+  const activeIndex = selectedIndex >= 0 ? selectedIndex : 0;
+  const activeEvent = bannerEvents[activeIndex];
+  const conferenceUrl = activeEvent?.conference?.url;
+  const hasMultipleEvents = bannerEvents.length > 1;
 
-  const openConference = () =>
+  const selectPrevious = () => {
+    const previousIndex =
+      activeIndex === 0 ? bannerEvents.length - 1 : activeIndex - 1;
+    setSelectedEventId(bannerEvents[previousIndex]?._id);
+  };
+  const selectNext = () => {
+    const nextIndex = (activeIndex + 1) % bannerEvents.length;
+    setSelectedEventId(bannerEvents[nextIndex]?._id);
+  };
+  const openConference = () => {
+    if (!conferenceUrl) return;
     window.open(conferenceUrl, "_blank", "noopener,noreferrer");
-
-  // Keeps the banner mounted for one fade-out beat instead of yanking it
-  // instantly.
-  const dismiss = () => {
-    beginDismiss(() => setDismissedId(upNext?._id));
   };
 
-  useAppShortcutUp("N", () => openEventDetails("keyboardEdit"));
+  useAppShortcutUp(
+    "N",
+    () => openEventDetails("keyboardEdit", activeEvent?._id),
+    {
+      enabled: Boolean(activeEvent),
+    },
+  );
   useAppShortcutUp("V", openConference, {
-    enabled: Boolean(conferenceUrl) && isWithinWindow,
+    enabled: Boolean(conferenceUrl) && !isCollapsed,
   });
-  // Only active while the banner itself is showing. Fires alongside any
-  // other Escape handling (e.g. useEscapeToCloseForm closing the event form)
-  // the same way every other Escape shortcut in the app does - Escape is
-  // never scoped to "not while typing" here, matching that convention.
-  useAppShortcutUp("Escape", dismiss, { enabled: isVisible });
+  useAppShortcutUp("Escape", () => setIsCollapsed(true), {
+    enabled: !isCollapsed,
+  });
 
-  if (!isVisible || !upNext) {
+  if (!isWithinWindow || !activeEvent) {
     return null;
   }
 
   const countdown = formatEventStatus(
-    dayjs(upNext.startDate),
-    dayjs(upNext.endDate),
+    dayjs(activeEvent.startDate),
+    dayjs(activeEvent.endDate),
     now,
     isCurrentEvent,
   );
 
-  return (
-    <div
-      aria-atomic="true"
-      className="fixed bottom-6 left-1/2 flex w-72 -translate-x-1/2 starting:translate-y-2 items-center gap-3 rounded-lg border border-border bg-surface-panel/80 px-3 py-2 text-sm text-text starting:opacity-0 shadow-xl backdrop-blur-md transition-all duration-300 ease-out data-closing:opacity-0 motion-reduce:transition-none"
-      data-closing={closing || undefined}
-      role="status"
-      style={{ zIndex: Z_INDEX_FLOATING_MENU }}
-    >
-      <div className="min-w-0 flex-1">
-        <div className="text-text-muted text-xs">{countdown}</div>
-        <div className="flex items-center gap-1.5">
+  if (isCollapsed) {
+    return (
+      <section
+        aria-label={isCurrentEvent ? "Events happening now" : "Upcoming event"}
+        className="border-border border-b"
+      >
+        <button
+          aria-controls={BANNER_CONTENT_ID}
+          aria-expanded="false"
+          aria-label="Expand event banner"
+          className="c-focus-ring flex w-full items-center gap-2 px-3 py-2 text-left text-xs transition-colors hover:bg-surface-overlay"
+          onClick={() => setIsCollapsed(false)}
+          type="button"
+        >
           <span
             aria-hidden
             className="size-1.5 shrink-0 rounded-full bg-accent"
           />
-          <span className="truncate font-medium">{upNext.title}</span>
+          <span className="font-medium text-accent">
+            {isCurrentEvent ? "Now" : "Up next"}
+          </span>
+          <span className="min-w-0 flex-1 truncate text-text-muted">
+            {hasMultipleEvents
+              ? `${bannerEvents.length} concurrent events`
+              : activeEvent.title}
+          </span>
+          <CaretUpIcon aria-hidden size={14} />
+        </button>
+        <div hidden id={BANNER_CONTENT_ID} />
+      </section>
+    );
+  }
+
+  return (
+    <section
+      aria-label={isCurrentEvent ? "Events happening now" : "Upcoming event"}
+      className="flex items-center gap-2.5 border-border border-b px-3 py-2.5"
+    >
+      <div
+        className="flex min-w-0 flex-1 items-center gap-2.5"
+        id={BANNER_CONTENT_ID}
+      >
+        <div aria-atomic="true" aria-live="polite" className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 text-text-muted text-xs">
+            <span>{countdown}</span>
+            {hasMultipleEvents && (
+              <>
+                <span aria-hidden>·</span>
+                <span>
+                  {activeIndex + 1} of {bannerEvents.length}
+                </span>
+              </>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span
+              aria-hidden
+              className="size-1.5 shrink-0 rounded-full bg-accent"
+            />
+            <span className="truncate font-medium text-sm">
+              {activeEvent.title}
+            </span>
+          </div>
         </div>
+
+        {hasMultipleEvents && (
+          <div className="flex shrink-0 items-center rounded-md border border-border bg-surface">
+            <button
+              aria-label="Previous current event"
+              className="c-focus-ring rounded-l-md p-1.5 text-text-muted transition-colors hover:bg-surface-overlay hover:text-text"
+              onClick={selectPrevious}
+              type="button"
+            >
+              <CaretLeftIcon aria-hidden size={13} />
+            </button>
+            <span aria-hidden className="h-4 w-px bg-border" />
+            <button
+              aria-label="Next current event"
+              className="c-focus-ring rounded-r-md p-1.5 text-text-muted transition-colors hover:bg-surface-overlay hover:text-text"
+              onClick={selectNext}
+              type="button"
+            >
+              <CaretRightIcon aria-hidden size={13} />
+            </button>
+          </div>
+        )}
+
+        <button
+          className="c-focus-ring flex shrink-0 items-center gap-1.5 rounded-md bg-accent-secondary px-2 py-1.5 font-medium text-on-accent text-xs transition-colors hover:bg-accent-secondary-hover"
+          onClick={
+            conferenceUrl
+              ? openConference
+              : () => openEventDetails("gridClick", activeEvent._id)
+          }
+          type="button"
+        >
+          {conferenceUrl ? "Join" : "Open"}
+          <ShortcutHint>{conferenceUrl ? "V" : "N"}</ShortcutHint>
+        </button>
       </div>
+
       <button
-        className="c-focus-ring flex shrink-0 items-center gap-1.5 rounded bg-accent-secondary px-2 py-1 font-medium text-on-accent"
-        onClick={
-          conferenceUrl ? openConference : () => openEventDetails("gridClick")
-        }
+        aria-controls={BANNER_CONTENT_ID}
+        aria-expanded="true"
+        aria-label="Collapse event banner"
+        className="c-focus-ring shrink-0 rounded-md p-1.5 text-text-muted transition-colors hover:bg-surface-overlay hover:text-text"
+        onClick={() => setIsCollapsed(true)}
         type="button"
       >
-        {conferenceUrl ? "Join" : "Open"}
-        <ShortcutHint>{conferenceUrl ? "V" : "N"}</ShortcutHint>
+        <CaretDownIcon aria-hidden size={14} />
       </button>
-      <button
-        aria-label="Dismiss"
-        className="c-focus-ring shrink-0 rounded-xs px-1 text-text-muted hover:text-text"
-        onClick={dismiss}
-        type="button"
-      >
-        &times;
-      </button>
-    </div>
+    </section>
   );
 };
