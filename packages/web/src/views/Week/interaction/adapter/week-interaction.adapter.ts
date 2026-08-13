@@ -1,3 +1,4 @@
+import { createMultiselectDragDomController } from "@web/calendar-tools/multiselect-drag.dom";
 import {
   applySmartScroll as applySmartScrollFrame,
   getSavedEventInteractionCursor,
@@ -8,6 +9,7 @@ import {
   createDraftEventMount,
   getResizeHandleEdge,
   hideDraftEventTimeLabel,
+  updateDraftEventDelayLabel,
   updateDraftEventTimeLabel,
 } from "@web/grid/interaction/dom";
 import {
@@ -112,6 +114,9 @@ export const createWeekInteractionAdapter = ({
   let isLayoutRebuildPending = false;
   let layout: WeekLayoutCache | null = null;
   let scrollTop: number | null = null;
+  const multiselectDrag = createMultiselectDragDomController(
+    (eventId) => weekEventRegistry.resolve(eventId, "timed") ?? null,
+  );
 
   const engine: InteractionEngine<
     WeekInteractionTarget,
@@ -463,13 +468,23 @@ export const createWeekInteractionAdapter = ({
           visual: nextEdgeNavigation.visual,
         });
 
+        multiselectDrag.update({
+          primaryEventId: target.event._id!,
+          selectedEventIds: runtime().getSelectedTimedEventIds?.() ?? [],
+          transform: next.visual.transform,
+        });
+
         return {
           draftEvent: {
             ...getDraftEventSize(next.visual),
-            mutate: (node) =>
-              next.event
-                ? updateDraftEventTimeLabel(node, next.event)
-                : hideDraftEventTimeLabel(node),
+            mutate: (node) => {
+              if (!next.event) {
+                hideDraftEventTimeLabel(node);
+                return;
+              }
+              updateDraftEventTimeLabel(node, next.event);
+              updateDraftEventDelayLabel(node, target.event, next.event);
+            },
             transform: next.visual.transform,
           },
           shouldContinue:
@@ -729,6 +744,7 @@ export const createWeekInteractionAdapter = ({
   }
 
   function clearInteractionState() {
+    multiselectDrag.clear();
     layout = null;
     scrollTop = null;
     resetEdgeNavigation();

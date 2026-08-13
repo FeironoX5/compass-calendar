@@ -30,6 +30,7 @@ export interface Props
    * event form).
    */
   disabled?: boolean;
+  maxLength?: number;
   name?: string;
   onChange?: ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>;
   placeholder?: string;

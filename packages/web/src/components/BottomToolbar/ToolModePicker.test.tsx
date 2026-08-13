@@ -9,7 +9,7 @@ afterEach(() => {
 });
 
 describe("ToolModePicker", () => {
-  it("shows Edit, Delay, and Zone with Edit initially selected", () => {
+  it("shows Edit, Multiselect, and Zone with Edit initially selected", () => {
     render(<ToolModePicker />);
 
     expect(
@@ -19,7 +19,7 @@ describe("ToolModePicker", () => {
       "aria-pressed",
       "true",
     );
-    expect(screen.getByRole("button", { name: "Delay" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Multiselect" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
@@ -33,13 +33,13 @@ describe("ToolModePicker", () => {
     const user = userEvent.setup();
     render(<ToolModePicker />);
 
-    await user.click(screen.getByRole("button", { name: "Delay" }));
+    await user.click(screen.getByRole("button", { name: "Multiselect" }));
 
     expect(screen.getByRole("button", { name: "Edit" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
-    expect(screen.getByRole("button", { name: "Delay" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Multiselect" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );

@@ -9,6 +9,10 @@ import {
   initialUserMetadataState,
   useUserMetadataStore,
 } from "@web/auth/state/user-metadata.store";
+import {
+  initialCalendarToolState,
+  useCalendarToolStore,
+} from "@web/calendar-tools/calendar-tool.store";
 import { resetCalendarVisibilityStoreForTests } from "@web/calendars/calendar-visibility.store";
 import { resetCollapsedAccountsStoreForTests } from "@web/calendars/collapsed-accounts.store";
 import { resetDefaultCalendarStoreForTests } from "@web/calendars/default-calendar.store";
@@ -40,10 +44,13 @@ import {
 } from "@web/settings/settings.store";
 import { useThemeStore } from "@web/settings/theme/theme.store";
 import { setWeekInteractionMotionActive } from "@web/views/Week/interaction/state/motion.state";
+import { useZoneEditorStore } from "@web/zones/zone-editor.store";
 
 type StoreReset = () => void;
 
 const storeResets: StoreReset[] = [
+  () => useCalendarToolStore.setState(initialCalendarToolState, true),
+  () => useZoneEditorStore.setState({ kind: "closed" }, true),
   () => useSettingsStore.setState(initialSettingsState, true),
   () => useViewStore.setState(initialViewState, true),
   () => useUserMetadataStore.setState(initialUserMetadataState, true),

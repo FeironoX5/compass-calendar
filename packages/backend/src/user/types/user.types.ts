@@ -10,6 +10,7 @@ export interface Summary_Delete {
   events?: number;
   user?: number;
   sessions?: number;
+  zones?: number;
   superTokensUsers?: number;
   superTokensMappings?: number;
   superTokensMetadata?: number;

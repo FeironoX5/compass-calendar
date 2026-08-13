@@ -39,6 +39,11 @@ import { useSidebarCalendarDate } from "@web/views/Week/hooks/useSidebarCalendar
 import { useToday } from "@web/views/Week/hooks/useToday";
 import { useWeek } from "@web/views/Week/hooks/useWeek";
 import { WeekInteractionCoordinator } from "@web/views/Week/interaction/WeekInteractionCoordinator";
+import { ZoneEditorPanel } from "@web/zones/ZoneEditorPanel";
+import {
+  selectIsZoneEditorOpen,
+  useZoneEditorStore,
+} from "@web/zones/zone-editor.store";
 
 export const WeekView = () => {
   const isSidebarOpen = useViewStore(selectIsSidebarOpen);
@@ -46,6 +51,7 @@ export const WeekView = () => {
   // even when the user keeps it collapsed; their persisted preference is
   // untouched and the panel collapses again when the form closes.
   const isEventDetailsOpen = useDraftStore(selectIsEventFormOpen);
+  const isZoneEditorOpen = useZoneEditorStore(selectIsZoneEditorOpen);
   useSidebarShortcuts();
 
   const { today } = useToday();
@@ -195,7 +201,9 @@ export const WeekView = () => {
           </div>
           <ContextMenuWrapper id="sidebar-context-menu">
             <Draft measurements={measurements} weekProps={weekProps} />
-            <ResizableSidebarPanel isOpen={isSidebarOpen || isEventDetailsOpen}>
+            <ResizableSidebarPanel
+              isOpen={isSidebarOpen || isEventDetailsOpen || isZoneEditorOpen}
+            >
               <Sidebar
                 calendarDate={calendarDate}
                 eventDetails={
@@ -204,6 +212,7 @@ export const WeekView = () => {
                 onSelectDate={goToDateFromSidebar}
                 shortcutSections={shortcutSections}
                 shortcutsViewLabel="Week"
+                zoneDetails={<ZoneEditorPanel />}
               />
             </ResizableSidebarPanel>
           </ContextMenuWrapper>

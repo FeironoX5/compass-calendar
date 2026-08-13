@@ -1,15 +1,18 @@
 import {
   BoundingBoxIcon,
-  ClockCountdownIcon,
   CursorClickIcon,
   type Icon,
+  SelectionAllIcon,
 } from "@phosphor-icons/react";
-import { type FC, useState } from "react";
-
-type ToolMode = "edit" | "delay" | "zone";
+import {
+  type CalendarToolMode,
+  calendarToolActions,
+  selectCalendarToolMode,
+  useCalendarToolStore,
+} from "@web/calendar-tools/calendar-tool.store";
 
 type ToolModeOption = {
-  id: ToolMode;
+  id: CalendarToolMode;
   label: string;
   description: string;
   icon: Icon;
@@ -23,10 +26,10 @@ const TOOL_MODES: ToolModeOption[] = [
     icon: CursorClickIcon,
   },
   {
-    id: "delay",
-    label: "Delay",
-    description: "Select time to shift what follows",
-    icon: ClockCountdownIcon,
+    id: "multiselect",
+    label: "Multiselect",
+    description: "Drag across the timeline to select events",
+    icon: SelectionAllIcon,
   },
   {
     id: "zone",
@@ -36,9 +39,9 @@ const TOOL_MODES: ToolModeOption[] = [
   },
 ];
 
-/** Visual-only calendar tool picker. Timeline behavior remains in Edit mode. */
-export const ToolModePicker: FC = () => {
-  const [selectedMode, setSelectedMode] = useState<ToolMode>("edit");
+/** Selects how an empty-timeline drag is interpreted. */
+export function ToolModePicker() {
+  const selectedMode = useCalendarToolStore(selectCalendarToolMode);
 
   return (
     <fieldset className="flex items-center gap-1 p-1.5">
@@ -52,7 +55,7 @@ export const ToolModePicker: FC = () => {
             aria-pressed={isSelected}
             className="c-focus-ring group flex min-w-0 flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 font-medium text-xs transition-colors hover:bg-surface-overlay aria-pressed:bg-accent aria-pressed:text-on-accent aria-pressed:hover:bg-accent-hover"
             key={mode.id}
-            onClick={() => setSelectedMode(mode.id)}
+            onClick={() => calendarToolActions.setMode(mode.id)}
             title={mode.description}
             type="button"
           >
@@ -68,4 +71,4 @@ export const ToolModePicker: FC = () => {
       })}
     </fieldset>
   );
-};
+}

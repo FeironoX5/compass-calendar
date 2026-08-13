@@ -9,6 +9,10 @@ import {
   useViewStore,
 } from "@web/events/stores/view.store";
 import { type ShortcutOverlaySection } from "@web/shortcuts/shortcuts-overlay.types";
+import {
+  selectIsZoneEditorOpen,
+  useZoneEditorStore,
+} from "@web/zones/zone-editor.store";
 import { useIsNarrowSidebarLayout } from "./hooks/useIsNarrowSidebarLayout";
 import { ShortcutsOverlay } from "./ShortcutsOverlay/ShortcutsOverlay";
 import { SidebarActions } from "./SidebarActions/SidebarActions";
@@ -30,9 +34,11 @@ export function SidebarShell({
   const isNarrowLayout = useIsNarrowSidebarLayout();
   const isSidebarOpen = useViewStore(selectIsSidebarOpen);
   const isEventFormOpen = useDraftStore(selectIsEventFormOpen);
+  const isZoneEditorOpen = useZoneEditorStore(selectIsZoneEditorOpen);
   // Day/Week keep the panel mounted for event details even when the sidebar
   // preference is closed; keep dismiss available for that case too.
-  const showSidebarClose = isNarrowLayout && (isSidebarOpen || isEventFormOpen);
+  const showSidebarClose =
+    isNarrowLayout && (isSidebarOpen || isEventFormOpen || isZoneEditorOpen);
 
   return (
     <aside

@@ -6,6 +6,7 @@ import { TooltipWrapper } from "@web/components/Tooltip/TooltipWrapper";
 interface Props {
   saveText?: string;
   cancelText?: string;
+  disabled?: boolean;
   onSubmit: () => void;
   onCancel?: () => void;
 }
@@ -13,10 +14,13 @@ interface Props {
 export const SaveSection: React.FC<Props> = ({
   saveText = "Save",
   cancelText = "Cancel",
+  disabled = false,
   onSubmit: _onSubmit,
   onCancel,
 }) => {
-  const onSave = useCallback(() => _onSubmit(), [_onSubmit]);
+  const onSave = useCallback(() => {
+    if (!disabled) _onSubmit();
+  }, [_onSubmit, disabled]);
 
   return (
     // Pinned footer bar: EventForm renders this outside its scrollable body,
@@ -29,7 +33,11 @@ export const SaveSection: React.FC<Props> = ({
       )}
 
       <TooltipWrapper onClick={onSave} shortcut={["Mod", "Enter"]}>
-        <SaveButton minWidth={110} aria-keyshortcuts="Meta+Enter">
+        <SaveButton
+          disabled={disabled}
+          minWidth={110}
+          aria-keyshortcuts="Meta+Enter"
+        >
           {saveText}
         </SaveButton>
       </TooltipWrapper>

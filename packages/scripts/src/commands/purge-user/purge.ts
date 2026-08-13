@@ -148,6 +148,9 @@ async function purgeOneUser(
         calendarId: { $in: calendarIds },
       })
     : 0;
+  const zones = await removeMany(dryRun, deps.db.collection(Collections.ZONE), {
+    userId,
+  });
   const calendars = await removeMany(
     dryRun,
     deps.db.collection(Collections.CALENDAR),
@@ -172,6 +175,7 @@ async function purgeOneUser(
 
   return {
     events,
+    zones,
     calendars,
     legacyCalendarLists,
     legacyEvents,

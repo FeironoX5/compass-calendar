@@ -6,4 +6,5 @@ export const Collections = {
   EVENT: IS_DEV ? "_dev.event" : "event",
   OAUTH: IS_DEV ? "_dev.oauth" : "oauth",
   USER: IS_DEV ? "_dev.user" : "user",
+  ZONE: IS_DEV ? "_dev.zone" : "zone",
 };

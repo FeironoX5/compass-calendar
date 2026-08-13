@@ -7,6 +7,9 @@ import {
 } from "react";
 import { YEAR_MONTH_DAY_FORMAT } from "@core/constants/date.constants";
 import { type Dayjs } from "@core/util/date/dayjs";
+import { useCalendarsQuery } from "@web/calendars/calendar.query";
+import { useDefaultTargetCalendar } from "@web/calendars/useDefaultTargetCalendar";
+import { useWeekEventViewModel } from "@web/events/queries/useWeekEventsQuery";
 import { TimedGrid } from "@web/grid/components/TimedGrid";
 import { MainGridBusyPeriods } from "@web/views/Week/components/Grid/MainGrid/MainGridBusyPeriods";
 import { MainGridEvents } from "@web/views/Week/components/Grid/MainGrid/MainGridEvents";
@@ -46,8 +49,16 @@ export const MainGrid: FC<Props> = ({
 }) => {
   const { component } = weekProps;
   const { weekDays } = component;
+  const { data: calendars = [] } = useCalendarsQuery();
+  const defaultCalendarId = useDefaultTargetCalendar(calendars)?.id ?? null;
+  const { events } = useWeekEventViewModel({
+    startOfView: weekProps.query.startOfView,
+    endOfView: weekProps.query.endOfView,
+  });
   const { startTimedDraftCreation } = useTimedGridDraftCreation({
     dateCalcs,
+    defaultCalendarId,
+    events,
     weekProps,
   });
 

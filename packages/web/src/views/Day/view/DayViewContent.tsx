@@ -31,6 +31,11 @@ import { useDateNavigation } from "@web/views/Day/hooks/navigation/useDateNaviga
 import { useDayViewShortcuts } from "@web/views/Day/hooks/shortcuts/useDayViewShortcuts";
 import { focusFirstDayCalendarEvent } from "@web/views/Day/interaction/day-event.focus";
 import { Dedication } from "@web/views/Week/components/Dedication/Dedication";
+import { ZoneEditorPanel } from "@web/zones/ZoneEditorPanel";
+import {
+  selectIsZoneEditorOpen,
+  useZoneEditorStore,
+} from "@web/zones/zone-editor.store";
 
 export const DayViewContent = memo(() => {
   const isSidebarOpen = useViewStore(selectIsSidebarOpen);
@@ -38,6 +43,7 @@ export const DayViewContent = memo(() => {
   // even when the user keeps it collapsed; their persisted preference is
   // untouched and the panel collapses again when the form closes.
   const isEventDetailsOpen = useDraftStore(selectIsEventFormOpen);
+  const isZoneEditorOpen = useZoneEditorStore(selectIsZoneEditorOpen);
   const mainRef = useRef<HTMLDivElement | null>(null);
 
   const dateInView = useDateInView();
@@ -132,13 +138,16 @@ export const DayViewContent = memo(() => {
         </div>
       </div>
 
-      <ResizableSidebarPanel isOpen={isSidebarOpen || isEventDetailsOpen}>
+      <ResizableSidebarPanel
+        isOpen={isSidebarOpen || isEventDetailsOpen || isZoneEditorOpen}
+      >
         <Sidebar
           calendarDate={dateInView}
           eventDetails={<SidebarEventDetails />}
           onSelectDate={navigateToDate}
           shortcutSections={shortcutSections}
           shortcutsViewLabel="Day"
+          zoneDetails={<ZoneEditorPanel />}
         />
       </ResizableSidebarPanel>
     </div>

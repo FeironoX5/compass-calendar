@@ -1,6 +1,11 @@
 import { type FC, type PropsWithChildren, useMemo, useRef } from "react";
 import { type Event } from "@core/types/event.contracts";
 import dayjs from "@core/util/date/dayjs";
+import { shiftSelectedTimedGridEvents } from "@web/calendar-tools/calendar-tool.actions";
+import {
+  calendarToolActions,
+  useCalendarToolStore,
+} from "@web/calendar-tools/calendar-tool.store";
 import { type GridEvent } from "@web/common/types/web.event.types";
 import { type GridScheduleDraft } from "@web/events/event-draft.types";
 import {
@@ -88,6 +93,15 @@ export const WeekInteractionCoordinator: FC<Props> = ({
 
   const openTimedEvent = openClickedGridEvent;
 
+  const handleTimedEventClick = (event: GridEvent) => {
+    if (useCalendarToolStore.getState().mode === "multiselect") {
+      if (event._id) calendarToolActions.setSelectedEventIds([event._id]);
+      return;
+    }
+
+    openTimedEvent(event);
+  };
+
   const openAllDayEvent = openClickedGridEvent;
 
   // Rebuilds the GridEventDraft for a saved event after the modern
@@ -154,20 +168,55 @@ export const WeekInteractionCoordinator: FC<Props> = ({
     updateEvent({ event: result.event }, true, {
       onOptimisticApplied: () => draftActions.discard(),
     });
+
+    if (result.type === "timedDragEnd") {
+      const toolState = useCalendarToolStore.getState();
+      const sourceEvent = timedEventsById.get(result.eventId);
+      if (
+        toolState.mode === "multiselect" &&
+        sourceEvent &&
+        toolState.selectedEventIds.includes(result.eventId)
+      ) {
+        for (const event of shiftSelectedTimedGridEvents({
+          eventsById: timedEventsById,
+          movedEvent: result.event,
+          selectedEventIds: toolState.selectedEventIds,
+          sourceEvent,
+        })) {
+          updateEvent({ event }, true);
+        }
+      }
+    }
   };
 
   runtimeRef.current = {
     getAllDayEventById: (eventId) => allDayEventsById.get(eventId) ?? null,
+    getSelectedTimedEventIds: () => {
+      const state = useCalendarToolStore.getState();
+      return state.mode === "multiselect" ? state.selectedEventIds : [];
+    },
     getTimedEventById: (eventId) => timedEventsById.get(eventId) ?? null,
     getVisibleDays: () => visibleDayKeys,
     isFormOpen: () => state.isFormOpen,
     onClickAllDayEvent: openAllDayEvent,
-    onClickTimedEvent: openTimedEvent,
+    onClickTimedEvent: handleTimedEventClick,
     onCommitAllDayDrag: commitSavedMutation,
     onCommitAllDayResize: commitSavedMutation,
     onCommitTimedDrag: commitSavedMutation,
     onCommitTimedResize: commitSavedMutation,
     onMotionActivation: (target) => {
+      if (
+        target.type === "timedDrag" &&
+        useCalendarToolStore.getState().mode === "multiselect" &&
+        target.event._id
+      ) {
+        const selectedEventIds =
+          useCalendarToolStore.getState().selectedEventIds;
+        if (!selectedEventIds.includes(target.event._id)) {
+          calendarToolActions.setSelectedEventIds([target.event._id]);
+        }
+      }
+
       // Edge navigation replaces the visible query before pointer-up. Retain
       // the canonical source so the destination-week commit can still build
       // its strict mutation input.

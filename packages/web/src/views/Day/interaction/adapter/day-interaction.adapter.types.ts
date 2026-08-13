@@ -40,6 +40,7 @@ export interface DayInteractionAdapterOptions {
 export interface DayInteractionRuntime {
   getAllDayEventById?: (eventId: string) => GridEvent | null;
   getTimedEventById(eventId: string): GridEvent | null;
+  getSelectedTimedEventIds?: () => readonly string[];
   isFormOpen?: () => boolean;
   onClickAllDayEvent?: (event: GridEvent) => void;
   onClickTimedEvent: (event: GridEvent) => void;

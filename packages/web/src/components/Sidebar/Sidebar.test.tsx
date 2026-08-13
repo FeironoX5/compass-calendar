@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { CalendarIdSchema } from "@core/types/domain-primitives";
 import dayjs from "@core/util/date/dayjs";
 import { createStoreWrapper } from "@web/__tests__/render-with-store";
 import {
@@ -6,6 +7,7 @@ import {
   timedGridSchedule,
 } from "@web/events/grid-event-draft.adapter";
 import { draftActions } from "@web/events/stores/draft.store";
+import { zoneEditorActions } from "@web/zones/zone-editor.store";
 import { afterAll, afterEach, describe, expect, it, mock } from "bun:test";
 
 // mock.module is process-wide and not reliably restorable, so - as in
@@ -72,6 +74,31 @@ const sidebarProps = {
 describe("Sidebar", () => {
   afterEach(() => {
     draftActions.discard();
+    zoneEditorActions.close();
+  });
+
+  it("shows zone details in the same body slot as event details", () => {
+    const { wrapper } = createStoreWrapper();
+    const { rerender } = render(
+      <Sidebar {...sidebarProps} zoneDetails={<div>Zone details</div>} />,
+      { wrapper },
+    );
+
+    expect(screen.queryByText("Zone details")).toBeNull();
+    expect(screen.getByText("Calendar picker")).toBeTruthy();
+
+    zoneEditorActions.create({
+      kind: "create",
+      calendarId: CalendarIdSchema.parse("aaaaaaaaaaaaaaaaaaaaaaaa"),
+      start: new Date("2026-05-12T09:00:00.000Z"),
+      end: new Date("2026-05-12T10:00:00.000Z"),
+    });
+    rerender(
+      <Sidebar {...sidebarProps} zoneDetails={<div>Zone details</div>} />,
+    );
+
+    expect(screen.getByText("Zone details")).toBeTruthy();
+    expect(screen.queryByText("Calendar picker")).toBeNull();
   });
 
   it("renders the core sidebar sections", () => {

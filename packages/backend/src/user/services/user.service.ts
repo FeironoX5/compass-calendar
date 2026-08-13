@@ -16,6 +16,7 @@ import { getSyncServiceClient } from "@backend/common/services/sync-service/sync
 import eventService from "@backend/event/services/event.service";
 import { findCanonicalCompassUser } from "@backend/user/queries/user.queries";
 import { type Summary_Delete } from "@backend/user/types/user.types";
+import { zoneRepository } from "@backend/zone/zone.repository";
 
 const logger = Logger("app:user.service");
 
@@ -193,6 +194,9 @@ class UserService {
         // by.
         const events = await eventService.deleteAllByUser(userId, session);
         summary.events = events.deletedCount;
+
+        const zones = await zoneRepository.deleteByUserId(_id, session);
+        summary.zones = zones.deletedCount;
 
         const calendars = await calendarService.deleteAllByUser(
           userId,

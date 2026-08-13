@@ -1,0 +1,74 @@
+import { type CSSProperties } from "react";
+import dayjs from "@core/util/date/dayjs";
+import { getBusyPeriodPosition } from "@web/grid/layout/event.position";
+import {
+  type GridMeasurements,
+  type GridVisibleDate,
+} from "@web/grid/types/grid.types";
+import { type CalendarToolSelection } from "./calendar-tool.store";
+
+interface CalendarToolSelectionBlockProps {
+  columnIndex?: number;
+  measurements: GridMeasurements;
+  selection: CalendarToolSelection;
+  visibleDates: GridVisibleDate[];
+}
+
+export function CalendarToolSelectionBlock({
+  columnIndex,
+  measurements,
+  selection,
+  visibleDates,
+}: CalendarToolSelectionBlockProps) {
+  const position = getBusyPeriodPosition(
+    {
+      start: selection.start.toISOString(),
+      end: selection.end.toISOString(),
+    },
+    { columnIndex, measurements, visibleDates },
+  );
+  const durationMinutes = dayjs(selection.end).diff(
+    dayjs(selection.start),
+    "minute",
+  );
+  const label =
+    selection.kind === "multiselect"
+      ? `Select ${formatDuration(durationMinutes)}`
+      : "New zone";
+
+  const style = {
+    height: position.height,
+    left: position.left,
+    top: position.top,
+    width: position.width,
+    zIndex: 6,
+    ...(selection.kind === "zone"
+      ? {
+          backgroundColor:
+            "color-mix(in srgb, var(--surface) 72%, transparent)",
+          backgroundImage:
+            "repeating-linear-gradient(135deg, color-mix(in srgb, var(--border) 58%, transparent) 0 1px, transparent 1px 7px)",
+        }
+      : {
+          backgroundColor: "color-mix(in srgb, var(--accent) 22%, transparent)",
+        }),
+  } as CSSProperties;
+
+  return (
+    <div
+      aria-label={label}
+      className="pointer-events-none absolute flex min-h-3 select-none items-start justify-end overflow-hidden rounded-xs border border-accent border-dashed px-1.5 py-1 font-semibold text-text-muted text-xs"
+      data-calendar-tool-selection={selection.kind}
+      role="status"
+      style={style}
+    >
+      {label}
+    </div>
+  );
+}
+
+export function formatDuration(minutes: number): string {
+  if (minutes < 60) return `${minutes}m`;
+  if (minutes % 60 === 0) return `${minutes / 60}h`;
+  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
+}

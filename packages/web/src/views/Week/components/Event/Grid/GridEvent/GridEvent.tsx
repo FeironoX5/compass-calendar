@@ -27,6 +27,7 @@ interface Props {
   event: GridEventEntity;
   focusColor?: string | null;
   interactionAttributes?: Record<string, string | undefined>;
+  isSelected?: boolean;
   measurements: Measurements_Grid;
   motionMode?: GridEventMotionMode;
   onEventMouseDown?: (event: GridEventEntity, e: MouseEvent) => void;
@@ -50,6 +51,7 @@ const GridEventBase = (
     event: _event,
     focusColor = null,
     interactionAttributes,
+    isSelected = false,
     measurements,
     motionMode = "idle",
     onEventMouseDown,
@@ -63,7 +65,6 @@ const GridEventBase = (
 
   const isDraft = displayMode === "draft";
   const isDragging = motionMode === "dragging";
-  const isPlaceholder = displayMode === "placeholder";
   const isResizing = motionMode === "resizing";
   const event = _event;
   const isDeck = Boolean(deckLayout);
@@ -86,12 +87,13 @@ const GridEventBase = (
     key: date.format(YEAR_MONTH_DAY_FORMAT),
   }));
   const shouldUseDraftSizing = isDraft && !deckLayout;
+  const shouldUseFullColumnWidth = shouldUseDraftSizing;
   const basePosition = getTimedEventPosition(event, {
-    isDraft: shouldUseDraftSizing,
+    isDraft: Boolean(shouldUseFullColumnWidth),
     measurements,
     visibleDates,
   });
-  const position = shouldUseDraftSizing
+  const position = shouldUseFullColumnWidth
     ? basePosition
     : applyTimedEventDisplayPosition(basePosition, deckLayout);
 
@@ -140,6 +142,7 @@ const GridEventBase = (
       focusColor={focusColor}
       onFocus={isDeck ? () => setIsFocused(true) : undefined}
       interactionAttributes={interactionAttributes}
+      isSelected={isSelected}
       motionMode={motionMode}
       onEventKeyDown={onEventKeyDown}
       onEventMouseDown={handleEventMouseDown}
@@ -159,6 +162,7 @@ export const GridEventMemo = memo(GridEvent, (prev, next) => {
     prev.event === next.event &&
     prev.focusColor === next.focusColor &&
     prev.interactionAttributes === next.interactionAttributes &&
+    prev.isSelected === next.isSelected &&
     prev.measurements === next.measurements &&
     prev.motionMode === next.motionMode &&
     // The visible window can move without the event or measurements changing

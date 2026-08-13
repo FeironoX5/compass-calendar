@@ -4,11 +4,19 @@ import MenuItem from "../ActionsMenu/MenuItem";
 
 interface Props {
   onClick: () => void;
+  subject?: "Event" | "Zone";
 }
 
-export const DeleteMenuButton: React.FC<Props> = ({ onClick }) => {
+export const DeleteMenuButton: React.FC<Props> = ({
+  onClick,
+  subject = "Event",
+}) => {
   return (
-    <MenuItem onClick={onClick} aria-label="Delete Event" tooltip="Delete">
+    <MenuItem
+      onClick={onClick}
+      aria-label={`Delete ${subject}`}
+      tooltip="Delete"
+    >
       <Trash size={16} />
       <span>Delete</span>
     </MenuItem>

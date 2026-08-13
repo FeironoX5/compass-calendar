@@ -28,14 +28,22 @@ interface UseTimedDraftCreationOptions {
   calendarId?: CalendarId | null;
   finishWhenPrimaryButtonReleased?: boolean;
   getStartDate: (point: { x: number; y: number }) => Dayjs;
+  onDragCancel?: () => void;
+  onDragFinish?: (draft: GridEventDraft) => void;
+  onDragPreview?: (draft: GridEventDraft) => void;
   onFinish: (draft: GridEventDraft) => void;
+  shouldOverrideDrag?: () => boolean;
 }
 
 export const useTimedDraftCreation = ({
   calendarId = null,
   finishWhenPrimaryButtonReleased = true,
   getStartDate,
+  onDragCancel,
+  onDragFinish,
+  onDragPreview,
   onFinish,
+  shouldOverrideDrag,
 }: UseTimedDraftCreationOptions) => {
   const isDrafting = useDraftStore(selectIsDrafting);
   const gestureRef = useRef<TimedDraftCreationGesture | null>(null);
@@ -86,6 +94,7 @@ export const useTimedDraftCreation = ({
     let isCancelled = false;
     let isFinished = false;
     let isPreviewStarted = false;
+    const overridesDrag = shouldOverrideDrag?.() ?? false;
 
     const resolveDraftForPointer = (point: { x: number; y: number }) => {
       // Clicks keep the 30-minute default. Once the pointer has moved, the end
@@ -135,6 +144,11 @@ export const useTimedDraftCreation = ({
         return;
       }
 
+      if (hasMoved && overridesDrag) {
+        onDragFinish?.(nextDraft);
+        return;
+      }
+
       onFinish(nextDraft);
     };
 
@@ -143,6 +157,11 @@ export const useTimedDraftCreation = ({
     const previewDraft = (mouseEvent: MouseEvent) => {
       const nextDraft = resolveDraftForPointer(getPointerPoint(mouseEvent));
       if (isCancelled || isFinished) {
+        return;
+      }
+
+      if (overridesDrag) {
+        onDragPreview?.(nextDraft);
         return;
       }
 
@@ -177,6 +196,9 @@ export const useTimedDraftCreation = ({
 
       if (isPreviewStarted) {
         draftActions.discard();
+      }
+      if (hasMoved && overridesDrag) {
+        onDragCancel?.();
       }
     }
 

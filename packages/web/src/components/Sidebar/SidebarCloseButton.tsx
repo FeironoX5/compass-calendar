@@ -8,6 +8,11 @@ import {
 import { viewActions } from "@web/events/stores/view.store";
 import { useCloseEventForm } from "@web/views/Forms/hooks/useCloseEventForm";
 import {
+  selectIsZoneEditorOpen,
+  useZoneEditorStore,
+  zoneEditorActions,
+} from "@web/zones/zone-editor.store";
+import {
   focusSidebarControl,
   SIDEBAR_DISMISS_CONTROL,
   SIDEBAR_TOGGLE_CONTROL,
@@ -23,6 +28,7 @@ import {
 export const SidebarCloseButton: FC = () => {
   const closeEventForm = useCloseEventForm();
   const isEventFormOpen = useDraftStore(selectIsEventFormOpen);
+  const isZoneEditorOpen = useZoneEditorStore(selectIsZoneEditorOpen);
 
   return (
     <TooltipWrapper
@@ -31,6 +37,9 @@ export const SidebarCloseButton: FC = () => {
         viewActions.setSidebarOpen(false);
         if (isEventFormOpen) {
           closeEventForm();
+        }
+        if (isZoneEditorOpen) {
+          zoneEditorActions.close();
         }
         // The header toggle stays mounted; move focus there after this
         // in-sidebar control unmounts.

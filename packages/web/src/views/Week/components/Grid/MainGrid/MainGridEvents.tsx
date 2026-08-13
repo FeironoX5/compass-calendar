@@ -1,4 +1,11 @@
 import { useMemo } from "react";
+import { ZoneListQuerySchema } from "@core/types/zone.contracts";
+import { CalendarToolSelectionBlock } from "@web/calendar-tools/CalendarToolSelectionBlock";
+import {
+  selectCalendarToolSelectedEventIds,
+  selectCalendarToolSelection,
+  useCalendarToolStore,
+} from "@web/calendar-tools/calendar-tool.store";
 import {
   type CalendarCardIdentity,
   isGridEventInteractionReadOnly,
@@ -8,6 +15,7 @@ import {
 } from "@web/calendars/useCalendarLookup";
 import { ID_GRID_EVENTS_TIMED } from "@web/common/constants/web.constants";
 import { type GridEvent } from "@web/common/types/web.event.types";
+import { toUTCOffset } from "@web/common/utils/datetime/web.date.util";
 import { suppressedSeriesIdForDraft } from "@web/events/grid-event-draft.adapter";
 import {
   mergeGridEventWithDraftOverlay,
@@ -31,6 +39,8 @@ import {
   useWeekEventRegistrationRef,
 } from "@web/views/Week/interaction/registry/week-event.registry";
 import { isTimedEventInVisibleDays } from "@web/views/Week/util/week-window.util";
+import { CalendarZoneBlocks } from "@web/zones/CalendarZoneBlocks";
+import { useZonesQuery } from "@web/zones/zone.query";
 import { GridEventMemo } from "../../Event/Grid/GridEvent/GridEvent";
 
 interface Props {
@@ -50,7 +60,20 @@ export const MainGridEvents = ({ measurements, weekProps }: Props) => {
   });
   const draftId = useDraftStore(selectDraftId);
   const gridDraft = useDraftStore(selectGridDraft);
+  const toolSelection = useCalendarToolStore(selectCalendarToolSelection);
+  const selectedEventIds = useCalendarToolStore(
+    selectCalendarToolSelectedEventIds,
+  );
+  const selectedEventIdSet = useMemo(
+    () => new Set(selectedEventIds),
+    [selectedEventIds],
+  );
   const weekDays = weekProps.component.weekDays;
+  const zoneRange = ZoneListQuerySchema.parse({
+    start: toUTCOffset(weekProps.query.startOfView),
+    end: toUTCOffset(weekProps.query.endOfView),
+  });
+  const { data: zones = [] } = useZonesQuery(zoneRange);
   // One lookup build for the whole list (packet 08 step 5) - not per card.
   const calendarLookup = useCalendarLookup();
   // While the user is actively changing a series' recurrence, its saved
@@ -111,6 +134,24 @@ export const MainGridEvents = ({ measurements, weekProps }: Props) => {
 
   return (
     <div id={ID_GRID_EVENTS_TIMED}>
+      <CalendarZoneBlocks
+        measurements={measurements}
+        visibleDates={weekDays.map((date) => ({
+          date,
+          key: date.format("YYYY-MM-DD"),
+        }))}
+        zones={zones}
+      />
+      {toolSelection ? (
+        <CalendarToolSelectionBlock
+          measurements={measurements}
+          selection={toolSelection}
+          visibleDates={weekDays.map((date) => ({
+            date,
+            key: date.format("YYYY-MM-DD"),
+          }))}
+        />
+      ) : null}
       {!isLoadingWeekView &&
         timedEventItemsWithIdentity.map(
           ({ deckLayout, event, calendarIdentity, focusColor, isReadOnly }) => {
@@ -137,6 +178,9 @@ export const MainGridEvents = ({ measurements, weekProps }: Props) => {
                 focusColor={focusColorForDisplay}
                 isPlaceholder={isPlaceholder}
                 isReadOnly={isReadOnly}
+                isSelected={Boolean(
+                  event._id && selectedEventIdSet.has(event._id),
+                )}
                 key={`initial-${event._id}`}
                 measurements={measurements}
                 onEventKeyDown={onEventKeyDown}
@@ -157,6 +201,7 @@ interface MainGridEventItemProps {
   focusColor: string | null;
   isPlaceholder: boolean;
   isReadOnly: boolean;
+  isSelected: boolean;
   measurements: Measurements_Grid;
   onEventKeyDown: (event: GridEvent) => void;
   onOpenReadOnlyDetails: (event: GridEvent) => void;
@@ -170,6 +215,7 @@ const MainGridEventItem = ({
   focusColor,
   isPlaceholder,
   isReadOnly,
+  isSelected,
   measurements,
   onEventKeyDown,
   onOpenReadOnlyDetails,
@@ -216,6 +262,7 @@ const MainGridEventItem = ({
       focusColor={focusColor}
       interactionAttributes={interactionAttributes}
       measurements={measurements}
+      isSelected={isSelected}
       onEventKeyDown={isReadOnly ? onOpenReadOnlyDetails : onEventKeyDown}
       onEventMouseDown={onEventMouseDown}
       ref={registrationRef}

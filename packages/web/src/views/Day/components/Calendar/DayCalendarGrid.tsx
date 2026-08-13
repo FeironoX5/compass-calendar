@@ -335,6 +335,8 @@ export function DayCalendarGrid() {
 
   const { startTimedDraftCreation } = useDayTimedDraftCreation({
     dateCalcs,
+    defaultCalendarId: defaultTargetCalendarId,
+    events: dayEvents,
     onOpenDraft: openGridDraftForm,
   });
   const getCalendarAtX = useCallback(
@@ -408,6 +410,7 @@ export function DayCalendarGrid() {
           visibleDates={visibleDates}
         />
         <DayCalendarTimedEventsLayer
+          calendarColumnIndexById={calendarColumnIndexById}
           events={displayedTimedEvents}
           getCalendarColumnIndex={getCalendarColumnIndex}
           isDisplayedEvent={isDisplayedEvent}

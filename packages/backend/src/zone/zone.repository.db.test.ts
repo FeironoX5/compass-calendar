@@ -1,0 +1,77 @@
+import { ObjectId } from "mongodb";
+import { DateTimeSchema } from "@core/types/domain-primitives";
+import { ZoneListQuerySchema } from "@core/types/zone.contracts";
+import {
+  cleanupCollections,
+  cleanupTestDb,
+  setupTestDb,
+} from "@backend/__tests__/helpers/mock.db.setup";
+import { ZoneRecordSchema } from "./zone.record";
+import { zoneRepository } from "./zone.repository";
+import { afterAll, beforeEach, describe, expect, it } from "bun:test";
+
+const range = ZoneListQuerySchema.parse({
+  start: DateTimeSchema.parse("2026-08-13T00:00:00.000Z"),
+  end: DateTimeSchema.parse("2026-08-14T00:00:00.000Z"),
+});
+
+const recordFor = (userId: ObjectId) =>
+  ZoneRecordSchema.parse({
+    _id: new ObjectId(),
+    userId,
+    calendarId: new ObjectId(),
+    title: "Deep work",
+    color: "blue",
+    schedule: {
+      kind: "timed",
+      start: new Date("2026-08-13T09:00:00.000Z"),
+      end: new Date("2026-08-13T11:00:00.000Z"),
+      timeZone: "Europe/Moscow",
+    },
+    recurrence: { kind: "series", rules: ["RRULE:FREQ=WEEKLY;BYDAY=TH"] },
+    createdAt: new Date("2026-08-01T00:00:00.000Z"),
+    updatedAt: null,
+  });
+
+describe("ZoneRepository", () => {
+  beforeEach(() => setupTestDb(import.meta.url));
+  beforeEach(cleanupCollections);
+  afterAll(cleanupTestDb);
+
+  it("persists local zone fields and isolates them by owner", async () => {
+    const owner = new ObjectId();
+    const otherUser = new ObjectId();
+    const record = recordFor(owner);
+    await zoneRepository.create(record);
+
+    const owned = await zoneRepository.list(owner, range);
+    const hidden = await zoneRepository.list(otherUser, range);
+
+    expect(owned).toHaveLength(1);
+    expect(owned[0]).toMatchObject({
+      title: "Deep work",
+      color: "blue",
+      recurrence: { kind: "series" },
+    });
+    expect(hidden).toEqual([]);
+  });
+
+  it("replaces and deletes only an owned zone", async () => {
+    const owner = new ObjectId();
+    const record = recordFor(owner);
+    await zoneRepository.create(record);
+
+    const updated = await zoneRepository.replace(record._id, owner, {
+      calendarId: record.calendarId,
+      title: "Exercise",
+      color: "coral",
+      schedule: record.schedule,
+      recurrence: { kind: "single" },
+      updatedAt: new Date("2026-08-13T12:00:00.000Z"),
+    });
+
+    expect(updated?.title).toBe("Exercise");
+    expect(await zoneRepository.delete(record._id, new ObjectId())).toBe(false);
+    expect(await zoneRepository.delete(record._id, owner)).toBe(true);
+  });
+});

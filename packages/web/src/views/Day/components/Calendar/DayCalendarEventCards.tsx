@@ -29,6 +29,7 @@ interface DayEventCardProps {
   isActiveDraft: boolean;
   isPlaceholder: boolean;
   isReadOnly: boolean;
+  isSelected?: boolean;
   measurements: GridMeasurements;
   onOpenEvent: (event: GridEvent) => void;
   visibleDates: GridVisibleDate[];
@@ -118,6 +119,7 @@ export const DayTimedCalendarEvent = ({
   isActiveDraft,
   isPlaceholder,
   isReadOnly,
+  isSelected = false,
   measurements,
   onOpenEvent,
   visibleDates,
@@ -184,7 +186,7 @@ export const DayTimedCalendarEvent = ({
       event={event}
       focusColor={focusColor}
       interactionAttributes={interactionAttributes}
-      isSelected={isActiveDraft}
+      isSelected={isActiveDraft || isSelected}
       motionMode="idle"
       onBlur={isDeck ? () => setIsFocused(false) : undefined}
       onEventKeyDown={onOpenEvent}

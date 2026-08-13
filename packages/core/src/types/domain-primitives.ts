@@ -18,6 +18,9 @@ export const EventIdSchema = z
   .brand<"EventId">();
 export type EventId = z.infer<typeof EventIdSchema>;
 
+export const ZoneIdSchema = ObjectIdStringSchema.brand<"ZoneId">();
+export type ZoneId = z.infer<typeof ZoneIdSchema>;
+
 export const CalendarIdSchema = ObjectIdStringSchema.brand<"CalendarId">();
 export type CalendarId = z.infer<typeof CalendarIdSchema>;
 

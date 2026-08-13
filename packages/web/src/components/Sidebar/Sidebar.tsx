@@ -1,10 +1,15 @@
-import { type HTMLAttributes, type ReactNode } from "react";
+import { type HTMLAttributes, type ReactNode, useEffect } from "react";
 import { type Dayjs } from "@core/util/date/dayjs";
 import {
   selectIsEventFormOpen,
   useDraftStore,
 } from "@web/events/stores/draft.store";
 import { type ShortcutOverlaySection } from "@web/shortcuts/shortcuts-overlay.types";
+import {
+  selectIsZoneEditorOpen,
+  useZoneEditorStore,
+  zoneEditorActions,
+} from "@web/zones/zone-editor.store";
 import { CalendarList } from "./CalendarList/CalendarList";
 import { MonthPicker } from "./MonthPicker/MonthPicker";
 import { SidebarShell } from "./SidebarShell";
@@ -19,6 +24,8 @@ export interface SidebarProps extends HTMLAttributes<HTMLDivElement> {
    * editing always happens in the sidebar.
    */
   eventDetails?: ReactNode;
+  /** Zone-details form rendered in the same sidebar slot as event details. */
+  zoneDetails?: ReactNode;
   monthsShown?: number;
   onSelectDate: (date: Dayjs) => void;
   shortcutSections: ShortcutOverlaySection[];
@@ -32,10 +39,19 @@ export function Sidebar({
   onSelectDate,
   shortcutSections,
   shortcutsViewLabel,
+  zoneDetails,
   ...props
 }: SidebarProps) {
   const isEventFormOpen = useDraftStore(selectIsEventFormOpen);
   const showEventDetails = Boolean(eventDetails) && isEventFormOpen;
+  const isZoneEditorOpen = useZoneEditorStore(selectIsZoneEditorOpen);
+  const showZoneDetails = Boolean(zoneDetails) && isZoneEditorOpen;
+
+  useEffect(() => {
+    if (isEventFormOpen && isZoneEditorOpen) {
+      zoneEditorActions.close();
+    }
+  }, [isEventFormOpen, isZoneEditorOpen]);
 
   return (
     <SidebarShell
@@ -51,6 +67,13 @@ export function Sidebar({
           className="flex min-h-0 flex-1 flex-col"
         >
           {eventDetails}
+        </section>
+      ) : showZoneDetails ? (
+        <section
+          aria-label="Zone details"
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          {zoneDetails}
         </section>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pb-5 [scrollbar-gutter:stable]">

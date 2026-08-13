@@ -21,6 +21,7 @@ import { EventRoutes } from "@backend/event/event.routes.config";
 import { HealthRoutes } from "@backend/health/health.routes.config";
 import { EventsRoutes } from "@backend/servers/sse/events-stream.routes.config";
 import { UserRoutes } from "@backend/user/user.routes.config";
+import { ZoneRoutes } from "@backend/zone/zone.routes.config";
 
 export const initExpressServer = () => {
   /* Express Configuration */
@@ -54,6 +55,7 @@ export const initExpressServer = () => {
   routes.push(new EventRoutes(app));
   routes.push(new EventsRoutes(app));
   routes.push(new CalendarRoutes(app));
+  routes.push(new ZoneRoutes(app));
 
   app.use(supertokensErrorHandler()); // Keep this after routes
 

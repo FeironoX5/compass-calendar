@@ -1,3 +1,4 @@
+import { formatEventDragDelay } from "@web/calendar-tools/multiselect-drag.dom";
 import { ZIndex } from "@web/common/constants/web.constants";
 import { type GridEvent } from "@web/common/types/web.event.types";
 import { getTimesLabel } from "@web/common/utils/datetime/web.date.util";
@@ -23,6 +24,7 @@ export const EVENT_RESIZE_HANDLE_ATTRIBUTE =
   "data-calendar-event-resize-handle";
 export const EVENT_TIME_LABEL_ATTRIBUTE = "data-calendar-event-time-label";
 export const EVENT_TIME_LABEL_SELECTOR = `[${EVENT_TIME_LABEL_ATTRIBUTE}='true']`;
+export const EVENT_DELAY_LABEL_ATTRIBUTE = "data-calendar-event-delay-label";
 
 export type ResizeEdge = "endDate" | "startDate";
 
@@ -52,6 +54,42 @@ export const updateDraftEventTimeLabel = (
   timeLabel.classList.remove("opacity-0");
   timeLabel.style.display = "block";
   timeLabel.textContent = getTimesLabel(event.startDate, event.endDate);
+};
+
+export const updateDraftEventDelayLabel = (
+  node: HTMLElement,
+  sourceEvent: GridEvent,
+  movedEvent: GridEvent,
+) => {
+  const delay = formatEventDragDelay(sourceEvent, movedEvent);
+  const existing = node.querySelector<HTMLElement>(
+    `[${EVENT_DELAY_LABEL_ATTRIBUTE}='true']`,
+  );
+
+  if (!delay) {
+    existing?.remove();
+    return;
+  }
+
+  const label = existing ?? document.createElement("span");
+  if (!existing) {
+    label.setAttribute(EVENT_DELAY_LABEL_ATTRIBUTE, "true");
+    label.style.position = "absolute";
+    label.style.top = "4px";
+    label.style.right = "4px";
+    label.style.zIndex = `${ZIndex.LAYER_4}`;
+    label.style.padding = "1px 5px";
+    label.style.borderRadius = "999px";
+    label.style.background =
+      "color-mix(in srgb, var(--background) 80%, transparent)";
+    label.style.color = "var(--text)";
+    label.style.fontSize = "11px";
+    label.style.fontWeight = "700";
+    label.style.lineHeight = "16px";
+    label.style.whiteSpace = "nowrap";
+    node.append(label);
+  }
+  label.textContent = delay;
 };
 
 /**

@@ -17,6 +17,7 @@ import { type CalendarRecord } from "@backend/calendar/calendar.record";
 import { Collections } from "@backend/common/constants/collections";
 import { CONFIG } from "@backend/common/constants/config.constants";
 import { type EventRecord } from "@backend/event/event.record";
+import { type ZoneRecord } from "@backend/zone/zone.record";
 
 const logger = Logger("app:mongo.service");
 
@@ -27,6 +28,7 @@ interface InternalClient {
   calendar: Collection<CalendarRecord>;
   event: Collection<EventRecord>;
   user: Collection<Schema_User>;
+  zone: Collection<ZoneRecord>;
 }
 
 class MongoService {
@@ -71,6 +73,11 @@ class MongoService {
     return this.#accessInternalCollectionProps("user");
   }
 
+  /** Compass-local planning zones. Never read or written by provider sync. */
+  get zone(): InternalClient["zone"] {
+    return this.#accessInternalCollectionProps("zone");
+  }
+
   private onConnect(client: MongoClient, dbName?: string | null) {
     this.#internalClient = this.createInternalClient(client, dbName);
   }
@@ -109,6 +116,7 @@ class MongoService {
       calendar: db.collection<CalendarRecord>(Collections.CALENDAR),
       event: db.collection<EventRecord>(Collections.EVENT),
       user: db.collection<Schema_User>(Collections.USER),
+      zone: db.collection<ZoneRecord>(Collections.ZONE),
     };
   }
 

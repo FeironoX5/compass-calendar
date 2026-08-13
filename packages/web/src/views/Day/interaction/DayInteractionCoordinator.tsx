@@ -1,5 +1,10 @@
 import { type FC, type PropsWithChildren, useMemo, useRef } from "react";
 import { type Dayjs } from "@core/util/date/dayjs";
+import { shiftSelectedTimedGridEvents } from "@web/calendar-tools/calendar-tool.actions";
+import {
+  calendarToolActions,
+  useCalendarToolStore,
+} from "@web/calendar-tools/calendar-tool.store";
 import { type GridEvent } from "@web/common/types/web.event.types";
 import { useUpdateEvent } from "@web/events/mutations/useUpdateEvent";
 import {
@@ -79,6 +84,15 @@ export const DayInteractionCoordinator: FC<Props> = ({
     onOpenEvent(event);
   };
 
+  const handleTimedEventClick = (event: GridEvent) => {
+    if (useCalendarToolStore.getState().mode === "multiselect") {
+      if (event._id) calendarToolActions.setSelectedEventIds([event._id]);
+      return;
+    }
+
+    openDayCalendarEvent(event);
+  };
+
   const commitSavedMutation = (
     result:
       | DayAllDayDragCommitResult
@@ -94,19 +108,54 @@ export const DayInteractionCoordinator: FC<Props> = ({
     updateEvent({ event: result.event }, true, {
       onOptimisticApplied: () => draftActions.discard(),
     });
+
+    if (result.type === "timedDragEnd") {
+      const toolState = useCalendarToolStore.getState();
+      const sourceEvent = timedEventsById.get(result.eventId);
+      if (
+        toolState.mode === "multiselect" &&
+        sourceEvent &&
+        toolState.selectedEventIds.includes(result.eventId)
+      ) {
+        for (const event of shiftSelectedTimedGridEvents({
+          eventsById: timedEventsById,
+          movedEvent: result.event,
+          selectedEventIds: toolState.selectedEventIds,
+          sourceEvent,
+        })) {
+          updateEvent({ event }, true);
+        }
+      }
+    }
   };
 
   runtimeRef.current = {
     getAllDayEventById: (eventId) => allDayEventsById.get(eventId) ?? null,
+    getSelectedTimedEventIds: () => {
+      const state = useCalendarToolStore.getState();
+      return state.mode === "multiselect" ? state.selectedEventIds : [];
+    },
     getTimedEventById: (eventId) => timedEventsById.get(eventId) ?? null,
     isFormOpen: () => isFormOpenRef.current,
     onClickAllDayEvent: openDayCalendarEvent,
-    onClickTimedEvent: openDayCalendarEvent,
+    onClickTimedEvent: handleTimedEventClick,
     onCommitAllDayDrag: commitSavedMutation,
     onCommitAllDayResize: commitSavedMutation,
     onCommitTimedDrag: commitSavedMutation,
     onCommitTimedResize: commitSavedMutation,
     onMotionActivation: (target) => {
+      if (
+        target.type === "timedDrag" &&
+        useCalendarToolStore.getState().mode === "multiselect" &&
+        target.event._id
+      ) {
+        const selectedEventIds =
+          useCalendarToolStore.getState().selectedEventIds;
+        if (!selectedEventIds.includes(target.event._id)) {
+          calendarToolActions.setSelectedEventIds([target.event._id]);
+        }
+      }
+
       if (target.hadFormOpenBeforeInteraction) {
         draftActions.setFormOpen(false);
       }

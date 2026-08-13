@@ -30,6 +30,7 @@ export interface WeekInteractionAdapterOptions {
 export interface WeekInteractionRuntime {
   getAllDayEventById?: (eventId: string) => GridEvent | null;
   getTimedEventById(eventId: string): GridEvent | null;
+  getSelectedTimedEventIds?: () => readonly string[];
   /**
    * Local YYYY-MM-DD dates of the rendered day columns, in window order.
    * Sourced from the same React render that painted the columns so drag

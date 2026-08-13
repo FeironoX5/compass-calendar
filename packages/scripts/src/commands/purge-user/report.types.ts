@@ -5,6 +5,7 @@ export const PurgeUserCountsSchema = z.strictObject({
   // Deleted by owning-calendar id, snapshotted before the calendars go. Covers
   // archived calendars too, which the account-deletion path misses.
   events: z.number().int().nonnegative(),
+  zones: z.number().int().nonnegative(),
   calendars: z.number().int().nonnegative(),
   legacyCalendarLists: z.number().int().nonnegative(),
   legacyEvents: z.number().int().nonnegative(),

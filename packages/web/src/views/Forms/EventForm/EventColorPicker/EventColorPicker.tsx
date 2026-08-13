@@ -17,6 +17,7 @@ export interface EventColorPickerProps {
    * more than one picker can mount at once (e.g. form + context menu). */
   name?: string;
   id?: string;
+  legend?: string;
 }
 
 const swatchClassName =
@@ -42,9 +43,10 @@ export const EventColorPicker = ({
   onChange,
   name = "event-color",
   id,
+  legend = "Event color",
 }: EventColorPickerProps) => (
   <fieldset id={id} className="m-0 min-w-0 border-0 p-0">
-    <legend className="sr-only">Event color</legend>
+    <legend className="sr-only">{legend}</legend>
     <div className="flex flex-wrap items-center gap-1.5">
       <ColorSwatch label={eventColorLabel(null)}>
         <input

@@ -1,5 +1,6 @@
 import { YEAR_MONTH_DAY_FORMAT } from "@core/constants/date.constants";
 import dayjs from "@core/util/date/dayjs";
+import { createMultiselectDragDomController } from "@web/calendar-tools/multiselect-drag.dom";
 import {
   applySmartScroll as applySmartScrollFrame,
   getSavedEventInteractionCursor,
@@ -10,6 +11,7 @@ import { getLocalMinutes } from "@web/grid/interaction/date";
 import {
   createDraftEventMount,
   getResizeHandleEdge,
+  updateDraftEventDelayLabel,
   updateDraftEventTimeLabel,
 } from "@web/grid/interaction/dom";
 import { type GridLayoutCache } from "@web/grid/interaction/layout.cache";
@@ -94,6 +96,9 @@ export const createDayInteractionAdapter = ({
 }: DayInteractionAdapterOptions = {}): DayInteractionAdapter => {
   let layout: GridLayoutCache | null = null;
   let scrollTop: number | null = null;
+  const multiselectDrag = createMultiselectDragDomController(
+    (eventId) => dayEventRegistry.resolve(eventId, "timed") ?? null,
+  );
 
   const engine: InteractionEngine<
     DayInteractionTarget,
@@ -211,6 +216,7 @@ export const createDayInteractionAdapter = ({
   > {
     return {
       cancel: () => {
+        multiselectDrag.clear();
         layout = null;
         scrollTop = null;
       },
@@ -236,6 +242,7 @@ export const createDayInteractionAdapter = ({
           throw new Error("Mismatched Day interaction target");
         }
 
+        multiselectDrag.clear();
         layout = null;
         scrollTop = null;
 
@@ -410,9 +417,18 @@ export const createDayInteractionAdapter = ({
           getVisibleDate(),
         );
 
+        multiselectDrag.update({
+          primaryEventId: target.event._id!,
+          selectedEventIds: runtime().getSelectedTimedEventIds?.() ?? [],
+          transform: nextVisual.transform,
+        });
+
         return {
           draftEvent: {
-            mutate: (node) => updateDraftEventTimeLabel(node, nextEvent),
+            mutate: (node) => {
+              updateDraftEventTimeLabel(node, nextEvent);
+              updateDraftEventDelayLabel(node, target.event, nextEvent);
+            },
             transform: nextVisual.transform,
           },
           shouldContinue: smartScroll.isScrolling,
