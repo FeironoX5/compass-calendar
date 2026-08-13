@@ -151,7 +151,7 @@ class UserService {
 
     // Every auth path lands here, so this is the one place that can promise a
     // new account owns somewhere to write: Google discovery only creates
-    // google-sourced calendars, which leaves a password-only account with
+    // google-sourced calendars, which leaves a not-yet-synced account with
     // none at all, and syncLocalEventsToCloud needs this to be the landing
     // place for whatever the user wrote before signing up.
     //

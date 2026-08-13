@@ -126,18 +126,17 @@ Helpful notes:
 
 ---
 
-## Scenario 1: Connect Google Calendar From A Password Session
+## Scenario 1: First Google Authorization
 
 ### UX
 
-A password-authenticated user can connect Google Calendar from the sidebar. Existing Compass data must remain intact after connecting.
+The first Google authorization authenticates the user and starts calendar import. Existing anonymous Compass data must remain intact.
 
 ### Steps
 
-1. Sign up or log in with email/password. Do not connect Google.
-2. Create at least one Compass event so there is pre-existing data.
-3. In the sidebar, select Connect Google Calendar.
-4. Complete the Google authorization redirect with the intended Google account.
+1. As an anonymous user, create at least one Compass event so there is pre-existing data.
+2. Select Continue with Google.
+3. Complete Google authorization with the intended Google account.
 5. Return to Compass and observe the sidebar account email.
 6. Reload the page.
 
@@ -146,8 +145,7 @@ A password-authenticated user can connect Google Calendar from the sidebar. Exis
 - The Google authorization redirect returns to Compass through `/auth/google/callback`.
 - The sidebar shows “Adding your calendar…” with the syncing shimmer. It remains visible until the complete import is healthy, even as individual Google events appear.
 - Pre-existing Compass events remain visible on the calendar.
-- The browser navigates to a Sync-owned Google OAuth URL from
-  `AuthApi.beginGoogleConnection` (not the logged-out Google sign-in path).
+- The authorization creates a Compass session and adopts the granted refresh token into Sync without a second connect step.
 - After reload, the Google connection state persists.
 
 ---
@@ -562,9 +560,8 @@ or wiped by the broken account’s failure.
 
 ### Steps
 
-1. Before connecting Google (or on a separate password-only account),
-   create at least one scheduled event on your
-   Compass-local calendar.
+1. Before authorizing Google, create at least one scheduled event on the
+   anonymous Compass-local calendar.
 2. Connect Google Calendar (see Scenario 1) with multiple calendars
    available — at least one writable calendar and, if possible, a reader or
    `freeBusyReader` calendar too. Let import complete. Prefer a second

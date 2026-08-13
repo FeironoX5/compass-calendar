@@ -49,13 +49,13 @@ interface AnonymousSaveToastProps {
   toastId: Id;
 }
 
-async function openSignUpFromOutsideRouter(): Promise<void> {
+async function openGoogleLoginFromOutsideRouter(): Promise<void> {
   const { router } = await import("@web/routers");
   router.navigate({
     to: ".",
     search: (prev: Record<string, unknown>) => ({
       ...prev,
-      auth: VIEW_TO_PARAM.signUp,
+      auth: VIEW_TO_PARAM.google,
     }),
   });
 }
@@ -63,21 +63,21 @@ async function openSignUpFromOutsideRouter(): Promise<void> {
 const AnonymousSaveToast = ({ toastId }: AnonymousSaveToastProps) => {
   const handleSignUp = () => {
     track("signup_started", { source: "anon_nudge" });
-    void openSignUpFromOutsideRouter();
+    void openGoogleLoginFromOutsideRouter();
     getToast().dismiss(toastId);
   };
 
   return (
     <div className="flex w-full flex-col gap-2">
       <p className="text-sm text-text">
-        Sign up to save your calendar across browsers.
+        Connect Google Calendar to save your calendar across browsers.
       </p>
       <button
         className="w-full rounded bg-accent-secondary px-3 py-2 font-medium text-on-accent text-sm transition-colors hover:bg-accent-secondary-hover"
         onClick={handleSignUp}
         type="button"
       >
-        Sign up
+        Continue with Google
       </button>
     </div>
   );

@@ -13,7 +13,8 @@ import {
   TooltipTrigger,
 } from "@web/components/Tooltip";
 
-const ANONYMOUS_SAVE_MESSAGE = "Sign up to save your changes across browsers";
+const ANONYMOUS_SAVE_MESSAGE =
+  "Connect Google Calendar to save your changes across browsers";
 
 const TOOLTIP_ACTION_BUTTON_CLASSNAME =
   "c-button-compact c-button-primary self-start rounded-xs px-2 py-1 text-s";
@@ -33,7 +34,7 @@ export const AnonymousCalendarRow: FC<AnonymousCalendarRowProps> = ({
   );
   const handleOpenSignUp = useCallback(() => {
     track("signup_started", { source: "anon_nudge" });
-    openModal("signUp");
+    openModal();
   }, [openModal]);
 
   return (
@@ -41,7 +42,7 @@ export const AnonymousCalendarRow: FC<AnonymousCalendarRowProps> = ({
       <Tooltip interactive>
         <TooltipTrigger asChild>
           <button
-            aria-label="Sign up to save this calendar"
+            aria-label="Connect Google Calendar to save this calendar"
             className={classNames(
               "c-focus-ring flex min-w-0 flex-1 items-center gap-2 rounded px-1 py-0.5 text-left text-xs",
               isDirty
@@ -69,7 +70,7 @@ export const AnonymousCalendarRow: FC<AnonymousCalendarRowProps> = ({
             onClick={handleOpenSignUp}
             type="button"
           >
-            Sign up
+            Continue with Google
           </button>
         </TooltipContent>
       </Tooltip>

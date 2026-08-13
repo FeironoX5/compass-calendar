@@ -356,6 +356,14 @@ describe("SettingsModal", () => {
     expect(screen.getByText("No accounts connected yet.")).toBeInTheDocument();
   });
 
+  it("does not offer another account after Google is connected", () => {
+    renderSettings({ connections: [connection()] });
+
+    expect(
+      screen.queryByRole("button", { name: "Connect Google Calendar" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("steps back out of an open confirm on Escape before closing the modal", async () => {
     const user = userEvent.setup({ delay: null });
     renderSettings();

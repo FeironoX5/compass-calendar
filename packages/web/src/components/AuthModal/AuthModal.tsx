@@ -1,6 +1,5 @@
 import { DotIcon } from "@phosphor-icons/react";
-import { useSearch } from "@tanstack/react-router";
-import { type FC, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { consumeGoogleAuthNeedsConsentRetry } from "@web/auth/google/authorization/google-authorization.storage";
 import { useStartGoogleAuthorization } from "@web/auth/google/authorization/useStartGoogleAuthorization";
 import { useIsGoogleAvailable } from "@web/auth/google/hooks/useIsGoogleAvailable/useIsGoogleAvailable";
@@ -11,206 +10,51 @@ import {
 import { GoogleButton } from "@web/components/AuthModal/components/GoogleButton";
 import { OverlayPanel } from "@web/components/OverlayPanel/OverlayPanel";
 import { useAppLockReason } from "@web/shortcuts/app-lock";
-import { ForgotPasswordForm } from "./forms/ForgotPasswordForm";
-import { LogInForm } from "./forms/LogInForm";
-import { ResetPasswordForm } from "./forms/ResetPasswordForm";
-import { SignUpForm } from "./forms/SignUpForm";
-import { useAuthFormHandlers } from "./hooks/useAuthFormHandlers";
-import { type AuthSearch, useAuthModal } from "./hooks/useAuthModal";
+import { useAuthModal } from "./hooks/useAuthModal";
 
-function getInitialAuthToken(search: AuthSearch): string | undefined {
-  const authParam = search.auth?.toLowerCase();
-
-  if (authParam !== "reset" && authParam !== "verify") {
-    return undefined;
-  }
-
-  return search.token;
-}
-
-/**
- * Authentication modal with Sign In, Sign Up, and Forgot Password views
- *
- * Features:
- * - Tab navigation between Sign In and Sign Up
- * - Google OAuth integration via redirect-based Google login hook
- * - Email/password forms with Zod validation
- * - Forgot password flow with generic success message
- * - Accessible modal with proper ARIA attributes
- */
-export const AuthModal: FC = () => {
-  const { isOpen, currentView, closeModal, setView } = useAuthModal();
+/** Google-only authentication and calendar connection entry point. */
+export function AuthModal() {
+  const { isOpen, closeModal } = useAuthModal();
   useAppLockReason("authModal", isOpen);
-  const handleGoogleAuthStart = useCallback(() => {
-    dismissErrorToast(SESSION_EXPIRED_TOAST_ID);
-  }, []);
-  // Consumed once per fresh mount (i.e. once per return from a failed
-  // attempt): Google withholds a refresh token on a repeat consent, so a
-  // signup that failed after Google-side consent but before Compass finished
-  // linking would otherwise fail the exact same way on every retry, forever.
   const [needsConsentRetry] = useState(consumeGoogleAuthNeedsConsentRetry);
+  const isGoogleAvailable = useIsGoogleAvailable();
   const googleAuth = useStartGoogleAuthorization({
     intent: "signIn",
-    onStart: handleGoogleAuthStart,
+    onStart: () => dismissErrorToast(SESSION_EXPIRED_TOAST_ID),
     prompt: needsConsentRetry ? "consent" : undefined,
   });
-  const {
-    loading: isGoogleAuthLoading,
-    startGoogleAuthorization: startGoogleSignIn,
-  } = googleAuth;
-  const isGoogleAvailable = useIsGoogleAvailable();
-  const isLoginView =
-    currentView === "login" || currentView === "loginAfterReset";
-  const search = useSearch({ from: "__root__" });
-  const [authToken] = useState(() => getInitialAuthToken(search));
-  const {
-    isSubmitting,
-    submitError,
-    handleSignUp,
-    handleLogin,
-    handleForgotPassword,
-    handleResetPassword,
-  } = useAuthFormHandlers({
-    currentView,
-    closeModal,
-    authToken,
-    setView,
-  });
 
-  const [signUpName, setSignUpName] = useState("");
-  const prevViewRef = useRef(currentView);
-
-  useEffect(() => {
-    if (prevViewRef.current !== "signUp" && currentView === "signUp") {
-      setSignUpName("");
-    }
-    prevViewRef.current = currentView;
-  }, [currentView]);
-
-  const handleSwitchAuth = useCallback(
-    () => setView(currentView === "signUp" ? "login" : "signUp"),
-    [currentView, setView],
-  );
-
-  const handleGoogleSignIn = useCallback(() => {
-    void startGoogleSignIn();
+  const handleGoogleLogin = useCallback(() => {
+    void googleAuth.startGoogleAuthorization();
     closeModal();
-  }, [closeModal, startGoogleSignIn]);
-
-  const navigateToForgotPassword = useCallback(() => {
-    setView("forgotPassword");
-  }, [setView]);
-
-  const handleBackToSignIn = useCallback(() => {
-    setView("login");
-  }, [setView]);
-
-  const handleBackToForgotPassword = useCallback(() => {
-    setView("forgotPassword");
-  }, [setView]);
+  }, [closeModal, googleAuth.startGoogleAuthorization]);
 
   if (!isOpen) {
     return null;
   }
 
-  const showAuthSwitch = isLoginView || currentView === "signUp";
-  const showGoogleAuth = currentView !== "resetPassword" && isGoogleAvailable;
-  const showSubmitError =
-    submitError !== null && (isLoginView || currentView === "signUp");
-  const trimmedName = signUpName.trim();
-  const title =
-    currentView === "forgotPassword"
-      ? "Reset Password"
-      : currentView === "resetPassword"
-        ? "Set New Password"
-        : currentView === "signUp"
-          ? trimmedName
-            ? `Nice to meet you, ${trimmedName}`
-            : "Nice to meet you"
-          : "Hey, welcome back";
-
   return (
     <OverlayPanel
-      title={title}
-      titleAction={
-        showAuthSwitch ? (
-          <button
-            type="button"
-            onClick={handleSwitchAuth}
-            className="shrink-0 rounded-3xl bg-[#c2c6cc] px-4 py-1.5 text-[#1f1f1f] text-xs transition-all hover:bg-[#d1d5da]"
-          >
-            {isLoginView ? "Sign up" : "Log in"}
-          </button>
-        ) : null
-      }
+      title="Connect Google Calendar"
+      message="Use your Google account to continue. Compass will sign you in and sync your calendars in one step."
       onDismiss={closeModal}
       variant="modal"
       widthClassName="w-120"
     >
       <div className="flex w-full flex-col gap-6">
-        {/* Form based on current view */}
-        {currentView === "signUp" && (
-          <SignUpForm
-            onSubmit={handleSignUp}
-            onNameChange={setSignUpName}
-            isSubmitting={isSubmitting}
+        {isGoogleAvailable ? (
+          <GoogleButton
+            onClick={handleGoogleLogin}
+            disabled={googleAuth.loading}
+            label="Continue with Google"
+            style={{ width: "100%" }}
           />
-        )}
-        {isLoginView && (
-          <LogInForm
-            onSubmit={handleLogin}
-            onForgotPassword={navigateToForgotPassword}
-            isSubmitting={isSubmitting}
-            statusMessage={
-              currentView === "loginAfterReset"
-                ? "Password reset successful. Log in with your new password."
-                : null
-            }
-          />
-        )}
-        {currentView === "forgotPassword" && (
-          <ForgotPasswordForm
-            onSubmit={handleForgotPassword}
-            onBackToSignIn={handleBackToSignIn}
-            isSubmitting={isSubmitting}
-          />
-        )}
-        {currentView === "resetPassword" && (
-          <ResetPasswordForm
-            onSubmit={handleResetPassword}
-            onBackToForgotPassword={handleBackToForgotPassword}
-            isSubmitting={isSubmitting}
-            error={submitError}
-          />
-        )}
-        {showSubmitError ? (
+        ) : (
           <p className="text-center text-error text-sm" role="alert">
-            {submitError}
+            Google login is not configured. Add a Google OAuth client ID and
+            secret to Compass before continuing.
           </p>
-        ) : null}
-        {/* Google Sign In - at bottom */}
-        {showGoogleAuth ? (
-          <>
-            <div className="flex items-center gap-3">
-              <div className="h-px flex-1 bg-border" />
-              <span className="text-sm text-text-muted">or</span>
-              <div className="h-px flex-1 bg-border" />
-            </div>
-            <GoogleButton
-              onClick={handleGoogleSignIn}
-              disabled={isGoogleAuthLoading}
-              label="Continue with Google"
-              style={{ width: "100%" }}
-            />
-          </>
-        ) : null}
-        {currentView === "signUp" ? (
-          <p className="text-center text-text-muted text-xs">
-            Signing up also gets you occasional product emails. Unsubscribe
-            anytime.
-          </p>
-        ) : null}
-        {/* Privacy & Terms links */}
+        )}
         <div className="flex items-center justify-center text-center text-text-muted text-xs">
           <a
             href="https://www.compasscalendar.com/terms"
@@ -233,4 +77,4 @@ export const AuthModal: FC = () => {
       </div>
     </OverlayPanel>
   );
-};
+}

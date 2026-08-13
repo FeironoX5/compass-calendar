@@ -17,7 +17,7 @@ class CalendarService {
   };
 
   /**
-   * The user's single Compass-local calendar: where password-only /
+   * The user's single Compass-local calendar: where anonymous /
    * locally-owned scheduled events (never backed by Google) live.
    */
   getLocalCalendar = async (userId: ObjectId | string) => {
@@ -30,7 +30,7 @@ class CalendarService {
   /**
    * Gives the user the local calendar getLocalCalendar reads. Nothing else
    * creates it: Google discovery only writes google-sourced calendars, so
-   * without this a password-only account owns no calendar at all and every
+   * without this a not-yet-synced account owns no calendar at all and every
    * write fails CALENDAR_NOT_FOUND. syncLocalEventsToCloud needs it too - it
    * maps the browser's sentinel calendar onto this one when a user who has
    * been working anonymously signs in.

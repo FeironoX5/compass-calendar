@@ -20,7 +20,7 @@ Do not use this guide to validate:
 
 1. Start the app with `bun run dev:web`.
 2. Start the backend — recurring events require server-side processing.
-3. Log in with any account.
+3. Authenticate with the configured Google account.
 4. Navigate to the Week view (`/week`).
 
 Helpful notes:

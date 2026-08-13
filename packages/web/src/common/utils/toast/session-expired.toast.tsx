@@ -17,7 +17,7 @@ interface SessionExpiredToastProps {
 // (api.util -> error-toast.util -> here), and the router's root route
 // renders AuthModal, which pulls that same API/error-toast chain back in.
 async function openAuthModalFromOutsideRouter(
-  view: AuthView = "login",
+  view: AuthView = "google",
 ): Promise<void> {
   const { router } = await import("@web/routers");
   router.navigate({
@@ -31,21 +31,21 @@ async function openAuthModalFromOutsideRouter(
 
 export const SessionExpiredToast = ({ toastId }: SessionExpiredToastProps) => {
   const handleSignIn = () => {
-    void openAuthModalFromOutsideRouter("login");
+    void openAuthModalFromOutsideRouter();
     getToast().dismiss(toastId);
   };
 
   return (
     <div className="flex w-full flex-col gap-2">
       <p className="text-sm text-text">
-        You've been signed out. Please sign in again.
+        Your Google session ended. Continue with Google to reconnect.
       </p>
       <button
         className="w-full rounded bg-accent-secondary px-3 py-2 font-medium text-on-accent text-sm transition-colors hover:bg-accent-secondary-hover"
         onClick={handleSignIn}
         type="button"
       >
-        Sign in
+        Continue with Google
       </button>
     </div>
   );

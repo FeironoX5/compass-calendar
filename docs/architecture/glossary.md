@@ -77,11 +77,6 @@ _Avoid_: local user
 A user with a Compass session managed through SuperTokens. Stores event data that the API manages (MongoDB).
 _Avoid_: Google user
 
-**Password-authenticated user**:
-An authenticated user using email/password without necessarily having Google
-Calendar connected.
-_Avoid_: non-Google user
-
 **Google-connected user**:
 An authenticated user with usable Google credentials stored by the backend.
 Can import from Google and mirror eligible Compass event changes to Google.

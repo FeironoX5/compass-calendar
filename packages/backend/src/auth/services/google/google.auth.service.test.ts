@@ -213,7 +213,7 @@ describe("handleGoogleAuth", () => {
         }),
       ).rejects.toMatchObject({
         result:
-          "You're already signed in — use Settings → Add account to connect this Google account.",
+          "You're already signed in — manage the connected Google account in Settings.",
         code: "GOOGLE_SIGNIN_WHILE_AUTHENTICATED",
       });
 

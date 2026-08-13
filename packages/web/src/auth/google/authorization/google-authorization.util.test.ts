@@ -24,7 +24,7 @@ describe("google-authorization.util", () => {
   it("strips transient auth-modal params but keeps other params", () => {
     expect(
       getSafeGoogleAuthReturnPath(
-        "http://localhost:9080/week/2026-07-08?auth=login&token=abc&x=1",
+        "http://localhost:9080/week/2026-07-08?auth=google&token=abc&x=1",
         "http://localhost:9080",
       ),
     ).toBe("/week/2026-07-08?x=1");

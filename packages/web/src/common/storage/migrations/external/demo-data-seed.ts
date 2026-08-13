@@ -196,7 +196,7 @@ function generateDemoData() {
     createEventRecord({
       title: "Call a friend",
       description:
-        "Your calendar, your data. Sign up whenever you're ready to save across browsers.",
+        "Your calendar, your data. Connect Google Calendar whenever you're ready to save across browsers.",
       schedule: {
         kind: "timed",
         start: todayAt(17, 0),

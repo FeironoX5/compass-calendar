@@ -226,7 +226,7 @@ describe("UserService", () => {
     });
 
     // Only Google discovery creates calendars, so without this a
-    // password-only account owns none and every write fails
+    // not-yet-synced account owns none and every write fails
     // CALENDAR_NOT_FOUND.
     it("gives a new user a local calendar to write to", async () => {
       const userId = mongoService.objectId().toString();

@@ -31,7 +31,7 @@ export const TrialCountdownChip: FC = () => {
         className={`c-focus-ring truncate text-xs ${isUrgent ? "font-semibold text-warning" : "text-text-muted"}`}
         onClick={() => {
           track("signup_started", { source: "trial_chip" });
-          openModal("signUp");
+          openModal();
         }}
         type="button"
       >

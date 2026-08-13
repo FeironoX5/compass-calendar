@@ -31,8 +31,8 @@ describe("maybeShowAnonymousSaveToast", () => {
     ).toBe("true");
   });
 
-  it("does not interrupt an open sign-up flow", () => {
-    window.history.replaceState({}, "", "/week?auth=signup");
+  it("does not interrupt an open Google auth flow", () => {
+    window.history.replaceState({}, "", "/week?auth=google");
 
     maybeShowAnonymousSaveToast();
 

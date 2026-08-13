@@ -41,7 +41,7 @@ export function RootShell() {
   // An expired trial owns the whole screen. The onboarding cards sit at
   // Z_INDEX_TOOLTIP (above Z_INDEX_MODAL), so leaving them mounted would let
   // a gated user click straight through the gate and keep touring. AuthModal
-  // stays because the gate's only ways forward are sign up and log in.
+  // stays because the gate's only way forward is Google authentication.
   if (showTrialGate) {
     return (
       <AuthModalProvider>

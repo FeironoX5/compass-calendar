@@ -8,12 +8,7 @@ import {
 } from "react";
 import { useSession } from "@web/auth/compass/session/useSession";
 
-export type AuthView =
-  | "login"
-  | "loginAfterReset"
-  | "signUp"
-  | "forgotPassword"
-  | "resetPassword";
+export type AuthView = "google";
 
 /**
  * The `?auth=` URL param is the single source of truth for the auth modal:
@@ -23,11 +18,7 @@ export type AuthView =
  * always exits.
  */
 export const VIEW_TO_PARAM: Record<AuthView, string> = {
-  login: "login",
-  loginAfterReset: "login-after-reset",
-  signUp: "signup",
-  forgotPassword: "forgot",
-  resetPassword: "reset",
+  google: "google",
 };
 
 const PARAM_TO_VIEW = Object.fromEntries(
@@ -60,7 +51,7 @@ interface AuthModalContextValue {
 
 const defaultContextValue: AuthModalContextValue = {
   isOpen: false,
-  currentView: "login",
+  currentView: "google",
   openModal: () => {},
   closeModal: () => {},
   setView: () => {},
@@ -122,8 +113,8 @@ export function useAuthModalState(): AuthModalContextValue {
   return useMemo(
     () => ({
       isOpen: view !== null && !authenticated,
-      currentView: view ?? "login",
-      openModal: (nextView: AuthView = "login") => setAuthView(nextView),
+      currentView: view ?? "google",
+      openModal: (nextView: AuthView = "google") => setAuthView(nextView),
       closeModal: () => setAuthView(null),
       setView: (nextView: AuthView) => setAuthView(nextView),
     }),

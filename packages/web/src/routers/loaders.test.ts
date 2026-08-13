@@ -85,12 +85,12 @@ describe("router redirects", () => {
   });
 
   it("preserves search params when redirecting / to the week route", async () => {
-    const router = createTestRouter(["/?auth=login"]);
+    const router = createTestRouter(["/?auth=google"]);
 
     await router.load();
 
     expect(router.state.location.pathname).toBe(ROOT_ROUTES.WEEK);
-    expect(router.state.location.search).toEqual({ auth: "login" });
+    expect(router.state.location.search).toEqual({ auth: "google" });
   });
 
   it("redirects /day to today's dated day route", async () => {
@@ -102,14 +102,14 @@ describe("router redirects", () => {
     expect(router.state.location.pathname).toBe(`/day/${dateString}`);
   });
 
-  it("preserves ?auth=login across the today redirect", async () => {
+  it("preserves ?auth=google across the today redirect", async () => {
     const { dateString } = loadTodayData();
-    const router = createTestRouter(["/day?auth=login"]);
+    const router = createTestRouter(["/day?auth=google"]);
 
     await router.load();
 
     expect(router.state.location.pathname).toBe(`/day/${dateString}`);
-    expect(router.state.location.search).toEqual({ auth: "login" });
+    expect(router.state.location.search).toEqual({ auth: "google" });
   });
 
   it("preserves an unrelated search param across the today redirect", async () => {

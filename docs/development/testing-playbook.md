@@ -57,7 +57,7 @@ Every package runs on Bun's native test runner (Bun 1.3.14+); Jest has been remo
 
 ### Known infrastructure constraints
 
-**Web test seams.** Session, toast, Google authorization, email/password, and complete-authentication use injectable ports/registries registered in `@web/__tests__/helpers/web-test-seams.ts`. The preload lifecycle calls `installDefaultWebTestSeams()` in `beforeEach` and `resetWebTestSeams()` in `afterEach`, so web no longer needs preload `mock.module` clusters or a per-file process launcher.
+**Web test seams.** Session, toast, Google authorization, and complete-authentication use injectable ports/registries registered in `@web/__tests__/helpers/web-test-seams.ts`. The preload lifecycle calls `installDefaultWebTestSeams()` in `beforeEach` and `resetWebTestSeams()` in `afterEach`, so web no longer needs preload `mock.module` clusters or a per-file process launcher.
 
 **Web sequential runner.** Web runs in one Bun process with files executed sequentially. Native `--parallel` is intentionally disabled — see [Web native parallel (future / blocked)](#web-native-parallel-future--blocked) below. Core/backend still use `--parallel`.
 
@@ -115,7 +115,7 @@ Under `--parallel` / `--isolate`, Bun clears globals between files in a worker b
 
 PR #2307 removed blockers that required the old per-file launcher and briefly enabled `bun test --parallel` for web:
 
-- **Injectable test seams** — session (`session.port`), toast (`toast.port`), Google auth (`useStartGoogleAuthorization.registry`), email/password (`emailpassword.port`), and complete-auth (`useCompleteAuthentication.registry`) replace preload `mock.module` clusters. Reset via `installDefaultWebTestSeams()` / `resetWebTestSeams()` in global hooks.
+- **Injectable test seams** — session (`session.port`), toast (`toast.port`), Google auth (`useStartGoogleAuthorization.registry`), and complete-auth (`useCompleteAuthentication.registry`) replace preload `mock.module` clusters. Reset via `installDefaultWebTestSeams()` / `resetWebTestSeams()` in global hooks.
 - **Setup module split** — `packages/web/src/__tests__/setup/` (jsdom, polyfills, indexedDB, lifecycle).
 - **Store reset registry** — `resetAllStores()` in global `afterEach`; `BaseApi.defaults.adapter` cleared each test.
 - **IndexedDB re-mirror** — survives one class of `--isolate` global clears.

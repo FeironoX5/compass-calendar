@@ -5,7 +5,7 @@ import { settingsActions } from "@web/settings/settings.store";
 
 /**
  * The single palette entry for account management: opens Settings, which
- * holds adding/disconnecting a Google account, exporting data, and deleting
+ * holds the Google connection, exporting data, and deleting
  * the Compass account. Those used to also be separate top-level palette
  * items (add-account, delete-account, export-my-data), which cluttered any
  * "acc"-ish search with four near-duplicate rows - they're covered here via
@@ -21,16 +21,14 @@ export const useShowAccountsCmdItems = (): CommandItem[] => {
   return [
     {
       id: "show-accounts",
-      label: "Manage Accounts",
+      label: "Manage Account",
       icon: UsersIcon,
       shortcut: ["Mod", ","],
       keywords: [
         "settings",
-        "accounts",
         "account",
         "preferences",
         "options",
-        "add account",
         "connect google",
         "disconnect account",
         "remove account",

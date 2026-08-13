@@ -212,7 +212,7 @@ describe("CalendarList", () => {
 
   it("shows a single row labeled 'This browser' for anonymous users, without repeating a heading", () => {
     // Anonymous users get the local calendar rendered as AnonymousCalendarRow,
-    // which combines the account label ("This browser") and sign-up affordance
+    // which combines the account label ("This browser") and Google affordance
     // into a single row, without a separate heading. No visibility toggle.
     const local = makeCalendar({
       name: "Compass",
@@ -230,7 +230,9 @@ describe("CalendarList", () => {
       screen.queryByRole("heading", { name: "This browser" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Sign up to save this calendar" }),
+      screen.getByRole("button", {
+        name: "Connect Google Calendar to save this calendar",
+      }),
     ).toBeInTheDocument();
   });
 

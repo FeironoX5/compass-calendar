@@ -54,7 +54,7 @@ export const AuthError: AuthErrors = {
   GoogleSignInWhileAuthenticated: {
     code: "GOOGLE_SIGNIN_WHILE_AUTHENTICATED",
     description:
-      "You're already signed in — use Settings → Add account to connect this Google account.",
+      "You're already signed in — manage the connected Google account in Settings.",
     status: Status.CONFLICT,
     isOperational: true,
   },

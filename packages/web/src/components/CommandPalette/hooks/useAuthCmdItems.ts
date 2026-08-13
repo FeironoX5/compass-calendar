@@ -1,4 +1,4 @@
-import { SignInIcon, UserPlusIcon } from "@phosphor-icons/react";
+import { SignInIcon } from "@phosphor-icons/react";
 import { useSession } from "@web/auth/compass/session/useSession";
 import { track } from "@web/auth/posthog/track";
 import { useAuthModal } from "@web/components/AuthModal/hooks/useAuthModal";
@@ -18,21 +18,14 @@ export const useAuthCmdItems = (): CommandItem[] => {
 
   return [
     {
-      id: "sign-up",
-      label: "Sign Up",
-      icon: UserPlusIcon,
-      keywords: ["register", "create account"],
+      id: "continue-with-google",
+      label: "Continue with Google",
+      icon: SignInIcon,
+      keywords: ["google", "calendar", "connect", "sync"],
       onClick: () => {
         track("signup_started", { source: "command_palette" });
-        openModal("signUp");
+        openModal();
       },
-    },
-    {
-      id: "log-in",
-      label: "Log In",
-      icon: SignInIcon,
-      keywords: ["login", "sign in"],
-      onClick: () => openModal("login"),
     },
   ];
 };

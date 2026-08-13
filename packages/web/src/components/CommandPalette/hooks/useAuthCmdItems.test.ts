@@ -53,7 +53,7 @@ describe("useAuthCmdItems", () => {
     });
     mockUseAuthModal.mockReturnValue({
       isOpen: false,
-      currentView: "login",
+      currentView: "google",
       openModal: mockOpenModal,
       closeModal: mock(),
       setView: mock(),
@@ -73,32 +73,30 @@ describe("useAuthCmdItems", () => {
     expect(result.current).toEqual([]);
   });
 
-  it("returns auth items when unauthenticated and auth feature flag is enabled", () => {
+  it("returns one Google item when unauthenticated", () => {
     window.history.pushState({}, "", "/day?auth=true");
     mockUseAuthFeatureFlag.mockReturnValue(true);
 
     const { result } = renderHook(() => useAuthCmdItems());
 
     expect(result.current.map((item) => item.id)).toEqual([
-      "sign-up",
-      "log-in",
+      "continue-with-google",
     ]);
   });
 
-  it("opens matching auth modal view when item actions are clicked", () => {
+  it("opens Google authentication when the item is clicked", () => {
     window.history.pushState({}, "", "/day?auth=true");
     mockUseAuthFeatureFlag.mockReturnValue(true);
 
     const { result } = renderHook(() => useAuthCmdItems());
-    const signUpItem = result.current.find((item) => item.id === "sign-up");
-    const logInItem = result.current.find((item) => item.id === "log-in");
+    const googleItem = result.current.find(
+      (item) => item.id === "continue-with-google",
+    );
 
     act(() => {
-      signUpItem?.onClick?.();
-      logInItem?.onClick?.();
+      googleItem?.onClick?.();
     });
 
-    expect(mockOpenModal).toHaveBeenNthCalledWith(1, "signUp");
-    expect(mockOpenModal).toHaveBeenNthCalledWith(2, "login");
+    expect(mockOpenModal).toHaveBeenCalledWith();
   });
 });

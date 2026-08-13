@@ -38,8 +38,8 @@ describe("useShowAccountsCmdItems", () => {
   it("opens the settings modal from the command palette item", () => {
     const { result } = renderHook(() => useShowAccountsCmdItems());
 
-    expect(result.current[0].label).toBe("Manage Accounts");
-    expect(result.current[0].keywords).toContain("accounts");
+    expect(result.current[0].label).toBe("Manage Account");
+    expect(result.current[0].keywords).toContain("account");
 
     act(() => {
       result.current[0].onClick?.();

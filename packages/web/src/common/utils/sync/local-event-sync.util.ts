@@ -110,7 +110,7 @@ export function createSyncLocalEventsToCloud({
       // A connected Google account's primary calendar wins over the local
       // calendar so promoted events land on the provider the user actually
       // connected, not on the calendar the sidebar is trying to stop showing.
-      // Falls back to local for anonymous/password-only sign-in, where it's
+      // Falls back to local for anonymous or not-yet-synced sessions, where it's
       // still the only writable calendar there is.
       const targetCalendar = getDefaultTargetCalendar(calendars);
 

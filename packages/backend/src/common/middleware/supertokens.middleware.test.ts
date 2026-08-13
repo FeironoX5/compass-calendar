@@ -1,7 +1,6 @@
 import * as corsLib from "cors";
 import superTokensNode from "supertokens-node";
 import Dashboard from "supertokens-node/recipe/dashboard";
-import EmailPassword from "supertokens-node/recipe/emailpassword";
 import Session from "supertokens-node/recipe/session";
 import ThirdParty from "supertokens-node/recipe/thirdparty";
 import UserMetadata from "supertokens-node/recipe/usermetadata";
@@ -14,10 +13,8 @@ import {
 } from "@backend/common/middleware/supertokens.middleware";
 import * as supertokensMiddlewareUtil from "@backend/common/middleware/supertokens.middleware.util";
 import {
-  buildResetPasswordLink,
   createGoogleSignInSuccess,
   ensureExternalUserIdMapping,
-  getFormFieldValue,
 } from "@backend/common/middleware/supertokens.middleware.util";
 import userService from "@backend/user/services/user.service";
 import { beforeEach, describe, expect, it, mock, spyOn } from "bun:test";
@@ -48,7 +45,6 @@ describe("supertokens.middleware", () => {
         >,
     );
     spyOn(Dashboard, "init");
-    spyOn(EmailPassword, "init");
     spyOn(Session, "getAllSessionHandlesForUser");
     spyOn(Session, "createNewSession");
     spyOn(Session, "init");
@@ -63,24 +59,16 @@ describe("supertokens.middleware", () => {
     });
     spyOn(
       supertokensMiddlewareUtil,
-      "buildResetPasswordLink",
-    ).mockImplementation((link) => link);
-    spyOn(
-      supertokensMiddlewareUtil,
       "createGoogleSignInSuccess",
     ).mockImplementation((payload) => payload as never);
     spyOn(
       supertokensMiddlewareUtil,
       "ensureExternalUserIdMapping",
     ).mockResolvedValue(undefined);
-    spyOn(supertokensMiddlewareUtil, "getFormFieldValue").mockReturnValue(
-      undefined,
-    );
 
     (corsLib.default as Mock).mockClear();
     (superTokensNode.init as Mock).mockClear();
     (Dashboard.init as Mock).mockClear();
-    (EmailPassword.init as Mock).mockClear();
     (Session.getAllSessionHandlesForUser as Mock).mockClear();
     (Session.createNewSession as Mock).mockClear();
     (Session.init as Mock).mockClear();
@@ -90,18 +78,13 @@ describe("supertokens.middleware", () => {
     (googleAuthService.handleGoogleAuth as Mock).mockClear();
     (userService.getCanonicalCompassUserId as Mock).mockClear();
     (userService.upsertUserFromAuth as Mock).mockClear();
-    (supertokensMiddlewareUtil.buildResetPasswordLink as Mock).mockClear();
     (supertokensMiddlewareUtil.createGoogleSignInSuccess as Mock).mockClear();
     (supertokensMiddlewareUtil.ensureExternalUserIdMapping as Mock).mockClear();
-    (supertokensMiddlewareUtil.getFormFieldValue as Mock).mockClear();
 
     // Ensure recipe init methods return stable values so we can assert
     // the `recipeList` composition.
     (ThirdParty.init as Mock).mockReturnValue({
       recipe: "thirdparty",
-    } as never);
-    (EmailPassword.init as Mock).mockReturnValue({
-      recipe: "emailpassword",
     } as never);
     (Dashboard.init as Mock).mockReturnValue({ recipe: "dashboard" } as never);
     (Session.init as Mock).mockReturnValue({ recipe: "session" } as never);
@@ -140,7 +123,6 @@ describe("supertokens.middleware", () => {
 
       expect(initArg.recipeList).toEqual([
         { recipe: "thirdparty" },
-        { recipe: "emailpassword" },
         { recipe: "dashboard" },
         { recipe: "session" },
         { recipe: "usermetadata" },
@@ -190,7 +172,6 @@ describe("supertokens.middleware", () => {
       }>(superTokensNode.init);
 
       expect(initArg.recipeList).toEqual([
-        { recipe: "emailpassword" },
         { recipe: "dashboard" },
         { recipe: "session" },
         { recipe: "usermetadata" },
@@ -216,175 +197,10 @@ describe("supertokens.middleware", () => {
       }>(superTokensNode.init);
 
       expect(initArg.recipeList).toEqual([
-        { recipe: "emailpassword" },
         { recipe: "dashboard" },
         { recipe: "session" },
         { recipe: "usermetadata" },
       ]);
-    });
-
-    it("wires EmailPassword name validation", async () => {
-      initSupertokens();
-
-      const emailPasswordConfig = getFirstCallArg<{
-        signUpFeature: {
-          formFields: Array<{
-            id: string;
-            validate: (value: unknown) => Promise<string | undefined>;
-          }>;
-        };
-      }>(EmailPassword.init);
-
-      const firstField = emailPasswordConfig.signUpFeature.formFields.at(0);
-      if (!firstField) {
-        throw new Error("Expected a single EmailPassword signUp form field");
-      }
-      const validate = firstField.validate;
-
-      await expect(validate("")).resolves.toBe("Name is required");
-      await expect(validate("   ")).resolves.toBe("Name is required");
-      await expect(validate("Tyler")).resolves.toBeUndefined();
-    });
-
-    it("rewrites password reset links in EmailPassword sendEmail", async () => {
-      (buildResetPasswordLink as Mock).mockReturnValue(
-        "http://app/reset?token=rewritten",
-      );
-
-      initSupertokens();
-
-      const emailPasswordConfig = getFirstCallArg<{
-        emailDelivery: {
-          override: (originalImplementation: { sendEmail: Mock }) => {
-            sendEmail: (input: {
-              passwordResetLink: string;
-              user: { email: string };
-            }) => Promise<void>;
-          };
-        };
-      }>(EmailPassword.init);
-
-      const originalSendEmail = mock().mockResolvedValue(undefined);
-      const overridden = emailPasswordConfig.emailDelivery.override({
-        sendEmail: originalSendEmail,
-      });
-
-      await overridden.sendEmail({
-        passwordResetLink:
-          "http://localhost:1234/auth/reset-password?token=abc",
-        user: { email: "user@example.com" },
-      });
-
-      expect(buildResetPasswordLink).toHaveBeenCalledWith(
-        "http://localhost:1234/auth/reset-password?token=abc",
-        CONFIG.FRONTEND_URL,
-      );
-      // In test env, sending is suppressed — originalSendEmail must not be called
-      expect(originalSendEmail).not.toHaveBeenCalled();
-    });
-
-    it("preserves EmailPassword API method context in signUpPOST and signInPOST overrides", async () => {
-      initSupertokens();
-
-      const emailPasswordConfig = getFirstCallArg<{
-        override: {
-          apis: (originalImplementation: {
-            signUpPOST?: (input: unknown) => Promise<unknown>;
-            signInPOST?: (input: unknown) => Promise<unknown>;
-          }) => {
-            signUpPOST: (input: unknown) => Promise<unknown>;
-            signInPOST: (input: unknown) => Promise<unknown>;
-          };
-        };
-      }>(EmailPassword.init);
-
-      const originalImplementation = {
-        signUpPOST: mock(function (this: unknown, input: unknown) {
-          return Promise.resolve({
-            status: "EMAIL_ALREADY_EXISTS_ERROR",
-            input,
-          });
-        }),
-        signInPOST: mock(function (this: unknown, input: unknown) {
-          return Promise.resolve({
-            status: "WRONG_CREDENTIALS_ERROR",
-            input,
-          });
-        }),
-      };
-
-      const overridden = emailPasswordConfig.override.apis(
-        originalImplementation,
-      );
-
-      await overridden.signUpPOST({ email: "user@example.com" });
-      await overridden.signInPOST({ email: "user@example.com" });
-
-      expect(originalImplementation.signUpPOST).toHaveBeenCalledWith({
-        email: "user@example.com",
-      });
-      expect(originalImplementation.signInPOST).toHaveBeenCalledWith({
-        email: "user@example.com",
-      });
-      expect(originalImplementation.signUpPOST.mock.contexts[0]).toBe(
-        originalImplementation,
-      );
-      expect(originalImplementation.signInPOST.mock.contexts[0]).toBe(
-        originalImplementation,
-      );
-    });
-
-    it("keeps the original EmailPassword recipe user during createNewRecipeUser", async () => {
-      initSupertokens();
-
-      const emailPasswordConfig = getFirstCallArg<{
-        override: {
-          functions: (originalImplementation: {
-            createNewRecipeUser: (input: unknown) => Promise<unknown>;
-          }) => {
-            createNewRecipeUser: (input: unknown) => Promise<unknown>;
-          };
-        };
-      }>(EmailPassword.init);
-
-      const originalUser = {
-        id: "recipe-user-id",
-        loginMethods: [
-          {
-            recipeUserId: {
-              getAsString: () => "recipe-user-id",
-            },
-          },
-        ],
-      };
-
-      const responsePayload = {
-        status: "OK" as const,
-        recipeUserId: {
-          getAsString: () => "recipe-user-id",
-        },
-        user: originalUser,
-      };
-
-      const originalImplementation = {
-        createNewRecipeUser: mock().mockResolvedValue(responsePayload),
-      };
-
-      const overridden = emailPasswordConfig.override.functions(
-        originalImplementation,
-      );
-
-      const result = await overridden.createNewRecipeUser({
-        email: "user@example.com",
-      });
-
-      expect(originalImplementation.createNewRecipeUser).toHaveBeenCalledWith({
-        email: "user@example.com",
-      });
-      expect(ensureExternalUserIdMapping).toHaveBeenCalledWith(
-        "recipe-user-id",
-      );
-      expect(result).toBe(responsePayload);
     });
 
     it("preserves ThirdParty linking behavior while ensuring a user id mapping", async () => {
@@ -500,124 +316,6 @@ describe("supertokens.middleware", () => {
         successPayload,
         { hasExistingSession: true },
       );
-    });
-
-    it("replaces the EmailPassword sign-up session with the canonical Compass user", async () => {
-      (userService.upsertUserFromAuth as Mock).mockResolvedValue({
-        user: { userId: "compass-user-id" },
-        isNewUser: false,
-      });
-      const googleSession = {
-        getHandle: () => "signup-session",
-        getUserId: () => "recipe-user-id",
-      };
-      const compassSession = {
-        getHandle: () => "compass-session",
-        getUserId: () => "compass-user-id",
-      };
-
-      initSupertokens();
-
-      const emailPasswordConfig = getFirstCallArg<{
-        override: {
-          apis: (originalImplementation: {
-            signUpPOST?: (input: unknown) => Promise<unknown>;
-          }) => {
-            signUpPOST: (input: {
-              formFields: Array<{ id: string; value: string }>;
-              options: { req: unknown; res: unknown };
-            }) => Promise<unknown>;
-          };
-        };
-      }>(EmailPassword.init);
-      const originalImplementation = {
-        signUpPOST: mock().mockResolvedValue({
-          status: "OK" as const,
-          session: googleSession,
-        }),
-      };
-      (getFormFieldValue as Mock)
-        .mockReturnValueOnce("user@example.com")
-        .mockReturnValueOnce("User Name");
-      Session.createNewSession.mockResolvedValue(compassSession as never);
-      Session.revokeSession.mockResolvedValue(true);
-      const overridden = emailPasswordConfig.override.apis(
-        originalImplementation,
-      );
-      const req = { method: "POST" };
-      const res = { statusCode: 200 };
-
-      const result = await overridden.signUpPOST({
-        formFields: [],
-        options: { req, res },
-      });
-
-      expect(Session.createNewSession).toHaveBeenCalledWith(
-        req,
-        res,
-        "public",
-        "recipe_compass-user-id",
-      );
-      expect(Session.revokeSession).toHaveBeenCalledWith("signup-session");
-      expect(result).toEqual({ status: "OK", session: compassSession });
-    });
-
-    it("replaces the EmailPassword sign-in session with the canonical Compass user", async () => {
-      (userService.upsertUserFromAuth as Mock).mockResolvedValue({
-        user: { userId: "compass-user-id" },
-        isNewUser: false,
-      });
-      const googleSession = {
-        getHandle: () => "signin-session",
-        getUserId: () => "recipe-user-id",
-      };
-      const compassSession = {
-        getHandle: () => "compass-session",
-        getUserId: () => "compass-user-id",
-      };
-
-      initSupertokens();
-
-      const emailPasswordConfig = getFirstCallArg<{
-        override: {
-          apis: (originalImplementation: {
-            signInPOST?: (input: unknown) => Promise<unknown>;
-          }) => {
-            signInPOST: (input: {
-              formFields: Array<{ id: string; value: string }>;
-              options: { req: unknown; res: unknown };
-            }) => Promise<unknown>;
-          };
-        };
-      }>(EmailPassword.init);
-      const originalImplementation = {
-        signInPOST: mock().mockResolvedValue({
-          status: "OK" as const,
-          session: googleSession,
-        }),
-      };
-      (getFormFieldValue as Mock).mockReturnValueOnce("user@example.com");
-      Session.createNewSession.mockResolvedValue(compassSession as never);
-      Session.revokeSession.mockResolvedValue(true);
-      const overridden = emailPasswordConfig.override.apis(
-        originalImplementation,
-      );
-      const req = { method: "POST" };
-      const res = { statusCode: 200 };
-
-      const result = await overridden.signInPOST({
-        formFields: [],
-        options: { req, res },
-      });
-
-      expect(Session.createNewSession).toHaveBeenCalledWith(
-        req,
-        res,
-        "public",
-        "recipe_compass-user-id",
-      );
-      expect(Session.revokeSession).toHaveBeenCalledWith("signin-session");
-      expect(result).toEqual({ status: "OK", session: compassSession });
     });
 
     it("replaces the Google session with the connected Compass session", async () => {

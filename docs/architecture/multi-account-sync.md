@@ -1,7 +1,7 @@
 # Multi-account sync invariants
 
-These rules keep Compass's per-account Google sync state honest after
-email/password signup plus "Add account", reconnect, and missed SSE.
+These legacy-capable rules keep per-connection Google sync state honest across
+reconnect and missed SSE. The personal self-host UI exposes only one account.
 
 Zustand remains the store for user metadata. The failure mode was refresh
 discipline, not the store; migrating metadata to react-query would touch

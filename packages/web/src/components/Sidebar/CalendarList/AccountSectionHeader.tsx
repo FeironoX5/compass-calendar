@@ -16,9 +16,8 @@ import { useAccountHeaderStatus } from "./useAccountHeaderStatus";
  * accounts render the same shape, so the two can't drift apart the way a
  * separate single-account header did.
  *
- * Adding/disconnecting accounts lives in the command palette's "Add account" /
- * "Show accounts" items - not a permanent row or icon here, which stayed noisy
- * for accounts with many subcalendars.
+ * Disconnecting the account lives in Settings, not a permanent row or icon
+ * here, which stayed noisy for accounts with many subcalendars.
  */
 export const AccountSectionHeader: FC<{
   accountEmail: string;

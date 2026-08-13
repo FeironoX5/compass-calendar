@@ -6,7 +6,6 @@ import { afterAll, beforeEach, describe, expect, it, mock } from "bun:test";
 
 const mockOpenModal = mock();
 const mockCloseModal = mock();
-const mockSetView = mock();
 const authModalState = { isOpen: false };
 const SessionContext = createContext<CompassSession>({
   authenticated: false,
@@ -34,10 +33,10 @@ mock.module("@web/components/AuthModal/hooks/useAuthModal", () => ({
     isAuthModalMocked
       ? {
           isOpen: authModalState.isOpen,
-          currentView: "login",
+          currentView: "google",
           openModal: mockOpenModal,
           closeModal: mockCloseModal,
-          setView: mockSetView,
+          setView: mock(),
         }
       : // biome-ignore lint/correctness/useHookAtTopLevel: this is a mock.module factory, not a component - the flag is stable for the lifetime of any given render (it only flips once, in afterAll, after this file's components have unmounted).
         actualAuthModal.useAuthModal(...(args as [])),
@@ -71,17 +70,19 @@ describe("WelcomeModal", () => {
     ).toBeTruthy();
     expect(screen.getByText(/Rediscover the joy of shortcuts/)).toBeTruthy();
     expect(screen.getByRole("img", { name: /pixel pirate/i })).toBeTruthy();
-    expect(screen.getByText("No signup required")).toBeTruthy();
+    expect(screen.getByText("One Google account")).toBeTruthy();
   });
 
-  it("opens the auth modal from the Log in pill", async () => {
+  it("opens the auth modal from the Google pill", async () => {
     const user = userEvent.setup();
 
     const { rerender } = render(<WelcomeModal />);
 
-    await user.click(screen.getByRole("button", { name: "Log in" }));
+    await user.click(
+      screen.getByRole("button", { name: "Continue with Google" }),
+    );
 
-    expect(mockOpenModal).toHaveBeenCalledWith("login");
+    expect(mockOpenModal).toHaveBeenCalledWith();
     expect(localStorage.getItem(STORAGE_KEYS.HAS_SEEN_WELCOME)).toBe("true");
 
     // The welcome screen hides while the auth modal is open
@@ -107,9 +108,13 @@ describe("WelcomeModal", () => {
         <WelcomeModal />
       </>,
     );
-    expect(screen.getByRole("button", { name: "Sign up" })).toHaveFocus();
+    expect(
+      screen.getByRole("button", { name: "Continue with Google" }),
+    ).toHaveFocus();
 
-    await user.click(screen.getByRole("button", { name: "Log in" }));
+    await user.click(
+      screen.getByRole("button", { name: "Continue with Google" }),
+    );
     authModalState.isOpen = true;
     rerender(
       <>
@@ -129,7 +134,9 @@ describe("WelcomeModal", () => {
 
     const { rerender } = render(<WelcomeModal />);
 
-    await user.click(screen.getByRole("button", { name: "Log in" }));
+    await user.click(
+      screen.getByRole("button", { name: "Continue with Google" }),
+    );
     authModalState.isOpen = true;
     rerender(<WelcomeModal />);
     expect(
@@ -180,8 +187,7 @@ describe("WelcomeModal", () => {
     render(<WelcomeModal />);
 
     for (const [name, key] of [
-      ["Sign up", "U"],
-      ["Log in", "I"],
+      ["Continue with Google", "G"],
       ["Start Now", "S"],
     ] as const) {
       const hint = within(screen.getByRole("button", { name })).getByText(key);
@@ -189,23 +195,13 @@ describe("WelcomeModal", () => {
     }
   });
 
-  it("opens sign up with the U shortcut", async () => {
+  it("opens Google auth with the G shortcut", async () => {
     const user = userEvent.setup();
     render(<WelcomeModal />);
 
-    await user.keyboard("u");
+    await user.keyboard("g");
 
-    expect(mockOpenModal).toHaveBeenCalledWith("signUp");
-    expect(localStorage.getItem(STORAGE_KEYS.HAS_SEEN_WELCOME)).toBe("true");
-  });
-
-  it("opens log in with the I shortcut", async () => {
-    const user = userEvent.setup();
-    render(<WelcomeModal />);
-
-    await user.keyboard("i");
-
-    expect(mockOpenModal).toHaveBeenCalledWith("login");
+    expect(mockOpenModal).toHaveBeenCalledWith();
     expect(localStorage.getItem(STORAGE_KEYS.HAS_SEEN_WELCOME)).toBe("true");
   });
 
@@ -222,7 +218,7 @@ describe("WelcomeModal", () => {
     const user = userEvent.setup();
     render(<WelcomeModal />);
 
-    await user.keyboard("{Meta>}u{/Meta}");
+    await user.keyboard("{Meta>}g{/Meta}");
 
     expect(mockOpenModal).not.toHaveBeenCalled();
     expect(localStorage.getItem(STORAGE_KEYS.HAS_SEEN_WELCOME)).toBeNull();
@@ -238,15 +234,17 @@ describe("WelcomeModal", () => {
       </>,
     );
 
-    const signUp = screen.getByRole("button", { name: "Sign up" });
-    expect(signUp).toHaveFocus();
+    const google = screen.getByRole("button", {
+      name: "Continue with Google",
+    });
+    expect(google).toHaveFocus();
 
     const terms = screen.getByRole("link", { name: "Terms" });
     terms.focus();
     expect(terms).toHaveFocus();
 
     await user.tab();
-    expect(signUp).toHaveFocus();
+    expect(google).toHaveFocus();
     expect(
       screen.getByRole("button", { name: "Outside calendar" }),
     ).not.toHaveFocus();

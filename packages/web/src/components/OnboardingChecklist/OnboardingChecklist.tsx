@@ -82,7 +82,7 @@ const ChecklistCard: FC = () => {
                         className="c-button-compact c-button-primary w-full justify-center rounded-3xl px-4 py-1.5 text-xs"
                         onClick={() => {
                           track("signup_started", { source: "checklist" });
-                          openModal("signUp");
+                          openModal();
                         }}
                       >
                         {item.label}

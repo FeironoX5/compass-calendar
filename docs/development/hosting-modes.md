@@ -82,7 +82,6 @@ A few things that trip up new contributors:
 
 ## Deeper Docs
 
-- [Password Auth Flow](../features/password-auth-flow.md)
 - [Offline Storage And Migrations](../features/offline-storage-and-migrations.md)
 - [Local Development](./local-development.md)
 - [Self-Hosting](../self-hosting/README.md)

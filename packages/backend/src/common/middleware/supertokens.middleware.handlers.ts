@@ -2,30 +2,19 @@ import supertokens from "supertokens-node";
 import Session from "supertokens-node/recipe/session";
 import { type SessionContainerInterface } from "supertokens-node/recipe/session/types";
 import { type RecipeInterface as ThirdPartyRecipeInterface } from "supertokens-node/recipe/thirdparty/types";
-import { NodeEnv } from "@core/constants/core.constants";
-import { Logger } from "@core/logger/winston.logger";
 import { googleAuthService } from "@backend/auth/services/google/google.auth.service";
 import { type GoogleSignInSuccess } from "@backend/auth/services/google/google.auth.types";
-import { CONFIG } from "@backend/common/constants/config.constants";
 import {
-  buildResetPasswordLink,
   createGoogleSignInSuccess,
   ensureExternalUserIdMapping,
-  getFormFieldValue,
-  maybeReplaceEmailPasswordSession,
 } from "@backend/common/middleware/supertokens.middleware.util";
 import userService from "@backend/user/services/user.service";
 import {
   type CreateGoogleSignInResponse,
   type CreateGoogleUserFn,
-  type CreateNewRecipeUserFn,
-  type SignInPOSTFn,
-  type SignUpPOSTFn,
   type ThirdPartySignInUpInput,
   type ThirdPartySignInUpPostFn,
 } from "./supertokens.middleware.types";
-
-const logger = Logger("app:supertokens.middleware");
 
 async function replaceSessionWithCompassUser(
   input: { options: { req: unknown; res: unknown } },
@@ -130,89 +119,4 @@ export async function handleGoogleSignInUp(
   });
 
   return remapped.response;
-}
-
-export async function sendPasswordResetEmail<
-  T extends { passwordResetLink: string; user: { email: string } },
->(input: T, originalSendEmail: (input: T) => Promise<void>): Promise<void> {
-  const resetLink = buildResetPasswordLink(
-    input.passwordResetLink,
-    CONFIG.FRONTEND_URL,
-  );
-
-  if (CONFIG.NODE_ENV === NodeEnv.Test) {
-    logger.info(`Password reset link for ${input.user.email}: ${resetLink}`);
-    return;
-  }
-
-  await originalSendEmail({ ...input, passwordResetLink: resetLink });
-}
-
-export async function createEmailPasswordUser(
-  input: Parameters<CreateNewRecipeUserFn>[0],
-  originalCreateNewRecipeUser: CreateNewRecipeUserFn,
-): Promise<Awaited<ReturnType<CreateNewRecipeUserFn>>> {
-  const response = await originalCreateNewRecipeUser(input);
-
-  if (response.status !== "OK") {
-    return response;
-  }
-
-  await ensureExternalUserIdMapping(response.recipeUserId.getAsString());
-
-  return response;
-}
-
-export async function handleEmailPasswordSignUp(
-  input: Parameters<SignUpPOSTFn>[0],
-  originalSignUpPOST: SignUpPOSTFn,
-): Promise<Awaited<ReturnType<SignUpPOSTFn>>> {
-  const response = await originalSignUpPOST(input);
-
-  if (response.status === "OK") {
-    const email = getFormFieldValue(input.formFields, "email");
-    const name = getFormFieldValue(input.formFields, "name");
-    const userId = response.session.getUserId();
-
-    if (email) {
-      const { user } = await userService.upsertUserFromAuth({
-        userId,
-        email,
-        name,
-      });
-      const remappedResponse = await maybeReplaceEmailPasswordSession(
-        input,
-        response,
-        user.userId,
-        replaceSessionWithCompassUser,
-      );
-      return remappedResponse;
-    }
-  }
-
-  return response;
-}
-
-export async function handleEmailPasswordSignIn(
-  input: Parameters<SignInPOSTFn>[0],
-  originalSignInPOST: SignInPOSTFn,
-): Promise<Awaited<ReturnType<SignInPOSTFn>>> {
-  const response = await originalSignInPOST(input);
-
-  if (response.status === "OK") {
-    const email = getFormFieldValue(input.formFields, "email");
-    const userId = response.session.getUserId();
-
-    if (email) {
-      const { user } = await userService.upsertUserFromAuth({ userId, email });
-      return maybeReplaceEmailPasswordSession(
-        input,
-        response,
-        user.userId,
-        replaceSessionWithCompassUser,
-      );
-    }
-  }
-
-  return response;
 }

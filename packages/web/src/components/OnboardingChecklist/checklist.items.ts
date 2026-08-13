@@ -28,7 +28,7 @@ export const CHECKLIST_ITEMS = [
     keycaps: KEYMAP.moveEvent.keycaps,
   },
   { id: "undo", label: "Undo a change", keycaps: KEYMAP.undo.keycaps },
-  { id: "signUp", label: "Sign up to keep your calendar" },
+  { id: "signUp", label: "Connect Google Calendar" },
 ] as const satisfies readonly {
   id: string;
   label: string;

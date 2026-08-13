@@ -29,7 +29,7 @@ Do not use this guide to validate:
 
 1. Start the app with `bun run dev:web`.
 2. Start the backend if you need events to persist across page reloads.
-3. Log in with any account that does not need Google connected (password-only is fine).
+3. Authenticate with the configured Google account and allow initial sync to settle.
 4. Navigate to the Week view (`/week`) or Day view (`/day`) depending on the scenario.
 5. Scenarios 14 and 15 need a read-only Google calendar (a `reader` or
    `freeBusyReader` calendar) in addition to a writable one — see

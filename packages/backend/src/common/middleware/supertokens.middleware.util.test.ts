@@ -2,13 +2,10 @@ import { faker } from "@faker-js/faker";
 import { registerUserIdMappingStore } from "@backend/auth/ports/supertokens.registry";
 import { createInMemoryUserIdMappingStore } from "@backend/auth/ports/supertokens.stores";
 import {
-  buildResetPasswordLink,
   createGoogleSignInSuccess,
   ensureExternalUserIdMapping,
-  getFormFieldValue,
-  maybeReplaceEmailPasswordSession,
 } from "@backend/common/middleware/supertokens.middleware.util";
-import { beforeEach, describe, expect, it, mock } from "bun:test";
+import { beforeEach, describe, expect, it } from "bun:test";
 
 describe("supertokens.middleware.util", () => {
   beforeEach(() => {
@@ -40,60 +37,6 @@ describe("supertokens.middleware.util", () => {
       await expect(ensureExternalUserIdMapping(recipeUserId)).resolves.toBe(
         externalUserId,
       );
-    });
-  });
-
-  describe("getFormFieldValue", () => {
-    it("returns the string value for the matching field", () => {
-      const email = faker.internet.email();
-      const name = faker.person.fullName();
-
-      expect(
-        getFormFieldValue(
-          [
-            { id: "email", value: email },
-            { id: "name", value: name },
-          ],
-          "name",
-        ),
-      ).toBe(name);
-    });
-
-    it("returns undefined for missing or non-string fields", () => {
-      expect(
-        getFormFieldValue(
-          [
-            { id: "email", value: faker.internet.email() },
-            { id: "name", value: 123 },
-          ],
-          "name",
-        ),
-      ).toBeUndefined();
-
-      expect(getFormFieldValue([], "name")).toBeUndefined();
-    });
-  });
-
-  describe("buildResetPasswordLink", () => {
-    it("rewrites reset links into the app auth flow", () => {
-      const token = faker.string.alphanumeric(32);
-      const frontendUrl = "http://localhost:9080";
-
-      expect(
-        buildResetPasswordLink(
-          `http://localhost:3567/auth/reset-password?token=${token}`,
-          frontendUrl,
-        ),
-      ).toBe(`http://localhost:9080/day?auth=reset&token=${token}`);
-    });
-
-    it("returns the original link when the token is missing", () => {
-      const passwordResetLink =
-        "http://localhost:3567/auth/reset-password?foo=bar";
-
-      expect(
-        buildResetPasswordLink(passwordResetLink, "http://localhost:9080"),
-      ).toBe(passwordResetLink);
     });
   });
 
@@ -131,70 +74,6 @@ describe("supertokens.middleware.util", () => {
         createdNewRecipeUser: false,
         recipeUserId,
         loginMethodsLength: 1,
-      });
-    });
-  });
-
-  describe("maybeReplaceEmailPasswordSession", () => {
-    it("returns the original response when the session already belongs to the canonical Compass user", async () => {
-      const input = {
-        formFields: [],
-        options: { req: {}, res: {} },
-      } as unknown as Parameters<typeof maybeReplaceEmailPasswordSession>[0];
-      const response = {
-        status: "OK" as const,
-        session: {
-          getHandle: () => "existing-session",
-          getUserId: () => "compass-user-id",
-        },
-      } as Parameters<typeof maybeReplaceEmailPasswordSession>[1];
-      const replaceSession = mock();
-
-      const result = await maybeReplaceEmailPasswordSession(
-        input,
-        response,
-        "compass-user-id",
-        replaceSession,
-      );
-
-      expect(result).toBe(response);
-      expect(replaceSession).not.toHaveBeenCalled();
-    });
-
-    it("replaces the response session when SuperTokens returned a different user id", async () => {
-      const input = {
-        formFields: [],
-        options: { req: {}, res: {} },
-      } as unknown as Parameters<typeof maybeReplaceEmailPasswordSession>[0];
-      const existingSession = {
-        getHandle: () => "existing-session",
-        getUserId: () => "recipe-user-id",
-      };
-      const replacementSession = {
-        getHandle: () => "compass-session",
-        getUserId: () => "compass-user-id",
-      };
-      const response = {
-        status: "OK" as const,
-        session: existingSession,
-      } as Parameters<typeof maybeReplaceEmailPasswordSession>[1];
-      const replaceSession = mock().mockResolvedValue(replacementSession);
-
-      const result = await maybeReplaceEmailPasswordSession(
-        input,
-        response,
-        "compass-user-id",
-        replaceSession,
-      );
-
-      expect(replaceSession).toHaveBeenCalledWith(
-        input,
-        existingSession,
-        "compass-user-id",
-      );
-      expect(result).toEqual({
-        status: "OK",
-        session: replacementSession,
       });
     });
   });

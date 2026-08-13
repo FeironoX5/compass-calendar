@@ -45,7 +45,7 @@ describe("AnonymousCalendarRow", () => {
     isActive: true,
   };
 
-  it("renders the row with 'This browser' label and sign-up click handler", () => {
+  it("renders the row with 'This browser' label and Google click handler", () => {
     render(<AnonymousCalendarRow calendar={mockCalendar} />);
 
     expect(screen.getByText("This browser")).toBeInTheDocument();
@@ -53,29 +53,29 @@ describe("AnonymousCalendarRow", () => {
     expect(screen.queryByText("primary")).not.toBeInTheDocument();
   });
 
-  it("opens sign-up modal when clicked", async () => {
+  it("opens Google auth when clicked", async () => {
     const user = userEvent.setup();
     render(<AnonymousCalendarRow calendar={mockCalendar} />);
 
     const button = screen.getByRole("button", {
-      name: "Sign up to save this calendar",
+      name: "Connect Google Calendar to save this calendar",
     });
     await user.click(button);
 
-    expect(mockOpenModal).toHaveBeenCalledWith("signUp");
+    expect(mockOpenModal).toHaveBeenCalledWith();
   });
 
-  it("is keyboard accessible - opens sign-up on Enter", async () => {
+  it("is keyboard accessible - opens Google auth on Enter", async () => {
     const user = userEvent.setup();
     render(<AnonymousCalendarRow calendar={mockCalendar} />);
 
     const button = screen.getByRole("button", {
-      name: "Sign up to save this calendar",
+      name: "Connect Google Calendar to save this calendar",
     });
     button.focus();
     await user.keyboard("{Enter}");
 
-    expect(mockOpenModal).toHaveBeenCalledWith("signUp");
+    expect(mockOpenModal).toHaveBeenCalledWith();
   });
 
   it("displays the calendar's background color on the dot", () => {
@@ -83,7 +83,7 @@ describe("AnonymousCalendarRow", () => {
 
     const dot = screen
       .getByRole("button", {
-        name: "Sign up to save this calendar",
+        name: "Connect Google Calendar to save this calendar",
       })
       .querySelector("span[aria-hidden]");
 

@@ -30,7 +30,7 @@ Do not use this guide to validate:
 ## Setup
 
 1. Start the app with `bun run dev:web`.
-2. Log in with any account.
+2. Authenticate with the configured Google account.
 3. Ensure no input or textarea is focused unless a scenario requires it.
 
 Helpful notes:

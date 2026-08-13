@@ -67,29 +67,24 @@ export function WelcomeModal() {
   const handleShortcutKey = (e: React.KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     const key = e.key.toLowerCase();
-    if (key === "u") {
+    if (key === "g") {
       e.preventDefault();
-      handOffToAuth("sign_up");
-    } else if (key === "i") {
-      e.preventDefault();
-      handOffToAuth("log_in");
+      handOffToGoogle();
     } else if (key === "s") {
       e.preventDefault();
       dismiss("start_now");
     }
   };
 
-  const handOffToAuth = (cta: "log_in" | "sign_up") => {
+  const handOffToGoogle = () => {
     skipFocusRestoreRef.current = true;
     markWelcomeSeen();
     shortcutShowcaseActions.markSkippedWithoutStarting({
-      pendingSignup: cta === "sign_up",
+      pendingSignup: true,
     });
-    track("welcome_modal_dismissed", { cta });
-    if (cta === "sign_up") {
-      track("signup_started", { source: "welcome_modal" });
-    }
-    openModal(cta === "log_in" ? "login" : "signUp");
+    track("welcome_modal_dismissed", { cta: "google" });
+    track("signup_started", { source: "welcome_modal" });
+    openModal();
   };
 
   return (
@@ -114,26 +109,18 @@ export function WelcomeModal() {
                 className="h-0 w-0 border-y-4 border-y-transparent border-r-4 border-r-surface-overlay"
               />
               <span className="whitespace-nowrap rounded-lg bg-surface-overlay px-3 py-1 font-[VT323,monospace] text-base text-text">
-                No signup required
+                One Google account
               </span>
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
-              onClick={() => handOffToAuth("sign_up")}
+              onClick={handOffToGoogle}
               className="c-button-compact c-button-primary rounded-3xl px-4 py-1.5 text-xs"
             >
-              Sign up
-              <ShortcutHint className="ml-2">U</ShortcutHint>
-            </button>
-            <button
-              type="button"
-              onClick={() => handOffToAuth("log_in")}
-              className="c-button-compact c-button-secondary rounded-3xl px-4 py-1.5 text-xs"
-            >
-              Log in
-              <ShortcutHint className="ml-2">I</ShortcutHint>
+              Continue with Google
+              <ShortcutHint className="ml-2">G</ShortcutHint>
             </button>
           </div>
         </div>

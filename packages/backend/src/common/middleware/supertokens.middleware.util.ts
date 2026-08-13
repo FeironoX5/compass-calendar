@@ -1,47 +1,7 @@
 import { ObjectId } from "mongodb";
-import { type SessionContainerInterface } from "supertokens-node/recipe/session/types";
 import { getUserIdMappingStore } from "@backend/auth/ports/supertokens.registry";
 import { type GoogleSignInSuccess } from "@backend/auth/services/google/google.auth.types";
-import {
-  type AuthFormField,
-  type CreateGoogleSignInResponse,
-  type EmailPasswordAuthInput,
-  type EmailPasswordAuthResponse,
-} from "./supertokens.middleware.types";
-
-export function getFormFieldValue(
-  formFields: AuthFormField[],
-  id: string,
-): string | undefined {
-  const field = formFields.find((item) => item.id === id);
-  return typeof field?.value === "string" ? field.value : undefined;
-}
-
-function buildFrontendAuthLink(
-  originalLink: string,
-  frontendUrl: string,
-  authView: "reset" | "verify",
-): string {
-  const url = new URL(originalLink);
-  const token = url.searchParams.get("token");
-
-  if (!token) {
-    return originalLink;
-  }
-
-  const appUrl = new URL(`${frontendUrl}/day`);
-  appUrl.searchParams.set("auth", authView);
-  appUrl.searchParams.set("token", token);
-
-  return appUrl.toString();
-}
-
-export function buildResetPasswordLink(
-  passwordResetLink: string,
-  frontendUrl: string,
-): string {
-  return buildFrontendAuthLink(passwordResetLink, frontendUrl, "reset");
-}
+import { type CreateGoogleSignInResponse } from "./supertokens.middleware.types";
 
 export async function ensureExternalUserIdMapping(
   recipeUserId: string,
@@ -76,23 +36,4 @@ export function createGoogleSignInSuccess(
     recipeUserId: response.session?.getUserId() ?? response.user.id,
     loginMethodsLength: response.user.loginMethods.length,
   };
-}
-
-export async function maybeReplaceEmailPasswordSession(
-  input: EmailPasswordAuthInput,
-  response: EmailPasswordAuthResponse,
-  compassUserId: string,
-  replaceSession: (
-    input: EmailPasswordAuthInput,
-    currentSession: SessionContainerInterface,
-    compassUserId: string,
-  ) => Promise<SessionContainerInterface>,
-): Promise<EmailPasswordAuthResponse> {
-  if (response.session.getUserId() === compassUserId) {
-    return response;
-  }
-
-  const session = await replaceSession(input, response.session, compassUserId);
-
-  return { ...response, session };
 }

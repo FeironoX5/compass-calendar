@@ -112,7 +112,7 @@ describe("CommandPalette", () => {
     expect(screen.getByText("Navigation")).toBeInTheDocument();
     expect(screen.getByText("Common Actions")).toBeInTheDocument();
     // Only the heading matches here: useShowAccountsCmdItems' "Manage
-    // Accounts" item is gated on auth, and this render is unauthenticated
+    // Account" item is gated on auth, and this render is unauthenticated
     // (no SessionContext.Provider — see session.context.ts's default).
     expect(screen.getByText("Settings")).toBeInTheDocument();
     expect(screen.getByText("More")).toBeInTheDocument();

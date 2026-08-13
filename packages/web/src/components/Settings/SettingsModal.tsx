@@ -246,9 +246,7 @@ const AccountsSection: FC<AccountsSectionProps> = ({
   resolvedDefault,
   setConfirmingId,
 }) => {
-  const { connect, isAvailable, isConnecting } = useConnectGoogle({
-    newAccount: true,
-  });
+  const { connect, isAvailable, isConnecting } = useConnectGoogle();
   const { disconnect, disconnectingId } = useDisconnectGoogleAccount();
 
   return (
@@ -275,7 +273,7 @@ const AccountsSection: FC<AccountsSectionProps> = ({
         )}
       </div>
 
-      {isAvailable ? (
+      {connections.length === 0 && isAvailable ? (
         <OverlayPanelActions align="start">
           <OverlayPanelActionButton
             aria-busy={isConnecting || undefined}
@@ -283,7 +281,7 @@ const AccountsSection: FC<AccountsSectionProps> = ({
             onClick={connect}
             variant="primary"
           >
-            {isConnecting ? "Opening Google…" : "Add account"}
+            {isConnecting ? "Opening Google…" : "Connect Google Calendar"}
           </OverlayPanelActionButton>
         </OverlayPanelActions>
       ) : null}

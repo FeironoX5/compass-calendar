@@ -91,22 +91,6 @@ export function createDefaultTestGoogleAuthorizationHook(): UseStartGoogleAuthor
   });
 }
 
-export function createTestEmailPasswordPort() {
-  return {
-    signUp: mock().mockResolvedValue({
-      status: "OK" as const,
-      user: { emails: ["test@example.com"] },
-    }),
-    signIn: mock().mockResolvedValue({
-      status: "OK" as const,
-      user: { emails: ["test@example.com"] },
-    }),
-    sendPasswordResetEmail: mock().mockResolvedValue({ status: "OK" as const }),
-    submitNewPassword: mock().mockResolvedValue({ status: "OK" as const }),
-    getResetPasswordTokenFromURL: mock().mockReturnValue("token"),
-  };
-}
-
 export function installDefaultWebTestSeams(): void {
   registerSessionApiPort(createDefaultTestSessionPort());
   registerToastPort(createTestToastPort().port);
@@ -122,7 +106,6 @@ export function resetWebTestSeams(): void {
   resetSessionApiPort();
   resetToastPort();
   resetUseStartGoogleAuthorizationForTests();
-  // AuthModal owns emailpassword reset — production SuperTokens patches XHR vs MSW.
   resetUseCompleteAuthenticationForTests();
   resetGoogleAvailabilityForTests();
 }

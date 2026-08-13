@@ -1,31 +1,29 @@
 # Connect Google Calendar
 
-You can optionally connect your Google account to enable:
+Compass uses one Google account for both identity and calendar sync:
 
-- Google OAuth (instead of the default email/password auth)
+- Google OAuth authentication
 - Two-way sync between Compass Calendar and Google Calendar
 
-Compass Sync — the same service that runs Google Calendar sync for the hosted `compasscalendar.com` — is part of every self-host install by default (the `sync` container in your `docker compose ps` output). It owns the whole calendar-sync lifecycle: connecting, importing, watching for changes, and pushing your edits back to Google. Signing in with a Google account is a separate, simpler flow that stays in the main backend.
+Compass Sync — the same service that runs Google Calendar sync for the hosted `compasscalendar.com` — is part of every self-host install by default (the `sync` container in your `docker compose ps` output). It owns the whole calendar-sync lifecycle: connecting, importing, watching for changes, and pushing your edits back to Google. The first Google authorization signs the user in and hands the refresh token to Sync, so there is no separate signup or calendar-connect step.
 
 ## The three modes
 
 | Mode | What it does | What you need | Who it's for |
 | --- | --- | --- | --- |
-| **Off (default)** | Google sign-in and connect actions are hidden. Email/password signup works normally. | Nothing. | Everyone who doesn't need Google. |
-| **Local development sign-in & connect** | Google sign-in works. Connecting a calendar works and imports your existing events. Google can't reach `localhost`, so later changes made directly in Google Calendar won't arrive automatically until you set up a public URL. | A Google Cloud OAuth client that allows `http://localhost:9080` (sign-in) and `http://localhost:3010/sync/google` (connect), plus `google.clientId` and `google.clientSecret` in `compass.yaml`. | Bun-based local setups that want Google sign-in or to try connecting a calendar. |
+| **Unconfigured** | The app can be explored anonymously, but authentication and durable Google sync are unavailable. | Nothing. | Initial setup only. |
+| **Local Google auth & sync** | Google authorization signs in the single user and imports calendars. Google can't reach `localhost`, so later changes made directly in Google Calendar arrive on the periodic reconcile rather than immediately. | A Google Cloud OAuth client that allows `http://localhost:9080` and both callback URIs below, plus `google.clientId` and `google.clientSecret` in `compass.yaml`. | Personal local installs. |
 | **Public, fully-live sync** | Two-way sync: your Compass edits reach Google and Google's changes arrive in Compass, usually within seconds via push notifications (a periodic catch-up covers any it misses). | A public HTTPS URL Google can reach (`sync.callbackBaseUrl`), real Google OAuth credentials, and `google.notificationToken` set. | Server installs. See [Server hosting guide](./server-guide.md). |
 
-Most self-hosters should start with **Off** or a public server setup. Continuous sync needs a public server because Google sends notifications over the public internet.
+Continuous push sync needs a public server because Google sends notifications over the public internet. Local installs still reconcile periodically.
 
-## Off (default)
+## Unconfigured state
 
-The installer writes placeholder Google OAuth values to `~/compass/compass.yaml`. Compass treats those placeholders as not configured, so Google sign-in and Google Calendar connect actions stay hidden in the UI.
+The installer writes placeholder Google OAuth values to `~/compass/compass.yaml`. Compass treats those placeholders as not configured and explains that Google OAuth must be configured. There is no email/password fallback.
 
-Sign up with email and password. Event create, edit, and delete all work without a Google connection. Nothing more to do.
+## Local Google auth & sync
 
-## Local development sign-in & connect
-
-This is an optional add-on for a Bun-based local setup. Sign-in and connecting a calendar both work over `localhost`; push notifications do not, because Google can't reach `localhost`. Once connected, Compass still catches up on later Google-side changes periodically (every ~10 minutes) even without push — just not immediately.
+Authentication and calendar authorization work over `localhost`; push notifications do not, because Google can't reach `localhost`. Once connected, Compass still catches up on later Google-side changes periodically (every ~10 minutes) even without push — just not immediately.
 
 Add real Google OAuth values to `compass.yaml`:
 
@@ -42,7 +40,7 @@ cd ~/compass
 ./compass rebuild
 ```
 
-In your Google Cloud OAuth client, use **Web application** as the client type and allow both local origins — one for sign-in, one for connecting a calendar:
+In your Google Cloud OAuth client, use **Web application** as the client type and configure:
 
 ```text
 Authorized JavaScript origins:
@@ -53,9 +51,9 @@ Authorized redirect URIs:
   http://localhost:3010/sync/google            # connect a calendar
 ```
 
-Sign-in (`/auth/google/callback`) is a popup flow handled by the main backend. Connecting a calendar (`/sync/google`) is a full-page redirect handled by the Sync service — the browser navigates to Google and back, so it needs no JavaScript origin of its own, only the redirect URI above.
+The initial Google flow returns through `/auth/google/callback` and signs the user in while starting calendar sync. `/sync/google` remains registered for reconnect recovery handled by the Sync service.
 
-This path doesn't make your local backend public. It's for sign-in and trying out connect only.
+This path doesn't make your local backend public.
 
 ## Public, fully-live sync
 
@@ -136,15 +134,9 @@ The response should include:
 {"google":{"isConfigured":true}}
 ```
 
-### Compass account match
+### Single-account deployment
 
-When you connect Google Calendar to an existing email/password Compass account, choose the same email address in Google that you used for the signed-in Compass account.
-
-If the emails do not match, Compass rejects the connection and shows:
-
-```text
-Google account email does not match the signed-in Compass account
-```
+Authorize the one Google account intended for this Compass installation. Once connected, the UI does not offer an additional-account action; it retains reconnect and disconnect controls for that account.
 
 Before you call continuous Google Calendar sync "working" on any self-host install, verify all of these on that specific install:
 

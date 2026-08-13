@@ -55,28 +55,19 @@ export const TrialGateModal: FC = () => {
         <PixelPirateScouting className="h-14 w-14" />
         <h1 className="font-medium text-xl">Your free trial has ended</h1>
         <p className="text-sm text-text-muted">
-          Sign up to keep using Compass and pick up right where you left off.
+          Connect your Google Calendar to keep using Compass and pick up right
+          where you left off.
         </p>
-        <div className="mt-2 flex w-full flex-col gap-2">
+        <div className="mt-2 flex w-full flex-col">
           <button
             className="c-button c-button-primary c-button-elevated rounded-full px-6 py-2"
             onClick={() => {
-              track("trial_gate_cta_clicked", { cta: "signup" });
-              openModal("signUp");
+              track("trial_gate_cta_clicked", { cta: "google" });
+              openModal();
             }}
             type="button"
           >
-            Sign up to continue
-          </button>
-          <button
-            className="c-button c-button-secondary rounded-full px-6 py-2"
-            onClick={() => {
-              track("trial_gate_cta_clicked", { cta: "login" });
-              openModal("login");
-            }}
-            type="button"
-          >
-            Log in
+            Continue with Google
           </button>
         </div>
         <button

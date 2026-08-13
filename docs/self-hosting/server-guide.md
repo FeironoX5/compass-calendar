@@ -314,11 +314,11 @@ curl -f https://compass.example.com/api/health
 
 ## Confirm UI access
 
-Open `https://compass.example.com` in a browser. Run the password-only path first, before adding Google:
+Open `https://compass.example.com` in a browser after configuring Google OAuth:
 
-1. Create an account with email and password
+1. Continue with the Google account intended for this installation
 2. Sign out
-3. Sign back in
+3. Continue with the same Google account
 4. Create an event
 5. Edit the event
 6. Delete the event
@@ -335,9 +335,9 @@ We leave backups and restore up to you, but we have a simple [Backups and restor
 
 If you want to make custom changes to Compass, see the [custom code guide](./customizing.md)
 
-### Connect your Google Calendar
+### Configure your Google Calendar
 
-You don't need to use Google or Google Calendar to use Compass. However, it can be nice to see your Gcal events in Compass and to sync changes. This requires some extra setup, through. See [the Google Calendar guide](./google-calendar.md) when you're ready to do some more config.
+Google provides both authentication and calendar sync for this deployment. See [the Google Calendar guide](./google-calendar.md) for the required OAuth configuration.
 
 ----
 
