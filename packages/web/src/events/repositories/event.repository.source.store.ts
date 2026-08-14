@@ -24,7 +24,7 @@ let hasComputed = false;
 // Computing at module-init would deadlock: backend-unavailable-error.util imports
 // this module, so evaluating getEventRepositorySource here reads that module's
 // availability flag before it finishes initializing (temporal dead zone).
-const sourceStore = createExternalStore<EventRepositorySource>("local");
+const sourceStore = createExternalStore<EventRepositorySource>("remote");
 
 /**
  * Recompute the repository source and notify subscribers.
@@ -72,5 +72,5 @@ export const getEventRepositorySourceSnapshot = sourceStore.get;
 export function resetEventRepositorySourceForTests(): void {
   lastSessionExists = false;
   hasComputed = false;
-  sourceStore.set("local");
+  sourceStore.set("remote");
 }

@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Status } from "@core/errors/status.codes";
 import {
@@ -210,51 +210,6 @@ describe("CalendarList", () => {
     expect(screen.queryByText("ahab@pequod.com")).not.toBeInTheDocument();
   });
 
-  it("shows a single row labeled 'This browser' for anonymous users, without repeating a heading", () => {
-    // Anonymous users get the local calendar rendered as AnonymousCalendarRow,
-    // which combines the account label ("This browser") and Google affordance
-    // into a single row, without a separate heading. No visibility toggle.
-    const local = makeCalendar({
-      name: "Compass",
-      provider: "local",
-      isPrimary: true,
-    });
-
-    mockUserEmail = undefined;
-    renderCalendarList([local], { authenticated: false });
-
-    expect(screen.getByText("This browser")).toBeInTheDocument();
-    expect(screen.queryByText("primary")).not.toBeInTheDocument();
-    expect(screen.queryByText("Compass")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("heading", { name: "This browser" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", {
-        name: "Connect Google Calendar to save this calendar",
-      }),
-    ).toBeInTheDocument();
-  });
-
-  it("shows the Compass calendar's real name when signed in but not connected", () => {
-    // Signed-in users who haven't connected Google yet see an email heading
-    // with a single local Compass row. The row shows the calendar's real name
-    // ("Compass"), not "primary", since there's no account heading to disambiguate.
-    const local = makeCalendar({
-      name: "Compass",
-      provider: "local",
-      isPrimary: true,
-    });
-
-    renderCalendarList([local], { authenticated: true });
-
-    expect(screen.getByText("Compass")).toBeInTheDocument();
-    expect(screen.queryByText("primary")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Hide Compass calendar" }),
-    ).toBeInTheDocument();
-  });
-
   it("flips aria-pressed and persists hidden ids in localStorage", async () => {
     const calendarA = makeCalendar({ name: "Calendar A" });
     const calendarB = makeCalendar({ name: "Calendar B" });
@@ -421,13 +376,6 @@ describe("CalendarList", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the generic header while the user has no connected account", () => {
-    renderCalendarList([makeCalendar({ name: "Compass", provider: "local" })]);
-
-    expect(screen.getByText(HEADER_EMAIL)).toBeInTheDocument();
-    expect(screen.getByText("Compass")).toBeInTheDocument();
-  });
-
   it("orders sections by connection order, not calendar order", () => {
     const gmail = makeCalendar({
       name: "Personal",
@@ -511,75 +459,6 @@ describe("CalendarList", () => {
     ).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("leaves the local calendar outside the account sections when no account is connected", () => {
-    const local = makeCalendar({ name: "Compass", provider: "local" });
-
-    renderCalendarList([local], { connections: [] });
-
-    expect(screen.getByText("Compass")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("region", { name: /^Calendars for/ }),
-    ).not.toBeInTheDocument();
-  });
-
-  it("shows the local calendar under the Compass email section once Google is connected", () => {
-    const work = makeCalendar({
-      name: "Work",
-      accountEmail: "ahab@pequod.com",
-    });
-    const personal = makeCalendar({
-      name: "Personal",
-      accountEmail: "ahab@gmail.com",
-    });
-    const local = makeCalendar({ name: "Compass", provider: "local" });
-
-    renderCalendarList([work, personal, local], {
-      connections: [
-        makeConnection("ahab@pequod.com"),
-        makeConnection("ahab@gmail.com"),
-      ],
-    });
-
-    const compassSection = screen.getByRole("region", {
-      name: `Calendars for ${HEADER_EMAIL}`,
-    });
-    expect(within(compassSection).getByText("Compass")).toBeInTheDocument();
-    expect(
-      within(compassSection).getByRole("button", {
-        name: "Hide Compass calendar",
-      }),
-    ).toBeInTheDocument();
-    for (const email of ["ahab@pequod.com", "ahab@gmail.com"]) {
-      expect(
-        within(
-          screen.getByRole("region", { name: `Calendars for ${email}` }),
-        ).queryByText("Compass"),
-      ).not.toBeInTheDocument();
-    }
-  });
-
-  it("keeps the local calendar toggleable after Google is connected", async () => {
-    const work = makeCalendar({
-      name: "Work",
-      accountEmail: "ahab@pequod.com",
-    });
-    const local = makeCalendar({ name: "Compass", provider: "local" });
-
-    const user = userEvent.setup({ delay: null });
-    renderCalendarList([work, local], {
-      connections: [makeConnection("ahab@pequod.com")],
-    });
-
-    const toggle = screen.getByRole("button", {
-      name: "Hide Compass calendar",
-    });
-    expect(toggle).toHaveAttribute("aria-pressed", "true");
-    await user.click(toggle);
-    expect(
-      screen.getByRole("button", { name: "Show Compass calendar" }),
-    ).toHaveAttribute("aria-pressed", "false");
-  });
-
   it("renders a connected account's header even before any calendars have imported", () => {
     renderCalendarList([], {
       connections: [makeConnection("ahab@pequod.com")],
@@ -591,25 +470,6 @@ describe("CalendarList", () => {
     expect(
       screen.getByRole("button", { name: "ahab@pequod.com" }),
     ).toBeInTheDocument();
-  });
-
-  it("keeps the local calendar visible after a connected account disconnects", () => {
-    const work = makeCalendar({
-      name: "Work",
-      accountEmail: "ahab@pequod.com",
-    });
-    const local = makeCalendar({ name: "Compass", provider: "local" });
-    const onlyConnection = makeConnection("ahab@pequod.com");
-
-    renderCalendarList([work, local], { connections: [onlyConnection] });
-
-    expect(screen.getByText("Compass")).toBeInTheDocument();
-
-    act(() => {
-      userMetadataActions.removeConnection(onlyConnection.id);
-    });
-
-    expect(screen.getByText("Compass")).toBeInTheDocument();
   });
 
   it("collapses and re-expands an account's calendar rows on heading click", async () => {
@@ -643,31 +503,6 @@ describe("CalendarList", () => {
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Work")).toBeInTheDocument();
-  });
-
-  it("keeps the local Compass section visible when Google accounts are collapsed", async () => {
-    const work = makeCalendar({
-      name: "Work",
-      accountEmail: "ahab@pequod.com",
-    });
-    const personal = makeCalendar({
-      name: "Personal",
-      accountEmail: "ahab@gmail.com",
-    });
-    const local = makeCalendar({ name: "Compass", provider: "local" });
-
-    const user = userEvent.setup({ delay: null });
-    renderCalendarList([work, personal, local], {
-      connections: [
-        makeConnection("ahab@pequod.com"),
-        makeConnection("ahab@gmail.com"),
-      ],
-    });
-
-    await user.click(screen.getByRole("button", { name: "ahab@pequod.com" }));
-    await user.click(screen.getByRole("button", { name: "ahab@gmail.com" }));
-
-    expect(screen.getByText("Compass")).toBeInTheDocument();
   });
 
   it("renders no placeholder text while calendars are pending, to avoid a layout shift once they load", () => {

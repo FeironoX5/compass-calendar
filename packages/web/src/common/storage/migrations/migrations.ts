@@ -1,6 +1,5 @@
 import { persistentBrowserStore } from "@web/common/storage/browser-key-value.store";
 import { type OfflineDataStore } from "../offline-data/offline-data.store";
-import { demoDataSeedMigration } from "./external/demo-data-seed";
 import { type DataMigration, type ExternalMigration } from "./migration.types";
 
 // ─── Migration Registry ──────────────────────────────────────────────────────
@@ -16,7 +15,7 @@ export const dataMigrations: DataMigration[] = [];
  * External migrations import data from outside storage.
  * Tracked via localStorage flags.
  */
-export const externalMigrations: ExternalMigration[] = [demoDataSeedMigration];
+export const externalMigrations: ExternalMigration[] = [];
 
 // ─── Migration Runners ───────────────────────────────────────────────────────
 

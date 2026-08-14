@@ -21,7 +21,6 @@ import {
   SyncEventCalendarIdSchema,
 } from "@core/types/sync/event.contracts";
 import { assertBillingAllowsWrites } from "@backend/billing/billing.guard";
-import calendarService from "@backend/calendar/services/calendar.service";
 import { assertCloudMutationsAllowed } from "@backend/common/services/sync-service/cloud-mutation-mode";
 import {
   toCreateSubmitRequest,
@@ -59,9 +58,8 @@ const parseListQuery = (query: Request["query"]): EventListQuery => {
   });
 };
 
-// Resolve every calendar the principal owns under sync delegation: provider
-// calendars from sync, plus the Compass-native local calendar (local-first
-// events are keyed by its legacy CalendarId). When the client passes
+// Resolve every Google calendar the principal owns under sync delegation.
+// When the client passes
 // `calendarIds`, intersect with owned ids so hidden calendars are never
 // drained (and unowned ids cannot be probed). Empty means the user has
 // nothing to read yet; return [] rather than calling sync with an invalid
@@ -75,10 +73,9 @@ const resolveSyncCalendarIds = async (
   requestedIds?: readonly string[],
 ): Promise<SyncEventCalendarId[]> => {
   const principal = toSyncPrincipal(userId);
-  const [calendarsResult, localCalendar] = await Promise.all([
-    client.listCalendars(principal, { activeOnly: true }),
-    calendarService.getLocalCalendar(userId),
-  ]);
+  const calendarsResult = await client.listCalendars(principal, {
+    activeOnly: true,
+  });
 
   if (!calendarsResult.ok) {
     throw eventMutationError(
@@ -87,12 +84,9 @@ const resolveSyncCalendarIds = async (
     );
   }
 
-  const ids: SyncEventCalendarId[] = [
-    ...calendarsResult.value.calendars.map((c) => c.id),
-  ];
-  if (localCalendar) {
-    ids.push(SyncEventCalendarIdSchema.parse(localCalendar._id.toHexString()));
-  }
+  const ids: SyncEventCalendarId[] = calendarsResult.value.calendars.map(
+    (calendar) => SyncEventCalendarIdSchema.parse(calendar.id),
+  );
 
   if (requestedIds === undefined) {
     return ids;

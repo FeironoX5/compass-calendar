@@ -6,41 +6,29 @@ import { zObjectId } from "@core/types/type.utils";
 // Accept an ObjectId or its valid 24-hex form, then normalize it to ObjectId.
 const ObjectIdSchema = zObjectId;
 
-export const LocalCalendarSourceRecordSchema = z.strictObject({
-  provider: z.literal("local"),
-});
-
 export const GoogleCalendarSourceRecordSchema = z.strictObject({
   provider: z.literal("google"),
   calendarId: z.string().min(1),
   etag: z.string().min(1),
 });
 
-export const CalendarSourceRecordSchema = z.discriminatedUnion("provider", [
-  LocalCalendarSourceRecordSchema,
-  GoogleCalendarSourceRecordSchema,
-]);
+export const CalendarSourceRecordSchema = GoogleCalendarSourceRecordSchema;
 export type CalendarSourceRecord = z.infer<typeof CalendarSourceRecordSchema>;
 
-export const CalendarRecordSchema = z
-  .strictObject({
-    _id: ObjectIdSchema,
-    userId: ObjectIdSchema,
-    name: z.string(),
-    description: z.string(),
-    timeZone: TimeZoneSchema.nullable(),
-    foregroundColor: HexColorSchema,
-    backgroundColor: HexColorSchema,
-    access: CalendarAccessSchema,
-    isPrimary: z.boolean(),
-    isVisible: z.boolean(),
-    isActive: z.boolean(),
-    source: CalendarSourceRecordSchema,
-    createdAt: z.date(),
-    updatedAt: z.date().nullable(),
-  })
-  .refine(
-    ({ access, source }) => source.provider !== "local" || access === "owner",
-    { message: "Local calendars must have owner access", path: ["access"] },
-  );
+export const CalendarRecordSchema = z.strictObject({
+  _id: ObjectIdSchema,
+  userId: ObjectIdSchema,
+  name: z.string(),
+  description: z.string(),
+  timeZone: TimeZoneSchema.nullable(),
+  foregroundColor: HexColorSchema,
+  backgroundColor: HexColorSchema,
+  access: CalendarAccessSchema,
+  isPrimary: z.boolean(),
+  isVisible: z.boolean(),
+  isActive: z.boolean(),
+  source: CalendarSourceRecordSchema,
+  createdAt: z.date(),
+  updatedAt: z.date().nullable(),
+});
 export type CalendarRecord = z.infer<typeof CalendarRecordSchema>;

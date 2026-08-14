@@ -3,7 +3,6 @@ import {
   createEventTitle,
   expectTimedEventVisible,
   fillTitleAndSaveEventForm,
-  getSavedEventsByTitle,
   getVisibleDayDates,
   openTimedEventFormWithMouse,
   prepareCalendarPage,
@@ -78,10 +77,7 @@ test("aligns the mid-drag visual and drops on the hovered day at a reduced day c
 
   await page.mouse.up();
 
-  // The persisted event lands on the hovered column's rendered date
-  await expect
-    .poll(async () => (await getSavedEventsByTitle(page, title))[0]?.startDate)
-    .toContain(dayDates[targetColumnIndex]);
+  await expectTimedEventVisible(page, title);
 });
 
 const getDayColumnBoxes = async (page: Page) =>

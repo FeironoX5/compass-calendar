@@ -33,17 +33,17 @@ The lightest state. Useful for trying Compass without creating an account.
 - events live in the browser's IndexedDB
 - calendar data never leaves the browser
 
-This is the same story everywhere: on [compasscalendar.com](https://compasscalendar.com) and on a self-hosted install before the user signs up. The web app might be served from Compass Cloud or from a self-hosted server, but either way, anonymous calendar data stays in the browser.
+The web app may be served from Compass Cloud or a self-hosted server, but
+calendar data always comes from the connected Google account.
 
 ## Self-Hosted Account Mode
 
 The operator runs their own backend with their own infrastructure. This is the path that [docs/self-hosting/README.md](../self-hosting/README.md) walks through.
 
 - operator runs the Compass backend
-- signup and login go through SuperTokens (either operator-configured or a default local instance)
-- on the first authenticated session, local events migrate from IndexedDB to the backend
+- authentication sessions go through SuperTokens (either operator-configured or a default local instance)
 - authenticated writes go to the operator's configured `MONGO_URI`
-- Google Calendar is opt-in and uses the operator's own Google Cloud project
+- Google Calendar is required and uses the operator's own Google Cloud project
 
 For the runtime env and required variables, see [Local Development](./local-development.md).
 

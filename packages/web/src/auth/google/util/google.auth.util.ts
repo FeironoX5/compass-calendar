@@ -10,9 +10,7 @@ import {
   useUserMetadataStore,
 } from "@web/auth/state/user-metadata.store";
 import { calendarQueryKeys } from "@web/calendars/calendar.query";
-import { syncLocalEventsToCloud } from "@web/common/utils/sync/local-event-sync.util";
 import { showGoogleReconnectToast } from "@web/common/utils/toast/google-reconnect.toast";
-import { getToast } from "@web/common/utils/toast/toast.port";
 import { closeStream, openStream } from "@web/sse/client/sse.client";
 import {
   createGoogleAuthUtil,
@@ -85,21 +83,9 @@ const googleAuthUtil = createGoogleAuthUtil({
   resolveRevokedAccount,
   markAccountReconnectRequired,
   showReconnectToast: showGoogleReconnectToast,
-  syncLocalEventsToCloud: () => syncLocalEventsToCloud(),
-  toastError: (content, options) => getToast().error(content, options),
 });
 
-const {
-  handleGoogleRevoked,
-  showLocalEventsSyncFailure,
-  syncLocalEvents,
-  syncPendingLocalEvents,
-} = googleAuthUtil;
+const { handleGoogleRevoked } = googleAuthUtil;
 
 export type { GoogleRevokedContext };
-export {
-  handleGoogleRevoked,
-  showLocalEventsSyncFailure,
-  syncLocalEvents,
-  syncPendingLocalEvents,
-};
+export { handleGoogleRevoked };

@@ -6,13 +6,11 @@ import { toUTCOffset } from "@web/common/utils/datetime/web.date.util";
 import { CommandPalette } from "@web/components/CommandPalette/CommandPalette";
 import { getCommandPalettePlaceholder } from "@web/components/CommandPalette/more.cmd.constants";
 import { ContextMenuWrapper } from "@web/components/ContextMenu/GridContextMenuWrapper";
-import { DemoEventsBannerGate } from "@web/components/DemoEventsBanner/DemoEventsBannerGate";
 import { SidebarEventDetails } from "@web/components/Sidebar/EventDetails/SidebarEventDetails";
 import { ResizableSidebarPanel } from "@web/components/Sidebar/ResizableSidebarPanel";
 import { Sidebar } from "@web/components/Sidebar/Sidebar";
 import { useSidebarShortcuts } from "@web/components/Sidebar/useSidebarShortcuts";
 import { welcomeGuideActions } from "@web/components/WelcomeModal/welcome.guide.store";
-import { toDemoEventsRange } from "@web/events/demo-events.util";
 import {
   selectIsEventFormOpen,
   useDraftStore,
@@ -152,15 +150,6 @@ export const WeekView = () => {
     welcomeGuideActions.open();
   }, []);
 
-  const demoEventsRange = useMemo(
-    () =>
-      toDemoEventsRange(
-        weekProps.component.startOfView,
-        weekProps.component.endOfView,
-      ),
-    [weekProps.component.endOfView, weekProps.component.startOfView],
-  );
-
   return (
     <div id="cal" className="flex h-screen w-screen overflow-hidden">
       <CommandPalette
@@ -180,8 +169,6 @@ export const WeekView = () => {
             className="flex h-screen flex-1 flex-col overflow-hidden bg-background pt-5 pr-0 pb-0 pl-8 transition-[width] duration-200 ease-out motion-reduce:transition-none"
           >
             <Header scrollUtil={scrollUtil} weekProps={weekProps} />
-            <DemoEventsBannerGate range={demoEventsRange} />
-
             <WeekGridScrollArea>
               <div
                 ref={setTrackRef}

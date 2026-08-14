@@ -1,19 +1,4 @@
-import { type toast } from "react-toastify";
-import { Status } from "@core/errors/status.codes";
-import { type ApiError } from "@web/api/api.types";
 import { type GoogleReconnectTarget } from "@web/auth/google/state/google.reconnect.state";
-import { getToastDefaultOptions } from "@web/common/constants/toast.constants";
-
-export interface SyncLocalEventsResult {
-  syncedCount: number;
-  success: boolean;
-  error?: Error;
-}
-
-export const LOCAL_EVENTS_SYNC_ERROR_MESSAGE =
-  "We couldn't save your events to the cloud. Your changes are still safe on this device.";
-export const LOCAL_EVENTS_SYNC_SESSION_EXPIRED_MESSAGE =
-  "You were signed out before Compass could save your events to the cloud. Sign in again to finish. Your changes are still safe on this device.";
 
 export type GoogleRevokedContext = {
   calendarId?: string | null;
@@ -30,12 +15,7 @@ type GoogleAuthUtilDependencies = {
   ) => GoogleReconnectTarget | null;
   markAccountReconnectRequired: (target: GoogleReconnectTarget) => void;
   showReconnectToast: (target?: GoogleReconnectTarget) => void;
-  syncLocalEventsToCloud: () => Promise<number>;
-  toastError: typeof toast.error;
 };
-
-const getApiErrorStatus = (error: Error | undefined): number | undefined =>
-  (error as ApiError | undefined)?.response?.status;
 
 export function createGoogleAuthUtil({
   closeStream,
@@ -44,8 +24,6 @@ export function createGoogleAuthUtil({
   resolveRevokedAccount,
   markAccountReconnectRequired,
   showReconnectToast,
-  syncLocalEventsToCloud,
-  toastError,
 }: GoogleAuthUtilDependencies) {
   const handleGoogleRevoked = (context?: GoogleRevokedContext) => {
     const target = resolveRevokedAccount(context);
@@ -66,41 +44,7 @@ export function createGoogleAuthUtil({
     openStream();
   };
 
-  const showLocalEventsSyncFailure = (error: Error | undefined) => {
-    const status = getApiErrorStatus(error);
-    const message =
-      status === Status.UNAUTHORIZED
-        ? LOCAL_EVENTS_SYNC_SESSION_EXPIRED_MESSAGE
-        : LOCAL_EVENTS_SYNC_ERROR_MESSAGE;
-
-    toastError(message, getToastDefaultOptions());
-    console.error(error);
-  };
-
-  const syncLocalEvents = async (): Promise<SyncLocalEventsResult> => {
-    try {
-      const syncedCount = await syncLocalEventsToCloud();
-      return { syncedCount, success: true };
-    } catch (error) {
-      return { syncedCount: 0, success: false, error: error as Error };
-    }
-  };
-
-  const syncPendingLocalEvents = async (): Promise<boolean> => {
-    const syncResult = await syncLocalEvents();
-
-    if (!syncResult.success) {
-      showLocalEventsSyncFailure(syncResult.error);
-      return false;
-    }
-
-    return true;
-  };
-
   return {
     handleGoogleRevoked,
-    showLocalEventsSyncFailure,
-    syncLocalEvents,
-    syncPendingLocalEvents,
   };
 }

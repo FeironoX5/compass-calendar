@@ -34,10 +34,9 @@ import {
 // update key hashes its full content (see toReplaceSubmitRequests), so ANY
 // later resubmission of the same payload collides with the original - not
 // only an undo/redo replay. A world-state guess gets this wrong in a way
-// that's NOT harmless: packages/web/src/common/utils/sync/
-// local-event-sync.util.ts's offline promotion retries a create under the
-// record's own stable id whenever the client never observed the first
-// attempt's success; if the user deletes that event before the retry fires,
+// that's NOT harmless: a client may retry a create under the record's own
+// stable id whenever it never observed the first attempt's success; if the
+// user deletes that event before the retry fires,
 // "existing === null ⇒ stale" would silently resurrect an event the user
 // deliberately removed. Nothing in the command history can tell "the delete
 // this replay's undo is reversing" apart from "an unrelated delete that

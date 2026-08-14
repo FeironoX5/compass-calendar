@@ -20,7 +20,6 @@ import {
 import { useCalendarVisibility } from "@web/calendars/useCalendarVisibility";
 import { useConnectedAccountEmails } from "@web/calendars/useDefaultTargetCalendar";
 import { AccountSectionHeader } from "./AccountSectionHeader";
-import { AnonymousCalendarRow } from "./AnonymousCalendarRow";
 import { CalendarListHeader } from "./CalendarListHeader";
 import { CalendarSetPicker } from "./CalendarSetPicker";
 
@@ -35,7 +34,6 @@ export const CalendarList: FC = () => {
   const accountEmailOrder = useConnectedAccountEmails();
   const collapsedKeys = useCollapsedAccountKeys();
 
-  const isAnonymous = !email;
   // Session expiry already surfaces SessionExpiredToast — don't also show
   // "Couldn't load calendars" / Retry (or a false empty-list story) for it.
   const showCalendarsLoadError = shouldShowContextualLoadError(isError, error);
@@ -78,11 +76,10 @@ export const CalendarList: FC = () => {
   return (
     <section aria-label="Calendars">
       {/* Every connected account carries its own heading below, so the generic
-          banner is only for users who have none yet and are signed in. Anonymous
-          users get a single calendar row instead. Showing it alongside account
+          banner is only for users who have none yet. Showing it alongside account
           sections would duplicate one section's status under a second, unlabeled
           heading with no way to tell them apart. */}
-      {groups.length === 0 && !isAnonymous && <CalendarListHeader />}
+      {groups.length === 0 && authenticated && <CalendarListHeader />}
 
       {hideCalendarsBody ? null : showCalendarsLoadError ? (
         <div className="flex items-center justify-between gap-2 text-xs">
@@ -103,7 +100,7 @@ export const CalendarList: FC = () => {
         </p>
       ) : (
         <div className="flex flex-col gap-3">
-          {!isAnonymous ? <CalendarSetPicker calendars={calendars} /> : null}
+          {authenticated ? <CalendarSetPicker calendars={calendars} /> : null}
           {groups.map((group) => (
             <section
               aria-label={`Calendars for ${group.accountEmail}`}
@@ -132,27 +129,7 @@ export const CalendarList: FC = () => {
                 {renderRows(ungrouped)}
               </section>
             ) : (
-              <ul className="flex flex-col gap-1.5">
-                {ungrouped.map((calendar) =>
-                  isAnonymous ? (
-                    <AnonymousCalendarRow
-                      calendar={calendar}
-                      key={calendar.id}
-                    />
-                  ) : (
-                    <CalendarRow
-                      calendar={calendar}
-                      key={calendar.id}
-                      label={
-                        calendar.provider === "local"
-                          ? calendar.name
-                          : undefined
-                      }
-                      onToggle={toggleCalendarVisibility}
-                    />
-                  ),
-                )}
-              </ul>
+              renderRows(ungrouped)
             )
           ) : null}
         </div>

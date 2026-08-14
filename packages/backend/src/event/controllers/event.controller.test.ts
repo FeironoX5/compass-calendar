@@ -2,7 +2,6 @@ import { faker } from "@faker-js/faker";
 import { type Response } from "express";
 import { type SessionRequest } from "supertokens-node/framework/express";
 import { Status } from "@core/errors/status.codes";
-import calendarService from "@backend/calendar/services/calendar.service";
 import { CONFIG } from "@backend/common/constants/config.constants";
 import * as syncServiceFactory from "@backend/common/services/sync-service/sync-service.factory";
 import eventController from "./event.controller";
@@ -101,7 +100,6 @@ describe("EventController", () => {
   });
 
   it("fails closed on a sync outage when listing events", async () => {
-    spyOn(calendarService, "getLocalCalendar").mockResolvedValue(null);
     spyOn(syncServiceFactory, "getSyncServiceClient").mockReturnValue({
       listCalendars: mock(() =>
         Promise.resolve({
@@ -144,7 +142,6 @@ describe("EventController", () => {
     // page load that races the calendars query. The listCalendars stub
     // asserts the activeOnly option below.
     const activeCalendarId = objectId();
-    spyOn(calendarService, "getLocalCalendar").mockResolvedValue(null);
     const listFullEvents = mock(() =>
       Promise.resolve({
         ok: true as const,

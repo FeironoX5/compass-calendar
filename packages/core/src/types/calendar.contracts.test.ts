@@ -13,7 +13,7 @@ const validCalendar = {
   timeZone: "America/Denver",
   foregroundColor: "#ffffff",
   backgroundColor: "#000000",
-  provider: "local",
+  provider: "google",
   access: "owner",
   capabilities: getCalendarCapabilities("owner"),
   isPrimary: true,

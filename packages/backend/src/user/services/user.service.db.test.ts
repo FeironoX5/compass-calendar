@@ -14,7 +14,6 @@ import {
 } from "@backend/__tests__/helpers/mock.db.setup";
 import compassAuthService from "@backend/auth/services/compass/compass.auth.service";
 import supertokensUserCleanupService from "@backend/auth/services/supertokens/supertokens.user-cleanup.service";
-import calendarService from "@backend/calendar/services/calendar.service";
 import { UserError } from "@backend/common/errors/user/user.errors";
 import * as supertokensMiddleware from "@backend/common/middleware/supertokens.middleware";
 import { initSupertokens } from "@backend/common/middleware/supertokens.middleware";
@@ -225,10 +224,7 @@ describe("UserService", () => {
       });
     });
 
-    // Only Google discovery creates calendars, so without this a
-    // not-yet-synced account owns none and every write fails
-    // CALENDAR_NOT_FOUND.
-    it("gives a new user a local calendar to write to", async () => {
+    it("does not create a Compass-local calendar for a new user", async () => {
       const userId = mongoService.objectId().toString();
 
       await userService.upsertUserFromAuth({
@@ -237,45 +233,11 @@ describe("UserService", () => {
         name: "Solo User",
       });
 
-      const calendar = await calendarService.getLocalCalendar(userId);
-      expect(calendar).toEqual(
-        expect.objectContaining({ access: "owner", isActive: true }),
-      );
-      expect(calendar?.source).toEqual({ provider: "local" });
-    });
-
-    it("keeps a single local calendar across repeat sign-ins", async () => {
-      const userId = mongoService.objectId().toString();
-      const input = { userId, email: "repeat@example.com", name: "Repeat" };
-
-      await userService.upsertUserFromAuth(input);
-      const first = await calendarService.getLocalCalendar(userId);
-      await userService.upsertUserFromAuth(input);
-
-      const calendars = await mongoService.calendar
-        .find({
-          userId: mongoService.objectId(userId),
-          "source.provider": "local",
-        })
-        .toArray();
-      expect(calendars).toHaveLength(1);
-      expect(calendars[0]?._id.toString()).toBe(first?._id.toString());
-    });
-
-    // Handing one to everyone who signs in would put a calendar they never
-    // made in every existing Google user's sidebar, and an empty column in
-    // their day view.
-    it("does not hand an existing user a local calendar they never had", async () => {
-      const user = await UserDriver.createUser();
-
-      await userService.upsertUserFromAuth({
-        userId: user._id.toString(),
-        email: user.email,
-      });
-
       expect(
-        await calendarService.getLocalCalendar(user._id.toString()),
-      ).toBeNull();
+        await mongoService.calendar.countDocuments({
+          userId: mongoService.objectId(userId),
+        }),
+      ).toBe(0);
     });
 
     it("updates an existing user without removing stored Google data", async () => {

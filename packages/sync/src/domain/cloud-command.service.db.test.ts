@@ -1696,8 +1696,7 @@ describe("submitCloudCommand provider dispatch", () => {
     // terminalReplayIsStale in command-replay.ts. Unlike a delete's key, a
     // create's key (`create:${eventId}`) is stable for that event id's whole
     // lifetime, so a later, UNRELATED resubmit of the same create payload
-    // (e.g. an offline promotion retry — see
-    // local-event-sync.util.ts's syncLocalEventsToCloud) collides with it
+    // (e.g. a client retry after losing the first response) collides with it
     // too, not only an A25 undo. Nothing in the command history can tell
     // those two apart, so guarding here would risk silently resurrecting an
     // event the user deliberately deleted afterward. Pin the no-op replay so

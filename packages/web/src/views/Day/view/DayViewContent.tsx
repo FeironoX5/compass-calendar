@@ -5,14 +5,12 @@ import { useHorizontalNavigation } from "@web/common/hooks/useHorizontalNavigati
 import { emitViewCommand } from "@web/common/utils/dom/view-command-bus";
 import { CommandPalette } from "@web/components/CommandPalette/CommandPalette";
 import { getCommandPalettePlaceholder } from "@web/components/CommandPalette/more.cmd.constants";
-import { DemoEventsBannerGate } from "@web/components/DemoEventsBanner/DemoEventsBannerGate";
 import { SidebarEventDetails } from "@web/components/Sidebar/EventDetails/SidebarEventDetails";
 import { ResizableSidebarPanel } from "@web/components/Sidebar/ResizableSidebarPanel";
 import { Sidebar } from "@web/components/Sidebar/Sidebar";
 import { useFocusSidebarShortcut } from "@web/components/Sidebar/useFocusSidebarShortcut";
 import { useSidebarShortcuts } from "@web/components/Sidebar/useSidebarShortcuts";
 import { welcomeGuideActions } from "@web/components/WelcomeModal/welcome.guide.store";
-import { toDemoEventsRange } from "@web/events/demo-events.util";
 import {
   selectIsEventFormOpen,
   useDraftStore,
@@ -109,11 +107,6 @@ export const DayViewContent = memo(() => {
     welcomeGuideActions.open();
   }, []);
 
-  const demoEventsRange = useMemo(
-    () => toDemoEventsRange(dateInView, dateInView),
-    [dateInView],
-  );
-
   return (
     <div id="day" className="flex h-screen w-screen overflow-hidden">
       <CommandPalette
@@ -131,8 +124,6 @@ export const DayViewContent = memo(() => {
         className="flex h-screen flex-1 flex-col overflow-hidden bg-background pt-5 pl-8 transition-[width] duration-200 ease-out motion-reduce:transition-none"
       >
         <Header />
-        <DemoEventsBannerGate range={demoEventsRange} />
-
         <div className="flex w-full flex-1 overflow-hidden">
           <DayCalendarGrid />
         </div>

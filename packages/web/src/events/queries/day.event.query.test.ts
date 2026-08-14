@@ -31,11 +31,7 @@ describe("fetchDayEvents remote Sync startAt skew", () => {
     const sundayRange = dayRange(sunday);
     const mondayRange = dayRange(monday);
 
-    const sundayResult = await fetchDayEvents(
-      sundayRange,
-      repository,
-      "remote",
-    );
+    const sundayResult = await fetchDayEvents(sundayRange, repository);
     expect(list).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: "range",
@@ -46,11 +42,7 @@ describe("fetchDayEvents remote Sync startAt skew", () => {
     expect(sundayResult.ids).toEqual([]);
 
     list.mockClear();
-    const mondayResult = await fetchDayEvents(
-      mondayRange,
-      repository,
-      "remote",
-    );
+    const mondayResult = await fetchDayEvents(mondayRange, repository);
     expect(list).toHaveBeenCalledWith(
       expect.objectContaining({
         kind: "range",
@@ -72,7 +64,6 @@ describe("fetchDayEvents remote Sync startAt skew", () => {
     const result = await fetchDayEvents(
       { ...dayRange(monday), calendarIds: [] },
       repository,
-      "remote",
     );
 
     expect(list).not.toHaveBeenCalled();

@@ -1,6 +1,5 @@
 import { YEAR_MONTH_DAY_FORMAT } from "@core/constants/date.constants";
 import dayjs from "@core/util/date/dayjs";
-import { createMockLocalEventRecord } from "@web/__tests__/utils/factories/event.factory";
 import {
   createClearExportedTasks,
   createCollectExportData,
@@ -11,41 +10,34 @@ import { beforeEach, describe, expect, it, mock } from "bun:test";
 
 const ensureOfflineDataStoreReady = mock();
 const getAllTasks = mock();
-const getAllEvents = mock();
 const clearAllTasks = mock();
 
 const collectExportData = createCollectExportData({
   ensureOfflineDataStoreReady,
-  getOfflineDataStore: () => ({ getAllTasks, getAllEvents, clearAllTasks }),
+  getOfflineDataStore: () => ({ getAllTasks, clearAllTasks }),
 });
 
 const clearExportedTasks = createClearExportedTasks({
-  getOfflineDataStore: () => ({ getAllTasks, getAllEvents, clearAllTasks }),
+  getOfflineDataStore: () => ({ getAllTasks, clearAllTasks }),
 });
 
 describe("collectExportData", () => {
   beforeEach(() => {
     ensureOfflineDataStoreReady.mockClear();
     getAllTasks.mockClear();
-    getAllEvents.mockClear();
     clearAllTasks.mockClear();
     getAllTasks.mockResolvedValue([]);
-    getAllEvents.mockResolvedValue([]);
   });
 
-  it("includes retained tasks and non-demo events, excluding demo events", async () => {
+  it("includes retained tasks", async () => {
     const task = { _id: "task-1", title: "Recover me" };
-    const userRecord = createMockLocalEventRecord({}, false);
-    const demoRecord = createMockLocalEventRecord({}, true);
     getAllTasks.mockResolvedValue([task]);
-    getAllEvents.mockResolvedValue([userRecord, demoRecord]);
 
     const result = await collectExportData();
 
     expect(ensureOfflineDataStoreReady).toHaveBeenCalledTimes(1);
     expect(result.version).toBe(2);
     expect(result.tasks).toEqual([task]);
-    expect(result.events).toEqual([userRecord]);
     expect(typeof result.exportedAt).toBe("string");
   });
 
@@ -54,8 +46,6 @@ describe("collectExportData", () => {
 
     expect(result.about.whatThisIs.toLowerCase()).toContain("indexeddb");
     expect(result.about.whatThisIs.toLowerCase()).toContain("google calendar");
-    expect(result.about.events.toLowerCase()).toContain("locally");
-    expect(result.about.events.toLowerCase()).toContain("google calendar");
     expect(result.about.tasks.toLowerCase()).toContain("tasks");
   });
 
@@ -67,11 +57,10 @@ describe("collectExportData", () => {
     expect(result.about.someday).toContain("July 15, 2026");
   });
 
-  it("omits _migrations entirely (only tasks/events are read)", async () => {
+  it("omits migration infrastructure", async () => {
     await collectExportData();
 
     expect(getAllTasks).toHaveBeenCalledTimes(1);
-    expect(getAllEvents).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -125,12 +114,10 @@ describe("runExportMyData", () => {
       version: 2,
       about: {
         whatThisIs: "snapshot",
-        events: "local events",
         tasks: "legacy tasks",
         someday: "someday notice",
       },
       tasks: [],
-      events: [],
     });
     mockClearExportedTasks.mockResolvedValue(undefined);
     mockGetExportFilename.mockReturnValue("compass-export-2026-07-15.json");

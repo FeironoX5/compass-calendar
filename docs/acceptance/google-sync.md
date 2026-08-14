@@ -555,22 +555,19 @@ blocks on the grid, with no event content and no way to interact with them.
 
 When Google access for an account becomes unusable, Compass keeps that
 account’s last-known events visible as read-only and requires reconnect.
-Compass-local data and any still-healthy Google accounts are never demoted
-or wiped by the broken account’s failure.
+Still-healthy Google accounts are never demoted or wiped by the broken
+account’s failure.
 
 ### Steps
 
-1. Before authorizing Google, create at least one scheduled event on the
-   anonymous Compass-local calendar.
-2. Connect Google Calendar (see Scenario 1) with multiple calendars
+1. Connect Google Calendar (see Scenario 1) with multiple calendars
    available — at least one writable calendar and, if possible, a reader or
    `freeBusyReader` calendar too. Let import complete. Prefer a second
    healthy Google account when available.
-3. Confirm events/availability from every Google calendar are visible,
-   alongside your original Compass-local events.
-4. Revoke Compass's access for one account at
+2. Confirm events/availability from every Google calendar are visible.
+3. Revoke Compass's access for one account at
    `myaccount.google.com/permissions` (see Scenario 7).
-5. Return to Compass and wait for the revocation to be detected.
+4. Return to Compass and wait for the revocation to be detected.
 
 ### Expected Results
 
@@ -578,8 +575,6 @@ or wiped by the broken account’s failure.
   but are read-only until reconnect.
 - Writes targeting the affected account are hard-blocked with a reconnect
   path; a healthy sibling account (if present) still accepts CRUD and sync.
-- Compass-local events created before Google was connected remain exactly as
-  they were.
 - The toast and reconnect-prompt behavior matches Scenario 7 (early,
   congruent, named account — not discovered first via a failed event write).
 

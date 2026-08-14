@@ -5,7 +5,6 @@ import { Status } from "@core/errors/status.codes";
 import { CalendarListResponseSchema } from "@core/types/calendar.contracts";
 import { restoreFileMocks } from "@backend/__tests__/helpers/mock.setup";
 import calendarController from "@backend/calendar/controllers/calendar.controller";
-import calendarService from "@backend/calendar/services/calendar.service";
 import { CONFIG } from "@backend/common/constants/config.constants";
 import * as syncServiceFactory from "@backend/common/services/sync-service/sync-service.factory";
 import { type Res_Promise } from "@backend/common/types/express.types";
@@ -166,14 +165,6 @@ describe("CalendarController list", () => {
       syncServiceFactory,
       "getSyncServiceClient",
     ).mockReturnValue({ listCalendars, listConnections } as never);
-    // Not a .db.test.ts file, so there's no real Mongo connection here —
-    // getLocalCalendar's own findOne would throw ("did you forget to call
-    // `start`?") without this.
-    const localCalendarSpy = spyOn(
-      calendarService,
-      "getLocalCalendar",
-    ).mockResolvedValue(null);
-
     const req = {
       query: {},
       session: { getUserId: () => userId },
@@ -197,7 +188,6 @@ describe("CalendarController list", () => {
     );
 
     clientSpy.mockRestore();
-    localCalendarSpy.mockRestore();
   });
 
   it("fails closed on a sync outage rather than silently returning an empty list", async () => {

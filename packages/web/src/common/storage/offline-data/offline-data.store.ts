@@ -1,7 +1,3 @@
-import { type EventId } from "@core/types/domain-primitives";
-import { type EventListQuery } from "@core/types/event-command.contracts";
-import { type LocalEventRecord } from "@web/events/types/local-event.record";
-
 /**
  * Record of a completed migration.
  */
@@ -30,7 +26,7 @@ export interface StoredTask {
 }
 
 /**
- * Abstract store for structured offline event data.
+ * Abstract store for retained browser-local recovery data.
  *
  * This interface defines storage operations independently of the underlying
  * storage technology (IndexedDB, SQLite, etc.). Implementations handle
@@ -55,38 +51,6 @@ export interface OfflineDataStore {
 
   /** Close any active storage connection. */
   close?(): void;
-
-  // ─── Event Operations ──────────────────────────────────────────────────────
-
-  /**
-   * Get events matching a range query (B_E).
-   */
-  getEvents(query: EventListQuery): Promise<LocalEventRecord[]>;
-
-  /**
-   * Get all events without filtering.
-   */
-  getAllEvents(): Promise<LocalEventRecord[]>;
-
-  /**
-   * Save or update a single event record.
-   */
-  putEvent(record: LocalEventRecord): Promise<void>;
-
-  /**
-   * Save or update multiple event records.
-   */
-  putEvents(records: LocalEventRecord[]): Promise<void>;
-
-  /**
-   * Delete an event by ID.
-   */
-  deleteEvent(eventId: EventId): Promise<void>;
-
-  /**
-   * Clear all events from storage.
-   */
-  clearAllEvents(): Promise<void>;
 
   // ─── Task Recovery ─────────────────────────────────────────────────────────
 

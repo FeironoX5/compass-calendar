@@ -129,19 +129,11 @@ Operational notes:
 - UI should transition to reconnect-required behavior rather than repeatedly retrying refresh
 - user action is to reconnect Google, then allow sync/import restart
 
-## Google Connect Aborts With Local Events Sync Error
+## Google Connect
 
-When a password-authenticated user connects Google from an existing session, the client now attempts to sync IndexedDB-only Compass events **before** `POST /api/auth/google/connect`.
-
-If that pre-connect local sync fails, connect is intentionally aborted and the user sees:
-
-- `We could not sync your local events. Your changes are still saved on this device.`
-
-What this means operationally:
-
-- this is a local-to-cloud event migration failure, not a Google redirect failure
-- backend `connectGoogleToCurrentUser` is not called for that attempt
-- no Google import restart should be observed from that click
+Google OAuth starts directly. Compass does not maintain or promote an
+IndexedDB calendar; failures before redirect are connection/configuration
+errors rather than local-to-cloud event migration errors.
 
 Recommended triage:
 

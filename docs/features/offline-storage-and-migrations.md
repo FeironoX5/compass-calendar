@@ -1,143 +1,41 @@
-# Offline Storage And Migrations
+# Browser Storage And Migrations
 
-Compass supports a meaningful local-first path for unauthenticated users and resilient fallback behavior for authenticated users.
+Compass uses Google Calendar as its only calendar and event source. It does
+not create a Compass-local calendar, store calendar events in IndexedDB, or
+fall back to browser-only writes when the backend is unavailable.
 
 ## Storage Boundaries
 
-Compass uses two intentionally separate storage abstractions:
-
-- `OfflineDataStore` owns asynchronous event and migration-record data. Its
-  current implementation is `IndexedDbOfflineDataStore`.
-- `BrowserKeyValueStore` owns synchronous browser key-value state backed by
-  `localStorage` or `sessionStorage`.
+- Calendar/event reads and writes always use the authenticated backend API.
+- `BrowserKeyValueStore` owns device-local preferences such as view settings,
+  hidden calendar IDs, calendar sets, and the default calendar ID.
+- `OfflineDataStore` remains only to recover tasks retained from the removed
+  Tasks feature and to track storage migrations.
 
 Primary files:
 
-- `packages/web/src/common/storage/offline-data/offline-data.store.registry.ts`
+- `packages/web/src/common/storage/browser-key-value.store.ts`
 - `packages/web/src/common/storage/offline-data/offline-data.store.ts`
 - `packages/web/src/common/storage/offline-data/indexeddb-offline-data.store.ts`
-- `packages/web/src/common/storage/browser-key-value.store.ts`
 
-Components and hooks must use feature-level storage utilities. Native
-`localStorage`, `sessionStorage`, and IndexedDB access belong only in these
-storage implementations, migrations, or black-box test setup.
+## IndexedDB
 
-## Offline Data Store Lifecycle
+The `compass-local` database currently retains only:
 
-`initializeOfflineDataStore()` does this:
+- `tasks`, for one-time legacy task export
+- `_migrations`, for migration completion records
 
-1. lazily create the offline data store singleton
-2. open the underlying IndexedDB database
-3. run store-level schema upgrades
-4. run app-level data migrations
-5. run app-level external import migrations
+Schema version 6 removes the former `events` table. Existing browser-local
+event rows are intentionally discarded because Google Calendar is now the
+sole source of truth.
 
-The initialization call is idempotent and memoized by `initPromise`.
+## Lifecycle And Failure Model
 
-For tests that instantiate `IndexedDbOfflineDataStore` directly, call
-`store.close()` during teardown before deleting the test database. This closes
-the Dexie connection and resets readiness state for the next test.
+`initializeOfflineDataStore()` opens IndexedDB and runs registered migrations.
+Failure does not block the calendar application: authenticated calendar data
+continues through the backend, while the user may be unable to export legacy
+tasks until browser storage is available again.
 
-## IndexedDB Schema
-
-Current database name:
-
-- `compass-local`
-
-Current table groups:
-
-- `events`
-- `_migrations`
-
-The IndexedDB store keeps:
-
-- events keyed by `_id`
-- migration completion records in `_migrations`
-
-## Schema Upgrade Recovery
-
-File:
-
-- `packages/web/src/common/storage/offline-data/legacy-primary-key.migration.ts`
-
-Handles a Dexie `UpgradeError` when a table's primary key changes shape in-place (the schema change Dexie can't apply automatically).
-
-Recovery strategy:
-
-1. detect the Dexie upgrade error (`isPrimaryKeyUpgradeError`)
-2. read existing records through a matching legacy Dexie schema
-3. delete the old database
-4. reopen using the current schema
-5. reinsert the recovered records
-
-## Data Migrations
-
-File:
-
-- `packages/web/src/common/storage/migrations/migrations.ts`
-
-Data migrations:
-
-- transform data already inside Compass storage
-- are tracked in the `_migrations` table
-- fail startup if they fail
-
-There are currently no registered data migrations (`dataMigrations` is empty); the array exists as the extension point for the next one.
-
-## External Migrations
-
-External migrations:
-
-- import data from outside the offline data store
-- are tracked in localStorage, not IndexedDB
-- are non-blocking on failure
-
-Current example:
-
-- demo data seeding (`packages/web/src/common/storage/migrations/external/demo-data-seed.ts`)
-
-## Failure Model
-
-Database initialization errors are surfaced to the user but do not hard-stop app boot.
-
-Files:
-
-- `packages/web/src/common/utils/app-init.util.ts`
-- `packages/web/src/index.tsx`
-
-Expected behavior:
-
-- app still renders
-- toast explains offline storage is unavailable
-- authenticated users can continue in remote-only mode
-
-## Event Persistence
-
-Event operations:
-
-- query overlapping date ranges
-- put one or many events
-- delete by event id
-
-## When To Add A Migration
-
-Add a migration when you change:
-
-- IndexedDB schema shape
-- local event field names or required defaults
-- import behavior from legacy local sources
-
-Choose the right mechanism:
-
-- offline data store schema/version change for storage structure
-- data migration for data already in storage
-- external migration for imports from localStorage or other sources
-
-## Safe Editing Checklist
-
-Before changing storage behavior:
-
-1. update the relevant storage abstraction
-2. add or adjust migration if existing user data could break
-3. add tests for fresh database and migrated database paths
-4. confirm startup still degrades gracefully when storage fails
+There are currently no registered data or external migrations. Add one only
+for retained browser preferences, legacy task recovery, or migration metadata;
+calendar-event migrations do not belong in IndexedDB.

@@ -5,7 +5,7 @@ import {
   TimeZoneSchema,
 } from "@core/types/domain-primitives";
 
-export const CalendarProviderSchema = z.enum(["local", "google"]);
+export const CalendarProviderSchema = z.literal("google");
 export type CalendarProvider = z.infer<typeof CalendarProviderSchema>;
 
 export const CalendarAccessSchema = z.enum([
@@ -41,8 +41,7 @@ export const CalendarSchema = z.strictObject({
   // Email of the connected provider account this calendar belongs to. This is
   // the calendar's only account identity on the wire: emails are unique per
   // user (one Google account = one connection), so grouping and labelling key
-  // off it directly. Absent for the local calendar, and for provider accounts
-  // that reported no email.
+  // off it directly. It can be absent when Google reports no account email.
   accountEmail: z.string().optional(),
 });
 export type Calendar = z.infer<typeof CalendarSchema>;

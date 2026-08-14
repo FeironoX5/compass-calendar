@@ -1,9 +1,4 @@
 import Dexie, { type Table } from "dexie";
-import { type EventId } from "@core/types/domain-primitives";
-import { type EventListQuery } from "@core/types/event-command.contracts";
-import { getLocalCalendarSentinelId } from "@web/calendars/local-calendar.sentinel";
-import { transformLegacyEvents } from "@web/common/storage/migrations/data/legacy-event-to-local-record.transform";
-import { type LocalEventRecord } from "@web/events/types/local-event.record";
 import {
   deleteCompassLocalDb,
   extractDataFromLegacySchema,
@@ -21,7 +16,6 @@ import {
  * Schema versioning is handled by Dexie's built-in version() method.
  */
 class CompassDB extends Dexie {
-  events!: Table<LocalEventRecord, string>;
   // The Tasks feature was removed (2026-07). This table is intentionally kept
   // in the version chain so existing task rows are preserved (never dropped)
   // and users can recover their data via the "Export my data" command.
@@ -49,12 +43,8 @@ class CompassDB extends Dexie {
       _migrations: "id",
     });
 
-    // Version 4 (B13): events store LocalEventRecord ({ version, id, event,
-    // isDemo }), keyed by "id", indexed on the nested schedule so range
-    // reads can use `event.schedule.start` instead of a full scan.
-    // The primary key rename from "_id" to "id" is not an in-place Dexie
-    // upgrade (see isPrimaryKeyUpgradeError); rows are migrated in
-    // migrateFromLegacySchema below.
+    // Historical schema retained in the version chain so Dexie can upgrade
+    // existing databases before version 6 removes the events table.
     this.version(4).stores({
       events:
         "id, event.schedule.kind, event.schedule.start, event.schedule.end",
@@ -62,26 +52,20 @@ class CompassDB extends Dexie {
       _migrations: "id",
     });
 
-    // Version 5: the "someday" schedule kind was removed. Purge any local
-    // records that still carry it so the events table only ever holds
-    // timed/allDay schedules (the read/write paths no longer handle someday).
-    this.version(5)
-      .stores({
-        events:
-          "id, event.schedule.kind, event.schedule.start, event.schedule.end",
-        tasks: "_id, dateKey, status, order",
-        _migrations: "id",
-      })
-      .upgrade(async (tx) => {
-        await tx
-          .table<LocalEventRecord, string>("events")
-          .filter(
-            (record) =>
-              (record.event?.schedule as { kind?: string } | undefined)
-                ?.kind === "someday",
-          )
-          .delete();
-      });
+    this.version(5).stores({
+      events:
+        "id, event.schedule.kind, event.schedule.start, event.schedule.end",
+      tasks: "_id, dateKey, status, order",
+      _migrations: "id",
+    });
+
+    // Version 6 removes browser-local calendars/events. Google is the sole
+    // calendar source; IndexedDB remains only for legacy task recovery.
+    this.version(6).stores({
+      events: null,
+      tasks: "_id, dateKey, status, order",
+      _migrations: "id",
+    });
   }
 }
 
@@ -117,29 +101,20 @@ export class IndexedDbOfflineDataStore implements OfflineDataStore {
 
   /**
    * Handle UpgradeError from a legacy DB whose primary key(s) Dexie cannot
-   * rename in place: tasks used "id" instead of "_id", and/or events used
-   * "_id" with flat fields instead of "id" with a nested LocalEventRecord
-   * (B13). Read data with the legacy schema, delete the DB, re-open with
-   * the current schema, transform and re-insert.
+   * rename in place: tasks used "id" instead of "_id". Read data with the
+   * legacy schema, delete the DB, re-open it, and re-insert retained tasks.
    */
   private async migrateFromLegacySchema(): Promise<void> {
-    const { events, tasks, migrations } = await extractDataFromLegacySchema();
+    const { tasks, migrations } = await extractDataFromLegacySchema();
     await deleteCompassLocalDb();
     await this.db.open();
 
-    const sentinelCalendarId = getLocalCalendarSentinelId();
-    const eventRecords = transformLegacyEvents(events, sentinelCalendarId);
-
-    if (eventRecords.length > 0 || tasks.length > 0 || migrations.length > 0) {
+    if (tasks.length > 0 || migrations.length > 0) {
       await this.db.transaction(
         "rw",
-        this.db.events,
         this.db.tasks,
         this.db._migrations,
         async () => {
-          if (eventRecords.length > 0) {
-            await this.db.events.bulkPut(eventRecords);
-          }
           if (tasks.length > 0) {
             await this.db.tasks.bulkPut(tasks);
           }
@@ -150,7 +125,7 @@ export class IndexedDbOfflineDataStore implements OfflineDataStore {
       );
       // biome-ignore lint/suspicious/noConsole: Preserve local migration summary output.
       console.log(
-        `[Migration] Migrated ${eventRecords.length} events and ${tasks.length} tasks from legacy schema`,
+        `[Migration] Migrated ${tasks.length} tasks from legacy schema`,
       );
     }
   }
@@ -162,66 +137,6 @@ export class IndexedDbOfflineDataStore implements OfflineDataStore {
   close(): void {
     this.db.close();
     this.initialized = false;
-  }
-
-  // ─── Event Operations ──────────────────────────────────────────────────────
-
-  async getEvents(query: EventListQuery): Promise<LocalEventRecord[]> {
-    const start = Date.parse(query.start);
-    const end = Date.parse(query.end);
-    const allDayStart = query.start.slice(0, 10);
-    const allDayEnd = query.end.slice(0, 10);
-
-    // Timed starts are offset ISO strings; lexicographic order is not
-    // chronological across time zones, so the start index is unsafe for the
-    // timed overlap gate. Use the kind index + Date.parse (same semantics as
-    // eventMatchesRange). All-day YYYY-MM-DD starts are chronological, so the
-    // start index can narrow candidates before the end-bound check.
-    const [timed, allDay] = await Promise.all([
-      this.db.events
-        .where("event.schedule.kind")
-        .equals("timed")
-        .filter((record) => {
-          const schedule = record.event.schedule;
-          if (schedule.kind !== "timed") return false;
-          return (
-            Date.parse(schedule.start) < end && Date.parse(schedule.end) > start
-          );
-        })
-        .toArray(),
-      this.db.events
-        .where("event.schedule.start")
-        .below(allDayEnd)
-        .and((record) => {
-          if (record.event.schedule.kind !== "allDay") return false;
-          return record.event.schedule.end > allDayStart;
-        })
-        .toArray(),
-    ]);
-
-    return timed.concat(allDay);
-  }
-
-  async getAllEvents(): Promise<LocalEventRecord[]> {
-    return this.db.events.toArray();
-  }
-
-  async putEvent(record: LocalEventRecord): Promise<void> {
-    await this.db.events.put(record);
-  }
-
-  async putEvents(records: LocalEventRecord[]): Promise<void> {
-    if (records.length > 0) {
-      await this.db.events.bulkPut(records);
-    }
-  }
-
-  async deleteEvent(eventId: EventId): Promise<void> {
-    await this.db.events.delete(eventId);
-  }
-
-  async clearAllEvents(): Promise<void> {
-    await this.db.events.clear();
   }
 
   // ─── Task Recovery ─────────────────────────────────────────────────────────

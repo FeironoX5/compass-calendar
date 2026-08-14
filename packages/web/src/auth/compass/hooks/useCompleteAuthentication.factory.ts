@@ -1,9 +1,7 @@
 type CompleteAuthenticationDependencies = {
-  clearAnonymousCalendarChangeSignUpPrompt: () => void;
   markUserAsAuthenticated: (email?: string) => void;
   onEventSourceChanged: () => void;
   refreshUserMetadata: () => Promise<unknown> | unknown;
-  syncPendingLocalEvents: () => Promise<unknown>;
   useSession: () => {
     setAuthenticated: (isAuthenticated: boolean) => void;
   };
@@ -22,13 +20,10 @@ export function createUseCompleteAuthentication(
       email?: string;
       onComplete?: () => void;
     }) => {
-      dependencies.clearAnonymousCalendarChangeSignUpPrompt();
       dependencies.markUserAsAuthenticated(email);
       setAuthenticated(true);
 
       void dependencies.refreshUserMetadata();
-
-      await dependencies.syncPendingLocalEvents();
 
       dependencies.onEventSourceChanged();
       onComplete?.();

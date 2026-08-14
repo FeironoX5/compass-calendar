@@ -28,7 +28,7 @@ const makeCalendar = (overrides: Partial<Calendar> = {}): Calendar => ({
   timeZone: null,
   foregroundColor: "#000000",
   backgroundColor: "#3b82f6",
-  provider: "local",
+  provider: "google",
   access: "owner",
   capabilities: getCalendarCapabilities("owner"),
   isPrimary: true,

@@ -8,8 +8,6 @@ import {
 } from "@core/types/event-command.contracts";
 import { SyncEventCalendarIdSchema } from "@core/types/sync/event.contracts";
 import { zObjectId } from "@core/types/type.utils";
-import { mapCalendarRecord } from "@backend/calendar/calendar.record.mapper";
-import calendarService from "@backend/calendar/services/calendar.service";
 import { AuthError } from "@backend/common/errors/auth/auth.errors";
 import { GenericError } from "@backend/common/errors/generic/generic.errors";
 import { error } from "@backend/common/errors/handlers/error.handler";
@@ -150,16 +148,7 @@ class CalendarController {
         error: () => error(AuthError.InadequatePermissions, "List Failed"),
       });
 
-      const [syncResponse, localCalendar] = await Promise.all([
-        listCalendarsFromSync(userId.toString()),
-        calendarService.getLocalCalendar(userId),
-      ]);
-
-      res.promise({
-        calendars: localCalendar
-          ? [...syncResponse.calendars, mapCalendarRecord(localCalendar)]
-          : syncResponse.calendars,
-      });
+      res.promise(await listCalendarsFromSync(userId.toString()));
     } catch (e) {
       res.promise(Promise.reject(e));
     }

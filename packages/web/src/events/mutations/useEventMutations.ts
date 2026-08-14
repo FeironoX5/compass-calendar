@@ -89,11 +89,9 @@ import {
 import {
   hasOtherPendingWriteForKey,
   isSupersededByLaterEditWrite,
-  markAnonymousEventWrite,
   type PrecedingEventWrites,
   precedingCreateOk,
   precedingDeleteOk,
-  showAnonymousSaveToastIfEligible,
   waitForPrecedingEventWrites,
 } from "./event.mutation.runtime";
 import {
@@ -155,13 +153,11 @@ function seriesIdOf(event: Event | null | undefined): EventId | null {
   return null;
 }
 
-// Remote/sync treat scope-"all" schedule as the series master. The client
-// still sends an occurrence's absolute schedule (same shape local IndexedDB
-// rebases in replaceSeries), so rebase onto a pre-optimistic master snapshot
+// Sync treats scope-"all" schedule as the series master. The client still
+// sends an occurrence's absolute schedule, so rebase onto a pre-optimistic master snapshot
 // before submit. Snapshotting matters: optimistic rules edits can rewrite the
 // cached series row with the occurrence's absolute schedule before mutationFn
 // runs. thisAndFollowing keeps the absolute schedule as remainder DTSTART.
-// Local source skips this — LocalEventRepository already applies the delta.
 function snapshotSeriesMasterSchedule(
   queryClient: ReturnType<typeof useQueryClient>,
   source: EventRepositorySource,
@@ -331,11 +327,7 @@ export function useEventMutations(
     () => dependencies.repository ?? getEventRepositoryBySource(source),
     [dependencies.repository, source],
   );
-  const markWrite = dependencies.markWrite ?? markAnonymousEventWrite;
-  const showAnonymousSaveToast =
-    dependencies.markWrite === undefined
-      ? showAnonymousSaveToastIfEligible
-      : undefined;
+  const markWrite = dependencies.markWrite ?? (() => Promise.resolve());
   const reportError = dependencies.reportError ?? handleError;
 
   // Shared by the create and replace optimistic callbacks: the query-cache
@@ -524,8 +516,8 @@ export function useEventMutations(
       variables,
     );
     // A newer edit for this event is already queued and will persist the final
-    // state, so this write is redundant — skip the network call but still mark
-    // the write (anon-change tracking) so a burst collapses to one request.
+    // state, so this write is redundant — skip the network call but still run
+    // the optional write observer so a burst collapses to one request.
     if (
       coalesce &&
       isSupersededByLaterEditWrite(queryClient, writeKey, variables)
@@ -536,7 +528,6 @@ export function useEventMutations(
     const wrote = canWrite(preceding);
     if (wrote) await write();
     await markWrite();
-    if (wrote) await showAnonymousSaveToast?.();
   };
 
   const createMutation = useMutation(

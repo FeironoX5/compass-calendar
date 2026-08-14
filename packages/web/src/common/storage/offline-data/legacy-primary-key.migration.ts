@@ -1,5 +1,4 @@
 import Dexie, { type Table } from "dexie";
-import { type ValidatedCompassEvent } from "@core/types/compass-event.contracts";
 import { type MigrationRecord, type StoredTask } from "./offline-data.store";
 
 const DB_NAME = "compass-local";
@@ -7,8 +6,7 @@ const DB_NAME = "compass-local";
 /**
  * Detect a Dexie UpgradeError from a schema change Dexie cannot apply
  * in-place (e.g. a table's primary key changing name/shape). Both the
- * tasks "id" → "_id" rename and the v4 events restructure
- * ("_id" → "id", flat fields → { version, id, event, isDemo }) trigger this.
+ * retained tasks "id" → "_id" rename triggers this.
  */
 export function isPrimaryKeyUpgradeError(error: unknown): boolean {
   return (
@@ -22,14 +20,13 @@ export function isPrimaryKeyUpgradeError(error: unknown): boolean {
 type LegacyStoredTask = Omit<StoredTask, "_id"> & { id: string };
 
 /**
- * Dexie database matching the OLD CompassLocalDB schema (events keyed by
- * "_id" with flat fields, tasks keyed by "id"). Used only to read and
- * migrate data when UpgradeError occurs opening the current schema.
+ * Dexie database matching the old task schema. The events table is declared
+ * only so Dexie can open the database; its rows are intentionally discarded.
  *
  * @internal Exported for testing
  */
 export class LegacyCompassDB extends Dexie {
-  events!: Table<ValidatedCompassEvent, string>;
+  events!: Table<unknown, string>;
   tasks!: Table<LegacyStoredTask, string>;
   _migrations!: Table<MigrationRecord, string>;
 
@@ -56,22 +53,19 @@ function legacyTaskToStoredTask(legacy: LegacyStoredTask): StoredTask {
 }
 
 export interface LegacyMigrationResult {
-  events: ValidatedCompassEvent[];
   tasks: StoredTask[];
   migrations: MigrationRecord[];
 }
 
 /**
- * Extract all events, tasks, and completed-migration records from a
- * database using a legacy schema (events with flat fields keyed by "_id",
- * tasks possibly keyed by "id" instead of "_id").
+ * Extract retained tasks and completed-migration records from a database
+ * whose tasks may still use `id` instead of `_id`.
  */
 export async function extractDataFromLegacySchema(): Promise<LegacyMigrationResult> {
   const legacyDb = new LegacyCompassDB();
   await legacyDb.open();
 
-  const [events, legacyTasks, migrations] = await Promise.all([
-    legacyDb.events.toArray(),
+  const [legacyTasks, migrations] = await Promise.all([
     legacyDb.tasks.toArray(),
     legacyDb._migrations ? legacyDb._migrations.toArray() : Promise.resolve([]),
   ]);
@@ -85,7 +79,7 @@ export async function extractDataFromLegacySchema(): Promise<LegacyMigrationResu
   );
   legacyDb.close();
 
-  return { events, tasks, migrations };
+  return { tasks, migrations };
 }
 
 export async function deleteCompassLocalDb(): Promise<void> {

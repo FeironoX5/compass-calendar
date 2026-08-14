@@ -26,13 +26,11 @@ const objectId = (seed: string) => seed.repeat(24);
 
 const CALENDAR_A_ID = objectId("a");
 const CALENDAR_B_ID = objectId("b");
-const CALENDAR_LOCAL_ID = objectId("c");
 const EVENT_A_ID = objectId("1");
 const EVENT_B_ID = objectId("2");
 
 const CALENDAR_A_NAME = "Acme Work";
 const CALENDAR_B_NAME = "Design Team";
-const LOCAL_CALENDAR_NAME = "Local";
 
 const EVENT_A_TITLE = "Team sync";
 const EVENT_B_TITLE = "Reader event";
@@ -61,7 +59,7 @@ function calendar(overrides: {
   name: string;
   timeZone: string | null;
   backgroundColor: string;
-  provider: "local" | "google";
+  provider: "google";
   access: "owner" | "reader";
   isPrimary: boolean;
   isVisible: boolean;
@@ -158,16 +156,6 @@ function buildCalendars() {
       backgroundColor: "#34a853",
       provider: "google",
       access: "reader",
-      isPrimary: false,
-      isVisible: true,
-    }),
-    calendar({
-      id: CALENDAR_LOCAL_ID,
-      name: LOCAL_CALENDAR_NAME,
-      timeZone: null,
-      backgroundColor: "#9aa0a6",
-      provider: "local",
-      access: "owner",
       isPrimary: false,
       isVisible: true,
     }),
@@ -310,9 +298,6 @@ test("sidebar lists calendars, toggles visibility in localStorage, and shows car
   await expect(
     sidebar.getByText(CALENDAR_B_NAME, { exact: true }),
   ).toBeVisible();
-  await expect(
-    sidebar.getByText(LOCAL_CALENDAR_NAME, { exact: true }),
-  ).toBeVisible();
 
   // Identity: both cards' accessible names include their calendar's name.
   await expect(
@@ -419,10 +404,7 @@ test("a new event form offers only writable calendars", async ({ page }) => {
   // Scoped by name: the sidebar's always-visible month picker is also a
   // role="listbox" (of day options), and the two would otherwise collide.
   const listbox = page.getByRole("listbox", { name: "Calendar" });
-  await expect(listbox.getByRole("option")).toHaveCount(2);
-  await expect(
-    listbox.getByRole("option", { name: LOCAL_CALENDAR_NAME, exact: true }),
-  ).toBeVisible();
+  await expect(listbox.getByRole("option")).toHaveCount(1);
   await expect(
     listbox.getByRole("option", { name: CALENDAR_B_NAME }),
   ).toHaveCount(0);

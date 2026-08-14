@@ -4,18 +4,13 @@ import { CalendarApi } from "@web/api/calendar.api";
 import { useSession } from "@web/auth/compass/session/useSession";
 import { applyClientVisibility } from "@web/calendars/apply-client-visibility";
 import { useHiddenCalendarIds } from "@web/calendars/calendar-visibility.store";
-import {
-  getLocalCalendarSentinelId,
-  synthesizeLocalCalendar,
-} from "@web/calendars/local-calendar.sentinel";
 
 export const calendarQueryKeys = {
   all: ["calendars"] as const,
 };
 
-// Anonymous/offline mode never calls the API - it synthesizes the one local
-// calendar from the sentinel id so downstream code (drafts, transitions)
-// always has a calendar list to read from (B12). The raw server list here
+// Unauthenticated mode never calls the API and exposes no calendars. Google
+// is the only calendar source. The raw server list here
 // never carries client visibility - useCalendarsQuery's `select` overlays it
 // on every read, so any writer of this cache (SSE upsert, mutation, test
 // seeding) gets correct isVisible for free instead of needing to re-run
@@ -24,9 +19,7 @@ export function calendarsQueryOptions(authenticated: boolean) {
   return queryOptions({
     queryKey: calendarQueryKeys.all,
     queryFn: async (): Promise<Calendar[]> => {
-      if (!authenticated) {
-        return [synthesizeLocalCalendar(getLocalCalendarSentinelId())];
-      }
+      if (!authenticated) return [];
 
       return CalendarApi.list();
     },

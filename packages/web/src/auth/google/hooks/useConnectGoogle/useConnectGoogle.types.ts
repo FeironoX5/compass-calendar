@@ -26,8 +26,8 @@ export type UseConnectGoogleResult = GoogleUiConfig & {
   isRefreshing: boolean;
   state: GoogleUiState;
   /**
-   * Start connect/reconnect: flushes pending local events, then navigates to
-   * the sync service's OAuth consent URL. The same trigger
+   * Start connect/reconnect by navigating to the sync service's OAuth consent
+   * URL. The same trigger
    * `commandAction.onSelect` wraps this for the sidebar — call this directly
    * from other surfaces (e.g. a toast) instead of reimplementing it
    * (google-reconnect.toast.tsx).

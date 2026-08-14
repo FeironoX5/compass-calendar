@@ -18,7 +18,7 @@ import { type OfflineDataStore } from "../offline-data/offline-data.store";
  *   id: "backfill-priority-v1",
  *   description: "Add priority field to events missing it",
  *   async migrate(store) {
- *     const events = await store.getAllEvents();
+ *     const tasks = await store.getAllTasks();
  *     // transform and save events...
  *   }
  * };

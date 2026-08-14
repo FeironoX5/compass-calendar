@@ -15,17 +15,14 @@ import {
   within,
 } from "@web/__tests__/__mocks__/mock.render";
 import { server } from "@web/__tests__/__mocks__/server/mock.server";
-import { createMockConnection } from "@web/__tests__/utils/factories/calendar.factory";
 import { createMockEvent } from "@web/__tests__/utils/factories/event.factory";
 import { createCompassQueryClient } from "@web/api/query-client";
-import { userMetadataActions } from "@web/auth/state/user-metadata.store";
 import {
   calendarToolActions,
   useCalendarToolStore,
 } from "@web/calendar-tools/calendar-tool.store";
 import { calendarQueryKeys } from "@web/calendars/calendar.query";
 import { setCalendarVisibility } from "@web/calendars/calendar-visibility.store";
-import { getLocalCalendarSentinelId } from "@web/calendars/local-calendar.sentinel";
 import { ENV_WEB } from "@web/common/constants/env.constants";
 import {
   DATA_TIMED_GRID_ROW,
@@ -138,21 +135,22 @@ const EventFormProbe = () => {
 const { canCreateDraftOnCalendar, DayCalendarGrid } =
   require("./DayCalendarGrid") as typeof import("./DayCalendarGrid");
 
+const defaultCalendarId = CalendarIdSchema.parse("cccccccccccccccccccccccc");
+
 const renderDayCalendarGrid = (calendars?: Calendar[]) => {
   const queryClient = createCompassQueryClient();
-  if (calendars) {
-    queryClient.setQueryData(calendarQueryKeys.all, calendars);
-    // Seeded fixtures must survive the calendars query mount-fetch. Without
-    // an MSW handler the failed GET clears the cache and
-    // filterEventsByVisibleCalendars drops events mid-assertion (common in
-    // CI). Keep the handler local — a global default breaks suites that
-    // expect the legacy undefined calendarIds read.
-    server.use(
-      rest.get(`${ENV_WEB.API_BASEURL}/calendars`, (_req, res, ctx) =>
-        res(ctx.json(calendars)),
-      ),
-    );
-  }
+  const availableCalendars = calendars ?? [
+    makeCalendar("Primary", {
+      id: defaultCalendarId,
+      isPrimary: true,
+    }),
+  ];
+  queryClient.setQueryData(calendarQueryKeys.all, availableCalendars);
+  server.use(
+    rest.get(`${ENV_WEB.API_BASEURL}/calendars`, (_req, res, ctx) =>
+      res(ctx.json(availableCalendars)),
+    ),
+  );
 
   return {
     user: userEvent.setup(),
@@ -237,15 +235,12 @@ const withOffset = (dateTime: string) =>
 // The query cache (unlike draft.store.ts, still legacy CompassEvent-shaped
 // per its own TODO) requires strict-contract `Event`s.
 //
-// calendarId must match the anonymous local calendar the calendars query
-// synthesizes. Otherwise filterEventsByVisibleCalendars drops every fixture
-// once that query resolves mid-userEvent click (delay:0 yields to macrotasks
-// between hover and pointerdown), and the card unmounts before the
-// interaction engine can open it.
+// calendarId must match the harness's default Google calendar so visibility
+// filtering keeps fixtures mounted throughout pointer interactions.
 const toStrictEvent = (event: CompassEvent): Event =>
   createMockEvent({
     id: EventIdSchema.parse(event._id!),
-    calendarId: getLocalCalendarSentinelId(),
+    calendarId: defaultCalendarId,
     content: {
       kind: "details",
       title: event.title ?? "",
@@ -958,45 +953,6 @@ describe("DayCalendarGrid", () => {
     expect(canCreateDraftOnCalendar(holidays, showError)).toBeFalse();
     expect(showError).toHaveBeenCalledWith(
       "You can't edit the Holidays calendar.",
-    );
-  });
-
-  it("does not create on the local column once a Google account is connected", async () => {
-    const local = makeCalendar("Compass", {
-      id: getLocalCalendarSentinelId(),
-      provider: "local",
-    });
-    const google = makeCalendar("Primary", { isPrimary: true });
-    userMetadataActions.set({
-      google: {
-        connectionState: "HEALTHY",
-        connections: [createMockConnection("ahab@pequod.com")],
-      },
-    });
-    const { user } = renderDayCalendarGrid([local, google]);
-
-    await user.pointer([
-      {
-        coords: { clientX: 90, clientY: 120 },
-        keys: "[MouseLeft>]",
-        target: getTimedSlot(3),
-      },
-      {
-        coords: { clientX: 90, clientY: 120 },
-        keys: "[/MouseLeft]",
-        target: getTimedSlot(3),
-      },
-    ]);
-
-    expect(getDraft()).toBeNull();
-    expect(screen.queryByRole("dialog", { name: "Event form" })).toBeNull();
-
-    const showError = mock();
-    expect(
-      canCreateDraftOnCalendar(local, showError, new Set([google.id])),
-    ).toBeFalse();
-    expect(showError).toHaveBeenCalledWith(
-      "You can't edit the Compass calendar.",
     );
   });
 

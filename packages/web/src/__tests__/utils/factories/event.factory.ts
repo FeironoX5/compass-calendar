@@ -6,7 +6,6 @@ import {
 } from "@core/types/domain-primitives";
 import { type Event, EventScheduleSchema } from "@core/types/event.contracts";
 import { createObjectIdString } from "@web/common/utils/id/object-id.util";
-import { type LocalEventRecord } from "@web/events/types/local-event.record";
 
 const DEFAULT_CALENDAR_ID: CalendarId = CalendarIdSchema.parse(
   createObjectIdString(),
@@ -30,12 +29,4 @@ export function createMockEvent(overrides: Partial<Event> = {}): Event {
     updatedAt: null,
     ...overrides,
   };
-}
-
-export function createMockLocalEventRecord(
-  overrides: Partial<Event> = {},
-  isDemo = false,
-): LocalEventRecord {
-  const event = createMockEvent(overrides);
-  return { version: 2, id: event.id, event, isDemo };
 }

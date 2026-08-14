@@ -4,7 +4,6 @@ import {
   CalendarRecordSchema,
   CalendarSourceRecordSchema,
   GoogleCalendarSourceRecordSchema,
-  LocalCalendarSourceRecordSchema,
 } from "@backend/calendar/calendar.record";
 import { describe, expect, it } from "bun:test";
 
@@ -20,19 +19,16 @@ const baseRecord = () => ({
   isPrimary: false,
   isVisible: true,
   isActive: true,
-  source: { provider: "local" as const },
+  source: {
+    provider: "google" as const,
+    calendarId: "gcal-1",
+    etag: "etag-1",
+  },
   createdAt: new Date(),
   updatedAt: null,
 });
 
 describe("CalendarSourceRecordSchema", () => {
-  it("parses a local source", () => {
-    const result = LocalCalendarSourceRecordSchema.safeParse({
-      provider: "local",
-    });
-    expect(result.success).toBe(true);
-  });
-
   it("parses a google source", () => {
     const result = GoogleCalendarSourceRecordSchema.safeParse({
       provider: "google",
@@ -44,7 +40,9 @@ describe("CalendarSourceRecordSchema", () => {
 
   it("rejects unknown keys", () => {
     const result = CalendarSourceRecordSchema.safeParse({
-      provider: "local",
+      provider: "google",
+      calendarId: "gcal-1",
+      etag: "etag-1",
       extra: true,
     });
     expect(result.success).toBe(false);
@@ -52,11 +50,6 @@ describe("CalendarSourceRecordSchema", () => {
 });
 
 describe("CalendarRecordSchema", () => {
-  it("parses a valid local calendar record", () => {
-    const result = CalendarRecordSchema.safeParse(baseRecord());
-    expect(result.success).toBe(true);
-  });
-
   it("parses a valid google calendar record", () => {
     const result = CalendarRecordSchema.safeParse({
       ...baseRecord(),
@@ -68,17 +61,6 @@ describe("CalendarRecordSchema", () => {
       },
     });
     expect(result.success).toBe(true);
-  });
-
-  it("rejects a local-source calendar with non-owner access", () => {
-    const result = CalendarRecordSchema.safeParse({
-      ...baseRecord(),
-      access: "writer",
-    });
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues[0]?.path).toEqual(["access"]);
-    }
   });
 
   it("rejects unknown keys", () => {

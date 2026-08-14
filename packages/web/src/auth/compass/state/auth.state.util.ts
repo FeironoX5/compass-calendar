@@ -7,7 +7,6 @@ import { clearAllGoogleReconnectRequired } from "../../google/state/google.recon
 export const AuthStateSchema = z.object({
   hasAuthenticated: z.boolean().default(false),
   lastKnownEmail: z.string().email().optional(),
-  shouldPromptSignUpAfterAnonymousCalendarChange: z.boolean().default(false),
 });
 
 export type AuthState = z.infer<typeof AuthStateSchema>;
@@ -29,7 +28,6 @@ function normalizeStoredAuthState(parsed: unknown): AuthState {
     isGoogleAuthenticated?: unknown;
     hasAuthenticated?: unknown;
     lastKnownEmail?: unknown;
-    shouldPromptSignUpAfterAnonymousCalendarChange?: unknown;
   };
 
   // Migrate legacy isGoogleAuthenticated to hasAuthenticated
@@ -43,8 +41,6 @@ function normalizeStoredAuthState(parsed: unknown): AuthState {
   const migratedState = {
     hasAuthenticated,
     lastKnownEmail: legacyState.lastKnownEmail,
-    shouldPromptSignUpAfterAnonymousCalendarChange:
-      legacyState.shouldPromptSignUpAfterAnonymousCalendarChange,
   };
 
   const result = AuthStateSchema.safeParse(migratedState);
@@ -128,22 +124,6 @@ export function clearAuthenticationState(): void {
   if (persistentBrowserStore.remove(STORAGE_KEYS.AUTH)) {
     emitAuthStateChange();
   }
-}
-
-export function clearAnonymousCalendarChangeSignUpPrompt(): void {
-  updateAuthState({ shouldPromptSignUpAfterAnonymousCalendarChange: false });
-}
-
-export function markAnonymousCalendarChangeForSignUpPrompt(): void {
-  updateAuthState({ shouldPromptSignUpAfterAnonymousCalendarChange: true });
-}
-
-/**
- * True once an anonymous (never-authenticated) user has made a calendar
- * change, so the sidebar can prompt them to sign up before they lose it.
- */
-export function shouldShowAnonymousCalendarChangeSignUpPrompt(): boolean {
-  return getAuthState().shouldPromptSignUpAfterAnonymousCalendarChange === true;
 }
 
 export function subscribeToAuthState(listener: () => void): () => void {

@@ -14,10 +14,7 @@ import { useConnectGoogle } from "@web/auth/google/hooks/useConnectGoogle/useCon
 import { isFirstImportInProgress } from "@web/auth/google/hooks/useConnectGoogle/useConnectGoogle.util";
 import { useCalendarsQuery } from "@web/calendars/calendar.query";
 import { getWritableCalendars } from "@web/calendars/calendar.util";
-import {
-  useConnectedAccountEmails,
-  useDefaultTargetCalendar,
-} from "@web/calendars/useDefaultTargetCalendar";
+import { useDefaultTargetCalendar } from "@web/calendars/useDefaultTargetCalendar";
 import { type GridEvent } from "@web/common/types/web.event.types";
 import { toUTCOffset } from "@web/common/utils/datetime/web.date.util";
 import { onViewCommand } from "@web/common/utils/dom/view-command-bus";
@@ -93,13 +90,10 @@ export function DayCalendarGrid() {
   // Seed shortcuts with the form's default create target, not day-column order.
   const defaultTargetCalendarId =
     useDefaultTargetCalendar(calendars)?.id ?? null;
-  const accountEmailOrder = useConnectedAccountEmails();
   const writableCalendarIds = useMemo(() => {
-    const writable = getWritableCalendars(calendars, {
-      hasConnectedAccount: accountEmailOrder.length > 0,
-    });
+    const writable = getWritableCalendars(calendars);
     return new Set(writable.map((calendar) => calendar.id));
-  }, [accountEmailOrder.length, calendars]);
+  }, [calendars]);
   const {
     allDayEvents,
     error: eventsError,

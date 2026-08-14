@@ -359,19 +359,13 @@ Important constraint:
 
 - `connectionState` values are uppercase string literals shared with backend/core (`NOT_CONNECTED`, `RECONNECT_REQUIRED`, `IMPORTING`, `HEALTHY`, `ATTENTION`); lowercase variants will not match UI state guards.
 
-Connect-later guardrail:
-
-- In the password-session "connect Google" flow, `useConnectGoogle` flushes
-  pending local events before beginning the Sync-owned OAuth redirect
-  (`AuthApi.beginGoogleConnection(...)`).
-- If local sync fails, connect is aborted and a toast is shown:
-  `"We could not sync your local events. Your changes are still saved on this device."`
-- This prevents IndexedDB-only Compass events from disappearing during the
-  Google-triggered metadata/import refresh.
+Google is the only calendar/event source. `useConnectGoogle` begins the
+Sync-owned OAuth redirect directly; there is no IndexedDB event promotion or
+browser-only write fallback.
 
 ## What To Read Before Editing
 
 - Auth/session issue: read session provider, user provider, router loaders.
 - Event refresh issue: read the SSE hooks (which invalidate query scopes), the `useXEventsQuery` read hooks, `event.query.options.ts`, and `useEventMutations.ts` (which invalidates after settlement).
-- Offline issue: read storage adapter and migration runner.
+- Legacy task-export issue: read the storage adapter and migration runner.
 - Rendering issue in day/week: start at the route view, then its hooks.

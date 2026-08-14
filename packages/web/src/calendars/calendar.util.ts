@@ -2,22 +2,7 @@ import { type Calendar } from "@core/types/calendar.contracts";
 import { type GoogleSyncConnectionSummary } from "@core/types/user.types";
 import { isCalendarReconnectRequired } from "@web/auth/google/state/google.reconnect.calendar";
 
-export function getLocalCalendar(calendars: Calendar[]): Calendar | undefined {
-  return calendars.find((calendar) => calendar.provider === "local");
-}
-
 export interface GetWritableCalendarsOptions {
-  /**
-   * True once any account is connected. The local calendar then drops out of
-   * the writable set - a connected user's events belong on a provider
-   * calendar, and this is the prerequisite that makes it safe to stop
-   * rendering the local calendar's sidebar row (see
-   * local-calendar-visibility LCV2/LCV3). Derive this from connection state
-   * (e.g. useConnectedAccountEmails().length > 0), never from calendar rows:
-   * a just-disconnected account's Google calendars can still be present for
-   * a retention window after the connection itself is gone.
-   */
-  hasConnectedAccount?: boolean;
   /**
    * Account emails that currently need Google reconnect. Their calendars stay
    * visible on the grid as read-only but must not be offered as create targets.
@@ -59,22 +44,20 @@ export function getWritableCalendars(
   calendars: Calendar[],
   options: GetWritableCalendarsOptions = {},
 ): Calendar[] {
-  const { hasConnectedAccount = false } = options;
   const reconnectRequiredEmails = toEmailSet(options.reconnectRequiredEmails);
 
   return calendars.filter(
     (calendar) =>
       calendar.isActive &&
       calendar.capabilities.canWrite &&
-      !calendarNeedsReconnect(calendar, reconnectRequiredEmails) &&
-      (!hasConnectedAccount || calendar.provider !== "local"),
+      !calendarNeedsReconnect(calendar, reconnectRequiredEmails),
   );
 }
 
 /**
  * The one order every calendar surface shows: by account in connection order,
- * then that account's primary first, then alphabetically. A calendar with no
- * account (the local one) or an account that isn't connected sorts last.
+ * then that account's primary first, then alphabetically. A calendar whose
+ * Google account metadata has not arrived yet sorts last.
  *
  * Shared so the sidebar list, the Settings default-calendar picker and the
  * event form's picker can't drift - they did, when each had its own
@@ -117,8 +100,8 @@ export interface AccountGroup {
 }
 
 /**
- * Bucket calendars by the account they belong to, in connection order, with
- * anything lacking an account email (the local calendar) left ungrouped.
+ * Bucket calendars by the Google account they belong to, in connection order,
+ * with calendars lacking account metadata left ungrouped.
  * Empty groups are kept so a connected-but-still-importing account still
  * renders its section header. Callers that cannot show an empty optgroup
  * (the Settings default-calendar select) skip those groups inline.
@@ -192,11 +175,8 @@ const isWritableGoogleCalendar = (
   !calendarNeedsReconnect(calendar, reconnectRequiredEmails);
 
 /**
- * Where a new event lands: the user's chosen default if it is still usable,
- * else the primary calendar of the oldest-connected account, else the local
- * calendar while disconnected (anonymous / no Google account). Once any
- * account is connected, local is never the create target - matching the
- * writable picker and day-view column filter.
+ * Where a new event lands: the user's chosen Google calendar if it is still
+ * usable, else the primary calendar of the oldest-connected account.
  */
 export function getDefaultTargetCalendar(
   calendars: Calendar[],
@@ -204,21 +184,12 @@ export function getDefaultTargetCalendar(
 ): Calendar | undefined {
   const { preferredCalendarId, accountEmailOrder = [] } = options;
   const reconnectRequiredEmails = toEmailSet(options.reconnectRequiredEmails);
-  // Same connection gate as getWritableCalendars / sidebar LCV3: once any
-  // account is connected, new events belong on a provider calendar. A stale
-  // local preference (or local fallback) would otherwise open drafts that day
-  // view no longer has a column for.
-  const hasConnectedAccount = accountEmailOrder.length > 0;
-
   const preferred = preferredCalendarId
     ? calendars.find((calendar) => calendar.id === preferredCalendarId)
     : undefined;
-  // The local calendar is a valid explicit choice while disconnected, even
-  // though it is not a writable *Google* calendar.
   if (
-    preferred?.capabilities.canWrite &&
-    !calendarNeedsReconnect(preferred, reconnectRequiredEmails) &&
-    (!hasConnectedAccount || preferred.provider !== "local")
+    preferred &&
+    isWritableGoogleCalendar(preferred, reconnectRequiredEmails)
   ) {
     return preferred;
   }
@@ -234,9 +205,5 @@ export function getDefaultTargetCalendar(
     )
     .find(Boolean);
 
-  return (
-    byConnectionOrder ??
-    primaries[0] ??
-    (hasConnectedAccount ? undefined : getLocalCalendar(calendars))
-  );
+  return byConnectionOrder ?? primaries[0];
 }

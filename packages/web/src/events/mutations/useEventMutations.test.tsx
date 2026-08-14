@@ -375,8 +375,7 @@ describe("useEventMutations", () => {
           id: first.id,
           input: expect.objectContaining({
             scope: "all",
-            // Local source must keep the occurrence-absolute schedule so
-            // LocalEventRepository.replaceSeries can apply the delta once.
+            // This cache-source fixture keeps the occurrence-absolute schedule.
             schedule: timedSchedule(
               "2026-07-02T16:00:00.000Z",
               "2026-07-02T17:00:00.000Z",

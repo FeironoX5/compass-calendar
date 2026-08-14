@@ -1,54 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-const LOCAL_DB_NAME = "compass-local";
-
-// LocalEventRecord (B13) nests the event under `.event`; title lives at
-// `.event.content.title` (kind "details") and the schedule is a discriminated
-// union ("timed"/"allDay" both use start/end) rather than flat
-// startDate/endDate columns on the row.
-export const getSavedEventsByTitle = (page: Page, title: string) =>
-  page.evaluate(async (eventTitle) => {
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open("compass-local");
-
-      request.onerror = () => reject(request.error);
-      request.onsuccess = () => resolve(request.result);
-    });
-
-    type LocalEventRecord = {
-      event: {
-        content: { kind: string; title?: string };
-        schedule: { kind: "timed" | "allDay"; start: string; end: string };
-      };
-    };
-
-    try {
-      const records = await new Promise<LocalEventRecord[]>(
-        (resolve, reject) => {
-          const transaction = db.transaction("events", "readonly");
-          const request = transaction.objectStore("events").getAll();
-
-          request.onerror = () => reject(request.error);
-          request.onsuccess = () => resolve(request.result);
-        },
-      );
-
-      return records
-        .filter(
-          (record) =>
-            record.event.content.kind === "details" &&
-            record.event.content.title === eventTitle,
-        )
-        .map(({ event }) => ({
-          title: event.content.title,
-          startDate: event.schedule.start,
-          endDate: event.schedule.end,
-        }));
-    } finally {
-      db.close();
-    }
-  }, title);
-
 /** Rendered week day-label dates in column order, as local YYYY-MM-DD. */
 export const getVisibleDayDates = (page: Page) =>
   page.evaluate(() =>
@@ -149,7 +100,6 @@ export const prepareCalendarPage = async (page: Page) => {
   await waitForCalendarShell(page);
   await clearClientAuthState(page);
 
-  await resetLocalEventDb(page);
   await page.reload({ waitUntil: "domcontentloaded" });
   await waitForCalendarShell(page);
 
@@ -157,48 +107,6 @@ export const prepareCalendarPage = async (page: Page) => {
   await page.locator("#mainGrid").waitFor({ state: "visible", timeout: 15000 });
   await blurActiveElement(page);
   await page.locator("#mainGrid").focus();
-};
-
-export const resetLocalEventDb = async (page: Page) => {
-  await page.evaluate(async (dbName) => {
-    const clearStore = async (
-      db: IDBDatabase,
-      storeName: string,
-    ): Promise<void> => {
-      if (!db.objectStoreNames.contains(storeName)) {
-        return;
-      }
-
-      await new Promise<void>((resolve) => {
-        const transaction = db.transaction(storeName, "readwrite");
-        const clearRequest = transaction.objectStore(storeName).clear();
-        clearRequest.onerror = () => resolve();
-        transaction.oncomplete = () => resolve();
-        transaction.onerror = () => resolve();
-        transaction.onabort = () => resolve();
-      });
-    };
-
-    await new Promise<void>((resolve) => {
-      const deleteRequest = indexedDB.deleteDatabase(dbName);
-
-      deleteRequest.onsuccess = () => resolve();
-      deleteRequest.onerror = () => resolve();
-      deleteRequest.onblocked = () => {
-        // If the app still has an open connection, fall back to clearing stores
-        // so tests still start from a clean state.
-        const openRequest = indexedDB.open(dbName);
-        openRequest.onerror = () => resolve();
-        openRequest.onsuccess = async () => {
-          const db = openRequest.result;
-          await clearStore(db, "events");
-          await clearStore(db, "tasks");
-          db.close();
-          resolve();
-        };
-      };
-    });
-  }, LOCAL_DB_NAME);
 };
 
 // The content pane transitions width over 200ms when the sidebar toggles

@@ -1,6 +1,5 @@
 import { type Event } from "@core/types/event.contracts";
 import { type NormalizedEvents } from "@web/events/event-view.types";
-import { type LocalEventRecord } from "@web/events/types/local-event.record";
 
 /**
  * Normalize a list of events into the `{ ids, entities }` shape the query
@@ -16,27 +15,12 @@ export const normalizeEventList = (events: Event[]): NormalizedEvents => ({
 });
 
 /**
- * Normalize local IndexedDB records, preserving demo-event metadata for grid
- * styling and onboarding affordances.
- */
-export const normalizeLocalEventRecords = (
-  records: LocalEventRecord[],
-): NormalizedEvents => ({
-  ...normalizeEventList(records.map((record) => record.event)),
-  demoEventIds: records
-    .filter((record) => record.isDemo)
-    .map((record) => record.id),
-});
-
-/**
  * Single source of truth for "does this event belong in this [start, end)
  * instant range". Shared by the read/normalize pipeline and the mutation
  * optimistic-insert logic so reads and optimistic writes agree on membership.
- * Mirrors the backend's own overlap semantics exactly (event.repository.ts
- * range branches): timed events overlap by instant, all-day events overlap by
- * the calendar-date slice of the query's own start/end instants — see
- * LocalEventRepository/indexeddb-offline-data.store.ts `getEvents`, which
- * implements the identical filter for local/offline mode.
+ * Mirrors the backend's overlap semantics: timed events overlap by instant,
+ * while all-day events overlap by the calendar-date slice of the query's own
+ * start/end instants.
  */
 export const eventMatchesRange = (
   event: Event,

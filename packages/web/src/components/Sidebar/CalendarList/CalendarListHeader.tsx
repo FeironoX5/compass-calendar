@@ -17,8 +17,7 @@ const CONNECT_GOOGLE_BUTTON_CLASSNAME =
  * The heading shown before any account section exists for a signed-in user:
  * the email with the connect-your-first-calendar CTA. Once calendars arrive
  * each account gets its own AccountSectionHeader instead, which is why this
- * one carries no collapse toggle. Anonymous users get an AnonymousCalendarRow
- * instead of a heading.
+ * one carries no collapse toggle.
  */
 export const CalendarListHeader: FC = () => {
   const { email } = useUser();

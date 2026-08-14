@@ -1,8 +1,6 @@
 type StorageKey =
   | "compass.auth"
   | "compass.onboarding.has-seen-welcome"
-  | "compass.onboarding.has-seen-anonymous-save-toast"
-  | "compass.onboarding.has-dismissed-demo-events-banner"
   | "compass.onboarding.has-dismissed-tasks-removal-notice"
   // Set when the user finishes or skips the Shortcut Showcase, so it never
   // auto-launches twice (palette replay ignores it).
@@ -43,8 +41,6 @@ type StorageKey =
 export const STORAGE_KEYS: Record<
   | "AUTH"
   | "HAS_SEEN_WELCOME"
-  | "HAS_SEEN_ANONYMOUS_SAVE_TOAST"
-  | "HAS_DISMISSED_DEMO_EVENTS_BANNER"
   | "HAS_DISMISSED_TASKS_REMOVAL_NOTICE"
   | "HAS_SEEN_SHORTCUT_SHOWCASE"
   | "HAS_PENDING_SHOWCASE_OFFER"
@@ -66,10 +62,6 @@ export const STORAGE_KEYS: Record<
 > = {
   AUTH: "compass.auth",
   HAS_SEEN_WELCOME: "compass.onboarding.has-seen-welcome",
-  HAS_SEEN_ANONYMOUS_SAVE_TOAST:
-    "compass.onboarding.has-seen-anonymous-save-toast",
-  HAS_DISMISSED_DEMO_EVENTS_BANNER:
-    "compass.onboarding.has-dismissed-demo-events-banner",
   HAS_DISMISSED_TASKS_REMOVAL_NOTICE:
     "compass.onboarding.has-dismissed-tasks-removal-notice",
   HAS_SEEN_SHORTCUT_SHOWCASE: "compass.onboarding.has-seen-shortcut-showcase",

@@ -111,8 +111,7 @@ describe("syncCalendarToBrowser", () => {
   });
 
   it("omits accountEmail entirely when the caller supplies none", () => {
-    // Absence (not null/empty) is the contract for the local calendar and for
-    // provider accounts that reported no email.
+    // Absence (not null/empty) is the contract when Google reports no email.
     const result = syncCalendarToBrowser(providerCalendar());
     expect("accountEmail" in result).toBe(false);
   });

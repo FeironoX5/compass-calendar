@@ -50,13 +50,12 @@ the recorded reasoning instead of rediscovering it:
   cross-calendar moves need their own Google and recurrence
   semantics (what happens to a moved recurring series, a moved event's
   provider identity) that v1 never had to answer.
-- **Non-Google providers.** `Calendar` and event provider identity are
-  discriminated unions with exactly one live member: Google (plus the
-  Compass-local calendar) (A1, A23). Outlook and iCalendar adapters would add
+- **Non-Google providers.** `Calendar` and event provider identity have one
+  live member: Google (A1, A23). Outlook and iCalendar adapters would add
   new discriminant members rather than change the shape — the extension point
   is deliberately in place, but no second adapter is implemented.
 - **Shared-calendar administration.** Compass reads Google's CalendarList and
-  lets a user change Compass-local visibility, but never creates, deletes, or
+  lets a user change device-local visibility, but never creates, deletes, or
   manages sharing/ACLs on a provider calendar (A1, A15). Calendar lifecycle
   stays server-owned and Google-authoritative in v1.
 

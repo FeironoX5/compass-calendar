@@ -45,7 +45,6 @@ function rangeEventsQueryOptions(
       fetchFn(
         { startDate, endDate, calendarIds },
         getEventRepositoryBySource(source),
-        source,
       ),
     ...EVENT_QUERY_CACHE_OPTIONS,
   });

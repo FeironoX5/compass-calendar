@@ -1,23 +1,5 @@
 import { type Mutation, type QueryClient } from "@tanstack/react-query";
-import { session } from "@web/auth/compass/session/Session";
-import {
-  hasUserEverAuthenticated,
-  markAnonymousCalendarChangeForSignUpPrompt,
-} from "@web/auth/compass/state/auth.state.util";
-import { maybeShowAnonymousSaveToast } from "@web/common/utils/toast/anonymous-save.toast";
 import { eventMutationKeys } from "./event.mutation.keys";
-
-export async function markAnonymousEventWrite() {
-  if (await session.doesSessionExist()) return;
-  if (hasUserEverAuthenticated()) return;
-  markAnonymousCalendarChangeForSignUpPrompt();
-}
-
-export async function showAnonymousSaveToastIfEligible(): Promise<void> {
-  if (await session.doesSessionExist()) return;
-  if (hasUserEverAuthenticated()) return;
-  maybeShowAnonymousSaveToast();
-}
 
 type AnyMutation = Mutation<unknown, Error, unknown, unknown>;
 

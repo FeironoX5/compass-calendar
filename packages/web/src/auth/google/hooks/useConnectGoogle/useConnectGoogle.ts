@@ -112,11 +112,7 @@ export const useConnectGoogle = (
     }
 
     // Show loading on the sidebar/command action immediately —
-    // beginGoogleConnection runs before the OAuth redirect. Any local events
-    // still in IndexedDB stay there across the redirect and flush once the
-    // callback lands and a Google calendar exists to target (see
-    // useCompleteAuthentication) — flushing here would have no Google
-    // calendar yet and land events on the local calendar instead.
+    // beginGoogleConnection runs before the OAuth redirect.
     isConnectingRef.current = true;
     setIsConnecting(true);
 

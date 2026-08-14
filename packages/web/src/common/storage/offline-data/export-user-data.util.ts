@@ -9,8 +9,6 @@ import {
 const EXPORT_ABOUT = {
   whatThisIs:
     "Snapshot of data Compass stores in this browser (IndexedDB). It is not a full account or Google Calendar dump.",
-  events:
-    "Only calendar events still stored locally in this browser. If you connected Google Calendar, those events live in Google Calendar (and on Compass's servers when signed in), so they will not appear here.",
   tasks:
     "Legacy to-do items from a Tasks feature we removed. Any still retained in this browser are listed below; they are cleared after a successful export.",
   someday:
@@ -22,12 +20,11 @@ interface CompassDataExport {
   version: 2;
   about: typeof EXPORT_ABOUT;
   tasks: unknown[];
-  events: unknown[];
 }
 
 type ExportDataStorage = Pick<
   OfflineDataStore,
-  "getAllTasks" | "getAllEvents" | "clearAllTasks"
+  "getAllTasks" | "clearAllTasks"
 >;
 
 type ExportDataDependencies = {
@@ -41,24 +38,19 @@ export function createCollectExportData({
 }: ExportDataDependencies) {
   /**
    * Read the user's local IndexedDB data into a single exportable snapshot.
-   * Excludes `_migrations` (infrastructure) and demo events (seeded, not
-   * user-created) — only real user data is included.
+   * Excludes `_migrations` infrastructure; calendar data lives in Google.
    */
   return async function collectExportData(): Promise<CompassDataExport> {
     await ensureOfflineDataStoreReady();
     const store = getOfflineDataStore();
 
-    const [tasks, events] = await Promise.all([
-      store.getAllTasks(),
-      store.getAllEvents(),
-    ]);
+    const tasks = await store.getAllTasks();
 
     return {
       exportedAt: new Date().toISOString(),
       version: 2,
       about: EXPORT_ABOUT,
       tasks,
-      events: events.filter((record) => !record.isDemo),
     };
   };
 }
@@ -68,8 +60,6 @@ export function createClearExportedTasks({
 }: Pick<ExportDataDependencies, "getOfflineDataStore">) {
   /**
    * Clear the retained legacy tasks table now that it's been exported.
-   * Events are left untouched — for local-mode users, the events table is
-   * their live calendar, not stale data.
    */
   return async function clearExportedTasks(): Promise<void> {
     const store = getOfflineDataStore();
