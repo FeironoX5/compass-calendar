@@ -95,9 +95,9 @@ export const UpNextBanner: FC = () => {
             aria-hidden
             className="size-1.5 shrink-0 rounded-full bg-accent"
           />
-          <span className="font-medium text-accent">
-            {isCurrentEvent ? "Now" : "Up next"}
-          </span>
+          {!isCurrentEvent && (
+            <span className="font-medium text-accent">Up next</span>
+          )}
           <span className="min-w-0 flex-1 truncate text-text-muted">
             {hasMultipleEvents
               ? `${bannerEvents.length} concurrent events`

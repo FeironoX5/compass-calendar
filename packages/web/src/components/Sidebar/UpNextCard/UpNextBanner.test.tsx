@@ -205,6 +205,19 @@ describe("UpNextBanner", () => {
     ).toBeInTheDocument();
   });
 
+  it("omits the Now label from a collapsed current-event banner", () => {
+    render(<UpNextBanner />, {
+      events: [timedEvent(SOON_EVENT_ID, "Design review", -10)],
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Collapse event banner" }),
+    );
+
+    expect(screen.queryByText("Now")).toBeNull();
+    expect(screen.getByText("Design review")).toBeInTheDocument();
+  });
+
   it("pages through concurrent current events", () => {
     render(<UpNextBanner />, {
       events: [
