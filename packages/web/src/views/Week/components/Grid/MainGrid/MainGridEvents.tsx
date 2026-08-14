@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { ZoneListQuerySchema } from "@core/types/zone.contracts";
 import { CalendarToolSelectionBlock } from "@web/calendar-tools/CalendarToolSelectionBlock";
 import {
+  selectCalendarToolMode,
   selectCalendarToolSelectedEventIds,
   useCalendarToolStore,
 } from "@web/calendar-tools/calendar-tool.store";
@@ -61,6 +62,7 @@ export const MainGridEvents = ({ measurements, weekProps }: Props) => {
   const draftId = useDraftStore(selectDraftId);
   const gridDraft = useDraftStore(selectGridDraft);
   const toolSelection = useCalendarToolSelectionPreview();
+  const toolMode = useCalendarToolStore(selectCalendarToolMode);
   const selectedEventIds = useCalendarToolStore(
     selectCalendarToolSelectedEventIds,
   );
@@ -178,6 +180,7 @@ export const MainGridEvents = ({ measurements, weekProps }: Props) => {
                 focusColor={focusColorForDisplay}
                 isPlaceholder={isPlaceholder}
                 isReadOnly={isReadOnly}
+                isPointerInteractionEnabled={toolMode !== "zone"}
                 isSelected={Boolean(
                   event._id && selectedEventIdSet.has(event._id),
                 )}
@@ -200,6 +203,7 @@ interface MainGridEventItemProps {
   event: GridEvent;
   focusColor: string | null;
   isPlaceholder: boolean;
+  isPointerInteractionEnabled: boolean;
   isReadOnly: boolean;
   isSelected: boolean;
   measurements: Measurements_Grid;
@@ -214,6 +218,7 @@ const MainGridEventItem = ({
   event,
   focusColor,
   isPlaceholder,
+  isPointerInteractionEnabled,
   isReadOnly,
   isSelected,
   measurements,
@@ -227,7 +232,10 @@ const MainGridEventItem = ({
   // cards only.
   const hasEventIdentity = Boolean(event._id);
   const isRegisteredForDragResize =
-    hasEventIdentity && !isPlaceholder && !isReadOnly;
+    hasEventIdentity &&
+    !isPlaceholder &&
+    !isReadOnly &&
+    isPointerInteractionEnabled;
   const registrationRef = useWeekEventRegistrationRef({
     eventId: event._id,
     eventType: "timed",
@@ -256,11 +264,13 @@ const MainGridEventItem = ({
   return (
     <GridEventMemo
       calendarIdentity={calendarIdentity}
+      canResize={isSelected}
       deckLayout={deckLayout}
       displayMode={isPlaceholder ? "placeholder" : "saved"}
       event={event}
       focusColor={focusColor}
       interactionAttributes={interactionAttributes}
+      isPointerInteractionEnabled={isPointerInteractionEnabled}
       measurements={measurements}
       isSelected={isSelected}
       onEventKeyDown={isReadOnly ? onOpenReadOnlyDetails : onEventKeyDown}

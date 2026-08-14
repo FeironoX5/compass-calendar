@@ -10,7 +10,6 @@ import { DateTimeSchema, TimeZoneSchema } from "@core/types/domain-primitives";
 import { type EventColorSlot } from "@core/types/event-color.contracts";
 import { type ZoneRecurrence } from "@core/types/zone.contracts";
 import dayjs from "@core/util/date/dayjs";
-import { useCalendarLookup } from "@web/calendars/useCalendarLookup";
 import { useEventPalette } from "@web/common/styles/theme.util";
 import { type SelectOption } from "@web/common/types/component.types";
 import {
@@ -58,7 +57,6 @@ function createInitialDraft(state: OpenZoneEditorState): NewGridEventDraft {
   const source =
     state.kind === "edit"
       ? {
-          calendarId: state.zone.calendarId,
           color: state.zone.color,
           end: new Date(state.zone.schedule.end),
           recurrence: state.zone.recurrence,
@@ -66,7 +64,6 @@ function createInitialDraft(state: OpenZoneEditorState): NewGridEventDraft {
           title: state.zone.title,
         }
       : {
-          calendarId: state.calendarId,
           color: "blue" as const,
           end: state.end,
           recurrence: { kind: "single" as const },
@@ -75,8 +72,6 @@ function createInitialDraft(state: OpenZoneEditorState): NewGridEventDraft {
         };
   const draft = createGridEventDraft(
     timedGridSchedule(source.start, source.end),
-    undefined,
-    source.calendarId,
   );
   if (draft.kind !== "create") {
     throw new Error("A zone editor must start from a create draft");
@@ -125,10 +120,8 @@ function ZoneEditor({ state }: { state: OpenZoneEditorState }) {
     getTimeOptionByValue(dayjs(getTimedSchedule(draft).end)),
   );
   const { create, replace, remove } = useZoneMutations();
-  const calendarLookup = useCalendarLookup();
   const { base: zoneColor } = useEventPalette(draft.values.color ?? "blue");
   const schedule = getTimedSchedule(draft);
-  const calendarId = draft.values.calendarId;
   const title = draft.values.title.trim();
   const isPending = create.isPending || replace.isPending || remove.isPending;
   const isDirty = !fastDeepEqual(draft, initialDraftRef.current);
@@ -156,10 +149,9 @@ function ZoneEditor({ state }: { state: OpenZoneEditorState }) {
   };
 
   const save = () => {
-    if (!calendarId || !title || isPending) return;
+    if (!title || isPending) return;
 
     const input = {
-      calendarId,
       title,
       color: (draft.values.color ?? "blue") as EventColorSlot,
       schedule: {
@@ -281,11 +273,6 @@ function ZoneEditor({ state }: { state: OpenZoneEditorState }) {
           </FormCard>
 
           <FormCard>
-            <p className="text-text-muted text-xs">
-              Calendar:{" "}
-              {(calendarId ? calendarLookup.get(calendarId)?.name : null) ??
-                "Unknown calendar"}
-            </p>
             <EventColorPicker
               legend="Zone color"
               name="zone-color"

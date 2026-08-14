@@ -23,7 +23,6 @@ const ZoneRecurrenceRecordSchema = z.discriminatedUnion("kind", [
 export const ZoneRecordSchema = z.strictObject({
   _id: zObjectId,
   userId: zObjectId,
-  calendarId: zObjectId,
   title: z.string().trim().min(1).max(200),
   color: EventColorSlotSchema,
   schedule: ZoneScheduleRecordSchema,

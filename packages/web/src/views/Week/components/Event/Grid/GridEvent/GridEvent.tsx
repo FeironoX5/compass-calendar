@@ -21,12 +21,14 @@ import { type WeekProps } from "@web/views/Week/hooks/useWeek";
 import { isWeekInteractionMotionActive } from "@web/views/Week/interaction/state/motion.state";
 
 interface Props {
+  canResize?: boolean;
   calendarIdentity?: CalendarCardIdentity | null;
   deckLayout?: TimedDeckLayout | null;
   displayMode: GridEventDisplayMode;
   event: GridEventEntity;
   focusColor?: string | null;
   interactionAttributes?: Record<string, string | undefined>;
+  isPointerInteractionEnabled?: boolean;
   isSelected?: boolean;
   measurements: Measurements_Grid;
   motionMode?: GridEventMotionMode;
@@ -46,11 +48,13 @@ type GridEventMotionMode = "dragging" | "idle" | "resizing";
 const GridEventBase = (
   {
     calendarIdentity = null,
+    canResize = true,
     deckLayout = null,
     displayMode,
     event: _event,
     focusColor = null,
     interactionAttributes,
+    isPointerInteractionEnabled = true,
     isSelected = false,
     measurements,
     motionMode = "idle",
@@ -137,11 +141,13 @@ const GridEventBase = (
       onBlur={isDeck ? () => setIsFocused(false) : undefined}
       boxShadow={deckBoxShadow}
       calendarIdentity={calendarIdentity}
+      canResize={canResize}
       displayMode={displayMode}
       event={event}
       focusColor={focusColor}
       onFocus={isDeck ? () => setIsFocused(true) : undefined}
       interactionAttributes={interactionAttributes}
+      isPointerInteractionEnabled={isPointerInteractionEnabled}
       isSelected={isSelected}
       motionMode={motionMode}
       onEventKeyDown={onEventKeyDown}
@@ -157,11 +163,13 @@ export const GridEvent = forwardRef(GridEventBase);
 export const GridEventMemo = memo(GridEvent, (prev, next) => {
   return (
     prev.calendarIdentity === next.calendarIdentity &&
+    prev.canResize === next.canResize &&
     prev.displayMode === next.displayMode &&
     prev.deckLayout === next.deckLayout &&
     prev.event === next.event &&
     prev.focusColor === next.focusColor &&
     prev.interactionAttributes === next.interactionAttributes &&
+    prev.isPointerInteractionEnabled === next.isPointerInteractionEnabled &&
     prev.isSelected === next.isSelected &&
     prev.measurements === next.measurements &&
     prev.motionMode === next.motionMode &&

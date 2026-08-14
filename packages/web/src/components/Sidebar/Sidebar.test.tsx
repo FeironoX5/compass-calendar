@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import { CalendarIdSchema } from "@core/types/domain-primitives";
 import dayjs from "@core/util/date/dayjs";
 import { createStoreWrapper } from "@web/__tests__/render-with-store";
 import {
@@ -89,7 +88,6 @@ describe("Sidebar", () => {
 
     zoneEditorActions.create({
       kind: "create",
-      calendarId: CalendarIdSchema.parse("aaaaaaaaaaaaaaaaaaaaaaaa"),
       start: new Date("2026-05-12T09:00:00.000Z"),
       end: new Date("2026-05-12T10:00:00.000Z"),
     });

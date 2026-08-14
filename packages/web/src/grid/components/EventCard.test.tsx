@@ -98,6 +98,24 @@ describe("EventCard", () => {
     expect(onEventMouseDown).toHaveBeenCalledTimes(1);
   });
 
+  it("makes ignored events pointer-transparent and hides unselected resize handles", () => {
+    render(
+      <TimedEventCard
+        canResize={false}
+        displayMode="saved"
+        event={createEvent()}
+        isPointerInteractionEnabled={false}
+        motionMode="idle"
+        position={position}
+      />,
+    );
+
+    expect(screen.getByRole("button")).toHaveClass("pointer-events-none");
+    expect(
+      document.querySelectorAll("[data-calendar-event-resize-handle]"),
+    ).toHaveLength(0);
+  });
+
   it("updates a rendered event when the saved time format changes", () => {
     render(
       <TimedEventCard

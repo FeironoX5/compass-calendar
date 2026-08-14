@@ -1,16 +1,11 @@
-import { act, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import dayjs from "@core/util/date/dayjs";
-import { calendarToolActions } from "@web/calendar-tools/calendar-tool.store";
 import { ALL_DAY_COLUMN_TINT_PERCENT } from "@web/grid/utils/allDayColumnTint.util";
 import { TimedGrid } from "./TimedGrid";
-import { afterEach, describe, expect, it } from "bun:test";
+import { describe, expect, it } from "bun:test";
 
 const today = dayjs("2026-04-24T12:00:00.000Z");
-
-afterEach(() => {
-  act(() => calendarToolActions.setMode("edit"));
-});
 
 describe("TimedGrid", () => {
   it("is reachable by Tab, not just by mouse click", async () => {
@@ -69,7 +64,7 @@ describe("TimedGrid", () => {
     );
   });
 
-  it("reserves the top drag surface for zone mode so selected events remain draggable", () => {
+  it("keeps tool hit testing on the rows and rendered objects", () => {
     const { container } = render(
       <TimedGrid
         eventsLayer={<button type="button">Selected event</button>}
@@ -81,17 +76,11 @@ describe("TimedGrid", () => {
       />,
     );
 
-    act(() => calendarToolActions.setMode("multiselect"));
     expect(
       container.querySelector("[data-calendar-tool-drag-surface]"),
     ).toBeNull();
     expect(
       screen.getByRole("button", { name: "Selected event" }),
     ).toBeVisible();
-
-    act(() => calendarToolActions.setMode("zone"));
-    expect(
-      container.querySelector("[data-calendar-tool-drag-surface='zone']"),
-    ).not.toBeNull();
   });
 });

@@ -6,6 +6,8 @@ import {
   cleanupTestDb,
   setupTestDb,
 } from "@backend/__tests__/helpers/mock.db.setup";
+import { Collections } from "@backend/common/constants/collections";
+import mongoService from "@backend/common/services/mongo.service";
 import { ZoneRecordSchema } from "./zone.record";
 import { zoneRepository } from "./zone.repository";
 import { afterAll, beforeEach, describe, expect, it } from "bun:test";
@@ -19,7 +21,6 @@ const recordFor = (userId: ObjectId) =>
   ZoneRecordSchema.parse({
     _id: new ObjectId(),
     userId,
-    calendarId: new ObjectId(),
     title: "Deep work",
     color: "blue",
     schedule: {
@@ -75,9 +76,11 @@ describe("ZoneRepository", () => {
     const owner = new ObjectId();
     const record = recordFor(owner);
     await zoneRepository.create(record);
+    await mongoService.db
+      .collection(Collections.ZONE)
+      .updateOne({ _id: record._id }, { $set: { calendarId: new ObjectId() } });
 
     const updated = await zoneRepository.replace(record._id, owner, {
-      calendarId: record.calendarId,
       title: "Exercise",
       color: "coral",
       schedule: record.schedule,
@@ -86,6 +89,11 @@ describe("ZoneRepository", () => {
     });
 
     expect(updated?.title).toBe("Exercise");
+    expect(
+      await mongoService.db
+        .collection(Collections.ZONE)
+        .findOne({ _id: record._id }),
+    ).not.toHaveProperty("calendarId");
     expect(await zoneRepository.delete(record._id, new ObjectId())).toBe(false);
     expect(await zoneRepository.delete(record._id, owner)).toBe(true);
   });

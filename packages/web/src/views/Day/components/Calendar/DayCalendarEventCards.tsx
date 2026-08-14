@@ -28,6 +28,7 @@ interface DayEventCardProps {
   focusColor?: string | null;
   isActiveDraft: boolean;
   isPlaceholder: boolean;
+  isPointerInteractionEnabled?: boolean;
   isReadOnly: boolean;
   isSelected?: boolean;
   measurements: GridMeasurements;
@@ -118,6 +119,7 @@ export const DayTimedCalendarEvent = ({
   focusColor = null,
   isActiveDraft,
   isPlaceholder,
+  isPointerInteractionEnabled = true,
   isReadOnly,
   isSelected = false,
   measurements,
@@ -130,7 +132,10 @@ export const DayTimedCalendarEvent = ({
   // non-read-only card.
   const hasEventIdentity = Boolean(event._id);
   const isRegisteredForDragResize =
-    hasEventIdentity && !isPlaceholder && !isReadOnly;
+    hasEventIdentity &&
+    !isPlaceholder &&
+    !isReadOnly &&
+    isPointerInteractionEnabled;
   const isDeck = Boolean(deckLayout);
   const [isFocused, setIsFocused] = useState(false);
   const registrationRef = useDayEventRegistrationRef({
@@ -182,10 +187,12 @@ export const DayTimedCalendarEvent = ({
     <TimedEventCard
       boxShadow={deckBoxShadow}
       calendarIdentity={calendarIdentity}
+      canResize={isActiveDraft || isSelected}
       displayMode={isPlaceholder ? "placeholder" : "saved"}
       event={event}
       focusColor={focusColor}
       interactionAttributes={interactionAttributes}
+      isPointerInteractionEnabled={isPointerInteractionEnabled}
       isSelected={isActiveDraft || isSelected}
       motionMode="idle"
       onBlur={isDeck ? () => setIsFocused(false) : undefined}

@@ -1,12 +1,12 @@
 import { type CSSProperties } from "react";
 import dayjs from "@core/util/date/dayjs";
-import { useTimeFormat } from "@web/auth/state/user-metadata.store";
-import { getTimesLabel } from "@web/common/utils/datetime/web.date.util";
 import { getBusyPeriodPosition } from "@web/grid/layout/event.position";
 import {
   type GridMeasurements,
   type GridVisibleDate,
 } from "@web/grid/types/grid.types";
+import { getZonePosition } from "@web/zones/CalendarZoneBlocks";
+import { ZoneFrameHeader } from "@web/zones/ZoneFrameHeader";
 import { type CalendarToolSelection } from "./calendar-tool.store";
 
 interface CalendarToolSelectionBlockProps {
@@ -22,14 +22,18 @@ export function CalendarToolSelectionBlock({
   selection,
   visibleDates,
 }: CalendarToolSelectionBlockProps) {
-  const timeFormat = useTimeFormat();
-  const position = getBusyPeriodPosition(
-    {
-      start: selection.start.toISOString(),
-      end: selection.end.toISOString(),
-    },
-    { columnIndex, measurements, visibleDates },
-  );
+  const schedule = {
+    start: dayjs(selection.start).toISOString(),
+    end: dayjs(selection.end).toISOString(),
+  };
+  const position =
+    selection.kind === "zone"
+      ? getZonePosition(schedule, measurements, visibleDates)
+      : getBusyPeriodPosition(schedule, {
+          columnIndex,
+          measurements,
+          visibleDates,
+        });
   const durationMinutes = dayjs(selection.end).diff(
     dayjs(selection.start),
     "minute",
@@ -38,12 +42,6 @@ export function CalendarToolSelectionBlock({
     selection.kind === "multiselect"
       ? `Select ${formatDuration(durationMinutes)}`
       : "New zone";
-  const timeRange = getTimesLabel(
-    selection.start.toISOString(),
-    selection.end.toISOString(),
-    timeFormat,
-  );
-
   const style = {
     height: position.height,
     left: position.left,
@@ -65,16 +63,17 @@ export function CalendarToolSelectionBlock({
   return (
     <div
       aria-label={label}
-      className="pointer-events-none absolute flex min-h-3 select-none items-start justify-end overflow-hidden rounded-xs border border-accent border-dashed px-1.5 py-1 text-text-muted text-xs shadow-sm"
+      className={`pointer-events-none absolute min-h-3 select-none rounded-xs border border-accent border-dashed text-text-muted text-xs shadow-sm ${
+        selection.kind === "zone"
+          ? "block overflow-visible"
+          : "flex items-start justify-end overflow-hidden px-1.5 py-1"
+      }`}
       data-calendar-tool-selection={selection.kind}
       role="status"
       style={style}
     >
       {selection.kind === "zone" ? (
-        <span className="flex flex-col items-end text-right">
-          <span className="font-semibold text-text">{label}</span>
-          <span>{timeRange}</span>
-        </span>
+        <ZoneFrameHeader color="var(--accent)" label={label} />
       ) : (
         <span className="font-semibold">{label}</span>
       )}

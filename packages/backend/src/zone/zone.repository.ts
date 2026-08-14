@@ -40,7 +40,7 @@ class ZoneRepository {
   ): Promise<ZoneRecord | null> {
     return mongoService.zone.findOneAndUpdate(
       { _id: id, userId },
-      { $set: replacement },
+      { $set: replacement, $unset: { calendarId: "" } },
       { returnDocument: "after" },
     );
   }

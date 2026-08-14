@@ -9,7 +9,6 @@ import { type ZoneRecord } from "./zone.record";
 export const mapZoneRecord = (record: ZoneRecord): Zone =>
   ZoneSchema.parse({
     id: record._id.toHexString(),
-    calendarId: record.calendarId.toHexString(),
     title: record.title,
     color: record.color,
     schedule: {
@@ -25,7 +24,6 @@ export const mapZoneRecord = (record: ZoneRecord): Zone =>
 export const zoneRecordFields = (
   input: CreateZoneInput | ReplaceZoneInput,
 ) => ({
-  calendarId: input.calendarId,
   title: input.title,
   color: input.color,
   schedule: {

@@ -3,6 +3,7 @@ import { type CalendarId } from "@core/types/domain-primitives";
 import { ZoneListQuerySchema } from "@core/types/zone.contracts";
 import { CalendarToolSelectionBlock } from "@web/calendar-tools/CalendarToolSelectionBlock";
 import {
+  selectCalendarToolMode,
   selectCalendarToolSelectedEventIds,
   useCalendarToolStore,
 } from "@web/calendar-tools/calendar-tool.store";
@@ -117,6 +118,7 @@ export const DayCalendarTimedEventsLayer = ({
     [timedEvents],
   );
   const toolSelection = useCalendarToolSelectionPreview();
+  const toolMode = useCalendarToolStore(selectCalendarToolMode);
   const selectedEventIds = useCalendarToolStore(
     selectCalendarToolSelectedEventIds,
   );
@@ -157,7 +159,6 @@ export const DayCalendarTimedEventsLayer = ({
   return (
     <div id={ID_GRID_EVENTS_TIMED}>
       <CalendarZoneBlocks
-        calendarColumnIndexById={calendarColumnIndexById}
         measurements={measurements}
         visibleDates={visibleDates}
         zones={zones}
@@ -183,6 +184,7 @@ export const DayCalendarTimedEventsLayer = ({
           focusColor={resolveCalendarFocusColor(calendarLookup, event)}
           isActiveDraft={isActiveDraftEvent(event, draft, savedEventIds)}
           isPlaceholder={isDraftOnlyEvent(event, draft, savedEventIds)}
+          isPointerInteractionEnabled={toolMode !== "zone"}
           isReadOnly={isGridEventInteractionReadOnly(calendarLookup, event)}
           isSelected={Boolean(event._id && selectedEventIdSet.has(event._id))}
           key={event._id ?? "timed-draft"}

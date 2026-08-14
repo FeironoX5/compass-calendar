@@ -1,8 +1,4 @@
-import {
-  CalendarIdSchema,
-  DateTimeSchema,
-  ZoneIdSchema,
-} from "@core/types/domain-primitives";
+import { DateTimeSchema, ZoneIdSchema } from "@core/types/domain-primitives";
 import { ZoneListQuerySchema, ZoneSchema } from "@core/types/zone.contracts";
 import { expandZones } from "./zone.query";
 import { describe, expect, it } from "bun:test";
@@ -11,7 +7,6 @@ describe("expandZones", () => {
   it("materializes recurring local zones inside the visible range", () => {
     const zone = ZoneSchema.parse({
       id: ZoneIdSchema.parse("0123456789abcdef01234567"),
-      calendarId: CalendarIdSchema.parse("0123456789abcdef76543210"),
       title: "Deep work",
       color: "indigo",
       schedule: {

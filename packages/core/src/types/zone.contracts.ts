@@ -1,6 +1,5 @@
 import { z } from "zod/v4";
 import {
-  CalendarIdSchema,
   DateTimeSchema,
   RRuleSchema,
   TimeZoneSchema,
@@ -29,7 +28,6 @@ export type ZoneRecurrence = z.infer<typeof ZoneRecurrenceSchema>;
 
 export const ZoneSchema = z.strictObject({
   id: ZoneIdSchema,
-  calendarId: CalendarIdSchema,
   title: z.string().trim().min(1).max(200),
   color: EventColorSlotSchema,
   schedule: ZoneScheduleSchema,
@@ -40,7 +38,6 @@ export const ZoneSchema = z.strictObject({
 export type Zone = z.infer<typeof ZoneSchema>;
 
 const ZoneWriteFieldsSchema = z.strictObject({
-  calendarId: CalendarIdSchema,
   title: z.string().trim().min(1).max(200),
   color: EventColorSlotSchema,
   schedule: ZoneScheduleSchema,

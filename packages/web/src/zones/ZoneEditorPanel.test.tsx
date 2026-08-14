@@ -1,9 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import {
-  CalendarIdSchema,
-  DateTimeSchema,
-  ZoneIdSchema,
-} from "@core/types/domain-primitives";
+import { DateTimeSchema, ZoneIdSchema } from "@core/types/domain-primitives";
 import { ZoneSchema } from "@core/types/zone.contracts";
 import {
   cleanup,
@@ -20,8 +16,6 @@ import {
 import { afterEach, describe, expect, it } from "bun:test";
 import "@testing-library/jest-dom";
 
-const calendarId = CalendarIdSchema.parse("aaaaaaaaaaaaaaaaaaaaaaaa");
-
 afterEach(() => {
   cleanup();
   zoneEditorActions.close();
@@ -31,7 +25,6 @@ describe("ZoneEditorPanel", () => {
   it("renders zone editing with a multiline name in the event-sidebar form structure", () => {
     zoneEditorActions.create({
       kind: "create",
-      calendarId,
       start: new Date("2026-05-12T09:00:00.000Z"),
       end: new Date("2026-05-12T10:00:00.000Z"),
     });
@@ -57,7 +50,6 @@ describe("ZoneEditorPanel", () => {
     const user = userEvent.setup();
     zoneEditorActions.create({
       kind: "create",
-      calendarId,
       start: new Date("2026-05-12T09:00:00.000Z"),
       end: new Date("2026-05-12T10:00:00.000Z"),
     });
@@ -75,7 +67,6 @@ describe("ZoneEditorPanel", () => {
     const user = userEvent.setup();
     zoneEditorActions.create({
       kind: "create",
-      calendarId,
       start: new Date("2026-05-12T09:00:00.000Z"),
       end: new Date("2026-05-12T10:00:00.000Z"),
     });
@@ -91,7 +82,6 @@ describe("ZoneEditorPanel", () => {
     zoneEditorActions.edit(
       ZoneSchema.parse({
         id: ZoneIdSchema.parse("bbbbbbbbbbbbbbbbbbbbbbbb"),
-        calendarId,
         title: "Deep work",
         color: "indigo",
         schedule: {

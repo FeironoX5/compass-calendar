@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type EventId } from "@core/types/domain-primitives";
+import { type CalendarId, type EventId } from "@core/types/domain-primitives";
 import { type Event } from "@core/types/event.contracts";
 import {
   type CreateZoneInput,
@@ -24,7 +24,9 @@ export const zoneQueryKeys = {
 
 const zoneAsEvent = (zone: Zone): Event => ({
   id: zone.id as unknown as EventId,
-  calendarId: zone.calendarId,
+  // Recurrence projection operates on events, but never reads calendarId.
+  // Use a local adapter value rather than giving zones calendar ownership.
+  calendarId: zone.id as unknown as CalendarId,
   content: {
     kind: "details",
     title: zone.title,

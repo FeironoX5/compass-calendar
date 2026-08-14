@@ -67,6 +67,8 @@ interface TimedEventCardProps {
   /** Calendar backgroundColor for focus chrome; null falls back to --text. */
   focusColor?: string | null;
   interactionAttributes?: Record<string, string | undefined>;
+  canResize?: boolean;
+  isPointerInteractionEnabled?: boolean;
   isSelected?: boolean;
   motionMode: "dragging" | "idle" | "resizing";
   onBlur?: () => void;
@@ -91,6 +93,8 @@ const TimedEventCardBase = (
     event,
     focusColor = null,
     interactionAttributes,
+    canResize = true,
+    isPointerInteractionEnabled = true,
     isSelected = false,
     motionMode,
     onBlur,
@@ -282,6 +286,7 @@ const TimedEventCardBase = (
         "absolute min-h-2.5 select-none overflow-hidden rounded-xs pr-0.75 pl-1.25 transition-[background-color,filter] duration-[260ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
         "bg-(--event-bg) hover:bg-(--event-hover-bg)",
         "hover:cursor-pointer",
+        !isPointerInteractionEnabled && "pointer-events-none",
         eventFocusOutlineClass(focusedEdge),
         event.isDemo &&
           "outline outline-dashed outline-1 outline-text-muted/50",
@@ -337,28 +342,32 @@ const TimedEventCardBase = (
                 {timeRange}
               </span>
             )}
-            {/* biome-ignore lint/a11y/noStaticElementInteractions: Resize handles are pointer-only drag targets hidden from assistive tech. */}
-            <div
-              aria-hidden="true"
-              role="presentation"
-              {...{ [EVENT_RESIZE_HANDLE_ATTRIBUTE]: "startDate" }}
-              style={scalerStyle({ top: "-0.25px" })}
-              onMouseDown={(e) => {
-                e.stopPropagation();
-                onScalerMouseDown?.(event, e, "startDate");
-              }}
-            />
-            {/* biome-ignore lint/a11y/noStaticElementInteractions: Resize handles are pointer-only drag targets hidden from assistive tech. */}
-            <div
-              aria-hidden="true"
-              role="presentation"
-              {...{ [EVENT_RESIZE_HANDLE_ATTRIBUTE]: "endDate" }}
-              style={scalerStyle({ bottom: "-0.25px" })}
-              onMouseDown={(e) => {
-                e.stopPropagation();
-                onScalerMouseDown?.(event, e, "endDate");
-              }}
-            />
+            {canResize ? (
+              // biome-ignore lint/a11y/noStaticElementInteractions: Resize handles are pointer-only drag targets hidden from assistive tech.
+              <div
+                aria-hidden="true"
+                role="presentation"
+                {...{ [EVENT_RESIZE_HANDLE_ATTRIBUTE]: "startDate" }}
+                style={scalerStyle({ top: "-0.25px" })}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  onScalerMouseDown?.(event, e, "startDate");
+                }}
+              />
+            ) : null}
+            {canResize ? (
+              // biome-ignore lint/a11y/noStaticElementInteractions: Resize handles are pointer-only drag targets hidden from assistive tech.
+              <div
+                aria-hidden="true"
+                role="presentation"
+                {...{ [EVENT_RESIZE_HANDLE_ATTRIBUTE]: "endDate" }}
+                style={scalerStyle({ bottom: "-0.25px" })}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  onScalerMouseDown?.(event, e, "endDate");
+                }}
+              />
+            ) : null}
           </>
         )}
       </div>

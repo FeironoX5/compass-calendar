@@ -75,7 +75,6 @@ class ZoneController {
         ...fields,
         _id: new ObjectId(),
         userId,
-        calendarId: new ObjectId(fields.calendarId),
         createdAt: now,
         updatedAt: null,
       });
@@ -100,7 +99,6 @@ class ZoneController {
         createdAt: true,
       }).parse({
         ...fields,
-        calendarId: new ObjectId(fields.calendarId),
         updatedAt: new Date(),
       });
       const updated = await zoneRepository.replace(id, userId, replacement);

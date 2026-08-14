@@ -1,11 +1,10 @@
 import { create } from "zustand";
-import { type CalendarId } from "@core/types/domain-primitives";
 import { type Zone } from "@core/types/zone.contracts";
 import { draftActions } from "@web/events/stores/draft.store";
 
 export type ZoneEditorState =
   | { kind: "closed" }
-  | { kind: "create"; calendarId: CalendarId; start: Date; end: Date }
+  | { kind: "create"; start: Date; end: Date }
   | { kind: "edit"; zone: Zone };
 
 export const useZoneEditorStore = create<ZoneEditorState>(() => ({

@@ -20,7 +20,7 @@ export function useCalendarToolSelectionPreview(): CalendarToolSelection | null 
   if (!createZoneEditor) return null;
 
   return {
-    calendarId: createZoneEditor.calendarId,
+    calendarId: null,
     end: createZoneEditor.end,
     kind: "zone",
     start: createZoneEditor.start,

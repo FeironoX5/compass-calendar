@@ -20,6 +20,7 @@ import { draftActions } from "@web/events/stores/draft.store";
 import { PointerCaptureBoundary } from "@web/interaction/react/PointerCaptureBoundary";
 import { useDraftContext } from "@web/views/Week/components/Draft/context/useDraftContext";
 import { type WeekProps } from "@web/views/Week/hooks/useWeek";
+import { zoneEditorActions } from "@web/zones/zone-editor.store";
 import { type WeekLayoutCacheSources } from "./adapter/geometry/week-layout.cache";
 import {
   createWeekInteractionAdapter,
@@ -94,11 +95,16 @@ export const WeekInteractionCoordinator: FC<Props> = ({
   const openTimedEvent = openClickedGridEvent;
 
   const handleTimedEventClick = (event: GridEvent) => {
-    if (useCalendarToolStore.getState().mode === "multiselect") {
+    const mode = useCalendarToolStore.getState().mode;
+    if (mode === "zone") return;
+
+    zoneEditorActions.close();
+    if (mode === "multiselect") {
       if (event._id) calendarToolActions.toggleSelectedEventId(event._id);
       return;
     }
 
+    if (event._id) calendarToolActions.setSelectedEventIds([event._id]);
     openTimedEvent(event);
   };
 
@@ -205,16 +211,14 @@ export const WeekInteractionCoordinator: FC<Props> = ({
     onCommitTimedDrag: commitSavedMutation,
     onCommitTimedResize: commitSavedMutation,
     onMotionActivation: (target) => {
-      if (
-        target.type === "timedDrag" &&
-        useCalendarToolStore.getState().mode === "multiselect" &&
-        target.event._id
-      ) {
+      const mode = useCalendarToolStore.getState().mode;
+      if (target.type === "timedDrag" && mode !== "zone" && target.event._id) {
         const selectedEventIds =
           useCalendarToolStore.getState().selectedEventIds;
-        if (!selectedEventIds.includes(target.event._id)) {
+        if (mode === "edit" || !selectedEventIds.includes(target.event._id)) {
           calendarToolActions.setSelectedEventIds([target.event._id]);
         }
+        zoneEditorActions.close();
       }
 
       // Edge navigation replaces the visible query before pointer-up. Retain

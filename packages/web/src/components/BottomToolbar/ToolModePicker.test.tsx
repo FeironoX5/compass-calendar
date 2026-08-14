@@ -1,5 +1,5 @@
 import userEvent from "@testing-library/user-event";
-import { CalendarIdSchema, EventIdSchema } from "@core/types/domain-primitives";
+import { EventIdSchema } from "@core/types/domain-primitives";
 import {
   cleanup,
   render,
@@ -89,7 +89,6 @@ describe("ToolModePicker", () => {
     useZoneEditorStore.setState(
       {
         kind: "create",
-        calendarId: CalendarIdSchema.parse(createObjectIdString()),
         start: new Date("2026-08-13T09:00:00.000Z"),
         end: new Date("2026-08-13T10:00:00.000Z"),
       },
@@ -111,6 +110,7 @@ describe("ToolModePicker", () => {
     expect(useCalendarToolStore.getState()).toEqual({
       mode: "zone",
       selectedEventIds: [],
+      selectedZoneId: null,
       selection: null,
     });
   });

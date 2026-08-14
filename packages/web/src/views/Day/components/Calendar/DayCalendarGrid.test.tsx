@@ -295,16 +295,6 @@ const getTimedSlot = (index = 0) => {
   return slot;
 };
 
-const getCalendarToolDragSurface = () => {
-  const surface = getTimedGrid().querySelector<HTMLElement>(
-    "[data-calendar-tool-drag-surface='zone']",
-  );
-
-  expect(surface).not.toBeNull();
-  if (!surface) throw new Error("Calendar tool drag surface was not rendered");
-  return surface;
-};
-
 const getAllDayRegion = () =>
   screen.getByRole("region", { name: "All-day events" });
 
@@ -1141,7 +1131,7 @@ describe("DayCalendarGrid", () => {
     renderDayCalendarGrid([calendar]);
     act(() => calendarToolActions.setMode("zone"));
 
-    fireEvent.mouseDown(getCalendarToolDragSurface(), {
+    fireEvent.mouseDown(getTimedSlot(), {
       button: 0,
       clientX: 100,
       clientY: 120,
@@ -1164,10 +1154,14 @@ describe("DayCalendarGrid", () => {
     });
 
     await waitFor(() => {
-      expect(useZoneEditorStore.getState()).toMatchObject({
-        kind: "create",
-        calendarId: calendar.id,
-      });
+      const zoneEditor = useZoneEditorStore.getState();
+      expect(zoneEditor.kind).toBe("create");
+      expect(zoneEditor.kind === "create" && zoneEditor.start).toBeInstanceOf(
+        Date,
+      );
+      expect(zoneEditor.kind === "create" && zoneEditor.end).toBeInstanceOf(
+        Date,
+      );
       expect(screen.getByRole("status", { name: "New zone" })).toBeVisible();
     });
 

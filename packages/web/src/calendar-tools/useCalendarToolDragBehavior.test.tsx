@@ -71,7 +71,8 @@ describe("useCalendarToolDragBehavior", () => {
     act(() => result.current.onToolClick(draft));
     expect(useZoneEditorStore.getState()).toMatchObject({
       kind: "create",
-      calendarId,
+      start: new Date("2026-08-13T09:00:00.000Z"),
+      end: new Date("2026-08-13T10:30:00.000Z"),
     });
 
     act(() => calendarToolActions.setMode("multiselect"));

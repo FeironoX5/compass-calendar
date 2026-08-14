@@ -20,7 +20,7 @@ const measurements = {
 };
 
 describe("CalendarToolSelectionBlock", () => {
-  it("renders a zone frame with the selected time range", () => {
+  it("renders a zone frame with a minimal vertical header", () => {
     render(
       <CalendarToolSelectionBlock
         measurements={measurements}
@@ -42,6 +42,7 @@ describe("CalendarToolSelectionBlock", () => {
     const preview = screen.getByRole("status", { name: "New zone" });
     expect(preview).toHaveAttribute("data-calendar-tool-selection", "zone");
     expect(preview).toHaveTextContent("New zone");
-    expect(preview).toHaveTextContent("9 - 10:30 AM");
+    expect(preview).toHaveClass("overflow-visible");
+    expect(preview).not.toHaveTextContent("9 - 10:30 AM");
   });
 });

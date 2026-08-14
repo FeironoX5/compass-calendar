@@ -1,10 +1,6 @@
 import userEvent from "@testing-library/user-event";
 import { rest } from "msw";
-import {
-  CalendarIdSchema,
-  DateTimeSchema,
-  ZoneIdSchema,
-} from "@core/types/domain-primitives";
+import { DateTimeSchema, ZoneIdSchema } from "@core/types/domain-primitives";
 import { ZoneSchema } from "@core/types/zone.contracts";
 import {
   cleanup,
@@ -28,7 +24,6 @@ import "@testing-library/jest-dom";
 
 const zone = ZoneSchema.parse({
   id: ZoneIdSchema.parse("bbbbbbbbbbbbbbbbbbbbbbbb"),
-  calendarId: CalendarIdSchema.parse("aaaaaaaaaaaaaaaaaaaaaaaa"),
   title: "Deep work",
   color: "indigo",
   schedule: {

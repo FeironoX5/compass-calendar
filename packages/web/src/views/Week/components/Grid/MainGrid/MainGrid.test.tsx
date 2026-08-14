@@ -17,6 +17,7 @@ import {
 } from "@web/__tests__/utils/event-query-test-data";
 import { createMockEvent } from "@web/__tests__/utils/factories/event.factory";
 import { createCompassQueryClient } from "@web/api/query-client";
+import { calendarToolActions } from "@web/calendar-tools/calendar-tool.store";
 import {
   ID_GRID_COLUMNS_TIMED,
   ZIndex,
@@ -793,6 +794,7 @@ describe("saved Week event ownership", () => {
   it("keeps saved timed mouse and resize events out of the draft motion owner", () => {
     const savedEvent = createSavedEvent();
     seedGrid([savedEvent]);
+    calendarToolActions.setSelectedEventIds([savedEvent._id ?? ""]);
 
     render(
       <Provider>
