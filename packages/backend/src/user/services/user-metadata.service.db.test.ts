@@ -42,6 +42,22 @@ describe("UserMetadataService", () => {
       expect(persisted.sync?.importGCal).toBe("RESTART");
     });
 
+    it("persists the user's time format preference", async () => {
+      const user = await UserDriver.createUser();
+      const userId = user._id.toString();
+
+      await driver.updateUserMetadata({
+        userId,
+        data: { preferences: { timeFormat: "24-hour" } },
+      });
+
+      const stored = await getUserMetadataStore().getUserMetadata(userId);
+
+      expect(stored.metadata.preferences).toEqual({
+        timeFormat: "24-hour",
+      });
+    });
+
     it("does not persist email subscription metadata from an update", async () => {
       const user = await UserDriver.createUser();
       const userId = user._id.toString();

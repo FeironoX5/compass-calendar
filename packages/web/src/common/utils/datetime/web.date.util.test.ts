@@ -271,6 +271,16 @@ describe("getTimesLabel", () => {
     const label = getTimesLabel("2025-01-05 11:00", "2025-01-05 13:00");
     expect(label).toBe("11 AM - 1 PM");
   });
+
+  it("uses padded 24-hour time when requested", () => {
+    const label = getTimesLabel(
+      "2025-01-05 09:00",
+      "2025-01-05 13:30",
+      "24-hour",
+    );
+
+    expect(label).toBe("09:00 - 13:30");
+  });
 });
 
 describe("getHourLabels", () => {
@@ -341,6 +351,15 @@ describe("getHourLabels", () => {
       "12 AM",
     ];
     expect(dayTimes).toEqual(expected);
+  });
+
+  it("renders the grid labels in 24-hour time", () => {
+    const dayTimes = getHourLabels(false, "24-hour");
+
+    expect(dayTimes[0]).toBe("01:00");
+    expect(dayTimes[11]).toBe("12:00");
+    expect(dayTimes[12]).toBe("13:00");
+    expect(dayTimes[dayTimes.length - 1]).toBe("23:00");
   });
 });
 

@@ -1,7 +1,8 @@
 import { type CSSProperties } from "react";
 import { type CalendarId } from "@core/types/domain-primitives";
-import dayjs from "@core/util/date/dayjs";
+import { useTimeFormat } from "@web/auth/state/user-metadata.store";
 import { EVENT_COLOR_SLOT_HEX } from "@web/common/styles/theme.util";
+import { getTimesLabel } from "@web/common/utils/datetime/web.date.util";
 import { getBusyPeriodPosition } from "@web/grid/layout/event.position";
 import {
   type GridMeasurements,
@@ -23,6 +24,7 @@ export function CalendarZoneBlocks({
   visibleDates,
   zones,
 }: CalendarZoneBlocksProps) {
+  const timeFormat = useTimeFormat();
   return zones.map((zone) => {
     const columnIndex = calendarColumnIndexById?.get(zone.calendarId);
     if (calendarColumnIndexById && columnIndex === undefined) return null;
@@ -42,7 +44,11 @@ export function CalendarZoneBlocks({
       backgroundColor: `color-mix(in srgb, ${color} 13%, transparent)`,
       backgroundImage: `repeating-linear-gradient(135deg, color-mix(in srgb, ${color} 35%, transparent) 0 1px, transparent 1px 7px)`,
     } satisfies CSSProperties;
-    const time = `${dayjs(zone.schedule.start).format("HH:mm")}–${dayjs(zone.schedule.end).format("HH:mm")}`;
+    const time = getTimesLabel(
+      zone.schedule.start,
+      zone.schedule.end,
+      timeFormat,
+    );
 
     return (
       <button

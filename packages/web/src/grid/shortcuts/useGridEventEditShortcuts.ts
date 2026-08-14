@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import dayjs, { type Dayjs } from "@core/util/date/dayjs";
+import { useTimeFormat } from "@web/auth/state/user-metadata.store";
 import { useCalendarsQuery } from "@web/calendars/calendar.query";
 import {
   isGridEventInteractionReadOnly,
@@ -9,6 +10,7 @@ import {
 import { useDefaultTargetCalendar } from "@web/calendars/useDefaultTargetCalendar";
 import { ID_SIDEBAR } from "@web/common/constants/web.constants";
 import { type GridEvent } from "@web/common/types/web.event.types";
+import { formatTime } from "@web/common/utils/datetime/web.date.util";
 import { getVisibleGridStartMinute } from "@web/common/utils/draft/draft.util";
 import { refocusEventElement } from "@web/common/utils/event/event.util";
 import {
@@ -120,6 +122,7 @@ export function useGridEventEditShortcuts({
   };
   timedEvents: GridEvent[];
 }) {
+  const timeFormat = useTimeFormat();
   const calendarLookup = useCalendarLookup();
   const { data: calendars } = useCalendarsQuery();
   const defaultCalendar = useDefaultTargetCalendar(calendars ?? []);
@@ -207,7 +210,7 @@ export function useGridEventEditShortcuts({
     if (!date) return "";
     const label = event.isAllDay
       ? dayjs(date).format("MMM D")
-      : dayjs(date).format("h:mm A");
+      : formatTime(date, timeFormat);
     const edgeName = edge === "startDate" ? "Start" : "End";
     return `${edgeName} ${label}`;
   };

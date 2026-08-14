@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { YEAR_MONTH_DAY_FORMAT } from "@core/constants/date.constants";
+import { useTimeFormat } from "@web/auth/state/user-metadata.store";
 import { useAvailabilityQuery } from "@web/calendars/availability.query";
 import { useCalendarLookup } from "@web/calendars/useCalendarLookup";
 import {
@@ -31,6 +32,7 @@ interface Props {
  * best-effort decoration only, never a loading state of its own.
  */
 export const MainGridBusyPeriods = ({ measurements, weekProps }: Props) => {
+  const timeFormat = useTimeFormat();
   const { component } = weekProps;
   const start = useMemo(
     () => toUTCOffset(component.startOfView),
@@ -67,7 +69,7 @@ export const MainGridBusyPeriods = ({ measurements, weekProps }: Props) => {
 
         return (
           <BusyPeriodBlock
-            ariaLabel={`Busy, ${calendarName} calendar, ${getTimesLabel(segment.start, segment.end)}`}
+            ariaLabel={`Busy, ${calendarName} calendar, ${getTimesLabel(segment.start, segment.end, timeFormat)}`}
             key={segment.key}
             position={position}
           />

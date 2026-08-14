@@ -1,11 +1,9 @@
 import { type FC } from "react";
-import {
-  HOURS_AM_FORMAT,
-  HOURS_AM_SHORT_FORMAT,
-} from "@core/constants/date.constants";
 import dayjs from "@core/util/date/dayjs";
+import { useTimeFormat } from "@web/auth/state/user-metadata.store";
 import { theme } from "@web/common/styles/theme";
 import { useEventPalette } from "@web/common/styles/theme.util";
+import { formatTime } from "@web/common/utils/datetime/web.date.util";
 import {
   type PracticeEventBlock,
   type PracticeState,
@@ -21,17 +19,12 @@ const TOTAL_MIN = (SHOWCASE_GRID_END_HOUR - SHOWCASE_GRID_START_HOUR) * 60;
 
 // Same format constants the real grid uses, so the first calendar a new
 // user sees reads exactly like the one they graduate into.
-const formatHour = (hour: number) =>
-  dayjs().startOf("day").add(hour, "hour").format(HOURS_AM_SHORT_FORMAT);
-
-const formatTime = (minutes: number) =>
-  dayjs().startOf("day").add(minutes, "minute").format(HOURS_AM_FORMAT);
-
 const PracticeBlock: FC<{
   block: PracticeEventBlock;
   state: PracticeState;
   onTitleCommit: (title: string) => void;
 }> = ({ block, state, onTitleCommit }) => {
+  const timeFormat = useTimeFormat();
   const { base } = useEventPalette(block.color);
   const contentColor = theme.getContrastText(base);
   const isFocused = state.focusedId === block.id;
@@ -87,7 +80,15 @@ const PracticeBlock: FC<{
       )}
       {height > 8 && (
         <div className="truncate opacity-80">
-          {formatTime(block.startMin)} to {formatTime(block.endMin)}
+          {formatTime(
+            dayjs().startOf("day").add(block.startMin, "minute"),
+            timeFormat,
+          )}{" "}
+          to{" "}
+          {formatTime(
+            dayjs().startOf("day").add(block.endMin, "minute"),
+            timeFormat,
+          )}
         </div>
       )}
       {chipLetter && (
@@ -111,6 +112,7 @@ export const PracticeCalendar: FC<{
   state: PracticeState;
   onTitleCommit: (title: string) => void;
 }> = ({ state, onTitleCommit }) => {
+  const timeFormat = useTimeFormat();
   const hours: number[] = [];
   for (let h = SHOWCASE_GRID_START_HOUR; h < SHOWCASE_GRID_END_HOUR; h += 1) {
     hours.push(h);
@@ -130,7 +132,7 @@ export const PracticeCalendar: FC<{
                 top: `${(((hour - SHOWCASE_GRID_START_HOUR) * 60) / TOTAL_MIN) * 100}%`,
               }}
             >
-              {formatHour(hour)}
+              {formatTime(dayjs().startOf("day").add(hour, "hour"), timeFormat)}
             </span>
           ))}
         </div>

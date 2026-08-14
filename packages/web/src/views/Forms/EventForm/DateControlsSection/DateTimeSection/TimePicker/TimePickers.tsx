@@ -1,5 +1,6 @@
 import { type FC, useState } from "react";
 import dayjs from "@core/util/date/dayjs";
+import { useTimeFormat } from "@web/auth/state/user-metadata.store";
 import { type SelectOption } from "@web/common/types/component.types";
 import { type TimeOption } from "@web/common/types/util.types";
 import {
@@ -33,7 +34,8 @@ export const TimePickers: FC<Props> = ({
   setStartTime,
   startTime,
 }) => {
-  const timeOptions = getTimeOptions();
+  const timeFormat = useTimeFormat();
+  const timeOptions = getTimeOptions(timeFormat);
   const [isStartMenuOpen, setIsStartMenuOpen] = useState(false);
   const [isEndMenuOpen, setIsEndMenuOpen] = useState(false);
 
@@ -57,14 +59,17 @@ export const TimePickers: FC<Props> = ({
     if (shouldAdjust) {
       if (changed === "start") {
         const _correctedEnd = compliment.add(adjustment, "minutes");
-        const correctedEnd = getTimeOptionByValue(_correctedEnd);
+        const correctedEnd = getTimeOptionByValue(_correctedEnd, timeFormat);
         setEndTime(correctedEnd);
         return correctedEnd;
       }
 
       if (changed === "end") {
         const _correctedStart = compliment.subtract(adjustment, "minutes");
-        const correctedStart = getTimeOptionByValue(_correctedStart);
+        const correctedStart = getTimeOptionByValue(
+          _correctedStart,
+          timeFormat,
+        );
         setStartTime(correctedStart);
         return correctedStart;
       }

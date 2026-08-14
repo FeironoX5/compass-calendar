@@ -9,6 +9,7 @@ import {
   type EventSchedule,
   EventScheduleSchema,
 } from "@core/types/event.contracts";
+import { DEFAULT_TIME_FORMAT, type TimeFormat } from "@core/types/user.types";
 import dayjs, { type Dayjs } from "@core/util/date/dayjs";
 import { ACCEPTED_TIMES } from "@web/common/constants/web.constants";
 import { type SelectOption } from "@web/common/types/component.types";
@@ -54,20 +55,47 @@ const getDayjsByTimeValue = (timeValue: string) => {
   return dayjs(`2000-01-01 ${timeValue}`, YMDHAM_FORMAT);
 };
 
-export const getHourLabels = (includeMidnight = false) => {
+const getTimeDisplayFormat = (timeFormat: TimeFormat) =>
+  timeFormat === "24-hour" ? "HH:mm" : HOURS_AM_FORMAT;
+
+const getHourDisplayFormat = (timeFormat: TimeFormat) =>
+  timeFormat === "24-hour" ? "HH:mm" : HOURS_AM_SHORT_FORMAT;
+
+export const getHourLabels = (
+  includeMidnight = false,
+  timeFormat = DEFAULT_TIME_FORMAT,
+) => {
   const day = dayjs().startOf("day");
   const hours = includeMidnight ? 24 : 23;
 
   return [...(new Array(hours) as number[])].map((_, index) => {
-    return day.add(index + 1, "hour").format(HOURS_AM_SHORT_FORMAT);
+    return day.add(index + 1, "hour").format(getHourDisplayFormat(timeFormat));
   });
 };
 
-const getTimeLabel = (value: string) => value.replace(":00", "");
+const getTimeLabel = (value: string, timeFormat: TimeFormat) =>
+  timeFormat === "24-hour" ? value : value.replace(":00", "");
 
-export const getTimeOptionByValue = (date: Dayjs): TimeOption => {
+export const formatTime = (
+  date: string | Date | Dayjs,
+  timeFormat = DEFAULT_TIME_FORMAT,
+): string =>
+  getTimeLabel(
+    dayjs(date).format(getTimeDisplayFormat(timeFormat)),
+    timeFormat,
+  );
+
+export const getTimeOptionLabel = (
+  value: string,
+  timeFormat = DEFAULT_TIME_FORMAT,
+): string => formatTime(getDayjsByTimeValue(value), timeFormat);
+
+export const getTimeOptionByValue = (
+  date: Dayjs,
+  timeFormat = DEFAULT_TIME_FORMAT,
+): TimeOption => {
   const value = dayjs(date).format(HOURS_AM_FORMAT);
-  const label = getTimeLabel(value);
+  const label = formatTime(date, timeFormat);
 
   return {
     label,
@@ -75,9 +103,11 @@ export const getTimeOptionByValue = (date: Dayjs): TimeOption => {
   };
 };
 
-export const getTimeOptions = (): TimeOption[] => {
+export const getTimeOptions = (
+  timeFormat = DEFAULT_TIME_FORMAT,
+): TimeOption[] => {
   const options = ACCEPTED_TIMES.map((value) => {
-    const label = getTimeLabel(value);
+    const label = getTimeOptionLabel(value, timeFormat);
 
     return {
       label,
@@ -91,6 +121,7 @@ export const getTimeOptions = (): TimeOption[] => {
 export const parseUserTime = (
   input: string,
   currentValue?: string,
+  timeFormat = DEFAULT_TIME_FORMAT,
 ): TimeOption | null => {
   if (!input || typeof input !== "string") return null;
 
@@ -163,12 +194,17 @@ export const parseUserTime = (
   }
 
   // Return via getTimeOptionByValue so it normalizes like list options
-  return getTimeOptionByValue(parsed);
+  return getTimeOptionByValue(parsed, timeFormat);
 };
 
-export const getTimesLabel = (startDate: string, endDate: string) => {
-  const start = _getTimeLabel(startDate);
-  const end = _getTimeLabel(endDate);
+export const getTimesLabel = (
+  startDate: string,
+  endDate: string,
+  timeFormat = DEFAULT_TIME_FORMAT,
+) => {
+  const start = formatTime(startDate, timeFormat);
+  const end = formatTime(endDate, timeFormat);
+  if (timeFormat === "24-hour") return `${start} - ${end}`;
   const startMinimal = _cleanStartMeridiem(start, end);
 
   const label = `${startMinimal} - ${end}`;
@@ -282,9 +318,6 @@ const _cleanStartMeridiem = (start: string, end: string) => {
   }
   return start;
 };
-
-const _getTimeLabel = (date: string) =>
-  getTimeLabel(dayjs(date).format(HOURS_AM_FORMAT));
 
 export const computeCurrentEventDateRange = (
   to: {

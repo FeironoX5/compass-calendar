@@ -9,6 +9,7 @@ import {
 } from "react";
 import dayjs from "@core/util/date/dayjs";
 import { isRecurringEvent } from "@core/util/event/event.util";
+import { useTimeFormat } from "@web/auth/state/user-metadata.store";
 import { type CalendarCardIdentity } from "@web/calendars/useCalendarLookup";
 import { ZIndex } from "@web/common/constants/web.constants";
 import { brighten, darken, isDark } from "@web/common/styles/color.utils";
@@ -103,6 +104,7 @@ const TimedEventCardBase = (
   }: TimedEventCardProps,
   ref: ForwardedRef<HTMLDivElement>,
 ) => {
+  const timeFormat = useTimeFormat();
   const isDraft = displayMode === "draft";
   const isDragging = motionMode === "dragging";
   const isPlaceholder = displayMode === "placeholder";
@@ -246,7 +248,7 @@ const TimedEventCardBase = (
   const eventTitle = event.title || "Untitled event";
   const timeRange =
     !event.isAllDay && event.startDate && event.endDate
-      ? getTimesLabel(event.startDate, event.endDate)
+      ? getTimesLabel(event.startDate, event.endDate, timeFormat)
       : null;
   const recurringPrefix = isRecurring ? "Recurring " : "";
   const baseAccessibleLabel = event.isAllDay

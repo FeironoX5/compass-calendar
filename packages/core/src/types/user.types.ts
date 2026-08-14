@@ -1,5 +1,15 @@
 import type SupertokensUserMetadata from "supertokens-node/recipe/usermetadata";
+import { z } from "zod/v4";
 import { type WithId } from "./type.utils";
+
+export const TimeFormatSchema = z.enum(["12-hour", "24-hour"]);
+export type TimeFormat = z.infer<typeof TimeFormatSchema>;
+export const DEFAULT_TIME_FORMAT: TimeFormat = "12-hour";
+
+export const UserPreferencesSchema = z.object({
+  timeFormat: TimeFormatSchema.optional(),
+});
+export type UserPreferences = z.infer<typeof UserPreferencesSchema>;
 
 export interface Schema_User {
   email: string;
@@ -101,6 +111,7 @@ export type GoogleSyncConnectionSummary = {
 // rejects a nested `google.connection` object on an interface extends clause,
 // even though every field is JSON-safe.
 export type UserMetadata = SupertokensUserMetadata.JSONObject & {
+  preferences?: UserPreferences;
   google?: {
     connectionState?: GoogleConnectionState;
     // Every connected provider account, in connection order. The

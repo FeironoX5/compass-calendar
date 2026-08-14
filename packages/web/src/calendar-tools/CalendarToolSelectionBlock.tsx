@@ -1,5 +1,7 @@
 import { type CSSProperties } from "react";
 import dayjs from "@core/util/date/dayjs";
+import { useTimeFormat } from "@web/auth/state/user-metadata.store";
+import { getTimesLabel } from "@web/common/utils/datetime/web.date.util";
 import { getBusyPeriodPosition } from "@web/grid/layout/event.position";
 import {
   type GridMeasurements,
@@ -20,6 +22,7 @@ export function CalendarToolSelectionBlock({
   selection,
   visibleDates,
 }: CalendarToolSelectionBlockProps) {
+  const timeFormat = useTimeFormat();
   const position = getBusyPeriodPosition(
     {
       start: selection.start.toISOString(),
@@ -35,7 +38,11 @@ export function CalendarToolSelectionBlock({
     selection.kind === "multiselect"
       ? `Select ${formatDuration(durationMinutes)}`
       : "New zone";
-  const timeRange = `${dayjs(selection.start).format("HH:mm")}–${dayjs(selection.end).format("HH:mm")}`;
+  const timeRange = getTimesLabel(
+    selection.start.toISOString(),
+    selection.end.toISOString(),
+    timeFormat,
+  );
 
   const style = {
     height: position.height,

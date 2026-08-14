@@ -63,7 +63,7 @@ describe("ZoneManagerCard", () => {
     const edit = await screen.findByRole("button", {
       name: "Edit zone Deep work",
     });
-    expect(screen.getByText("Aug 14 · 09:00–11:00")).toBeInTheDocument();
+    expect(screen.getByText("Aug 14 · 9 - 11 AM")).toBeInTheDocument();
 
     await user.click(edit);
 

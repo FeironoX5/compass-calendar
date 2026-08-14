@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { type Dayjs } from "@core/util/date/dayjs";
+import { useTimeFormat } from "@web/auth/state/user-metadata.store";
 import { useAvailabilityQuery } from "@web/calendars/availability.query";
 import { useCalendarLookup } from "@web/calendars/useCalendarLookup";
 import { getTimesLabel } from "@web/common/utils/datetime/web.date.util";
@@ -35,6 +36,7 @@ export const DayCalendarBusyPeriodsLayer = ({
   measurements,
   visibleDates,
 }: Props) => {
+  const timeFormat = useTimeFormat();
   const { startDate, endDate } = dayEventQueryRange(dateInView);
   const { data } = useAvailabilityQuery({ start: startDate, end: endDate });
   const calendarLookup = useCalendarLookup();
@@ -59,7 +61,7 @@ export const DayCalendarBusyPeriodsLayer = ({
 
         return (
           <BusyPeriodBlock
-            ariaLabel={`Busy, ${calendarName} calendar, ${getTimesLabel(segment.start, segment.end)}`}
+            ariaLabel={`Busy, ${calendarName} calendar, ${getTimesLabel(segment.start, segment.end, timeFormat)}`}
             key={segment.key}
             position={position}
           />

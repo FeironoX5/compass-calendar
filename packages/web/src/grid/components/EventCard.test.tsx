@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { userMetadataActions } from "@web/auth/state/user-metadata.store";
 import { getEventPalette } from "@web/common/styles/theme.util";
 import { type GridEvent } from "@web/common/types/web.event.types";
 import {
@@ -95,6 +96,30 @@ describe("EventCard", () => {
 
     fireEvent.mouseDown(card);
     expect(onEventMouseDown).toHaveBeenCalledTimes(1);
+  });
+
+  it("updates a rendered event when the saved time format changes", () => {
+    render(
+      <TimedEventCard
+        displayMode="saved"
+        event={createEvent({
+          startDate: "2099-01-15T09:00:00.000Z",
+          endDate: "2099-01-15T10:30:00.000Z",
+        })}
+        motionMode="idle"
+        position={position}
+      />,
+    );
+
+    expect(screen.getByText("9 - 10:30 AM")).toBeInTheDocument();
+
+    act(() => {
+      userMetadataActions.set({
+        preferences: { timeFormat: "24-hour" },
+      });
+    });
+
+    expect(screen.getByText("09:00 - 10:30")).toBeInTheDocument();
   });
 
   it("wraps a long timed event title at word boundaries and clamps with an ellipsis", () => {

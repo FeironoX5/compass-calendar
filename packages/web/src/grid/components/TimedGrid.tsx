@@ -7,6 +7,7 @@ import {
 } from "react";
 import { YEAR_MONTH_DAY_FORMAT } from "@core/constants/date.constants";
 import { type Dayjs } from "@core/util/date/dayjs";
+import { useTimeFormat } from "@web/auth/state/user-metadata.store";
 import {
   selectCalendarToolMode,
   useCalendarToolStore,
@@ -169,8 +170,12 @@ export const TimedGrid: FC<TimedGridProps> = ({
 
 const CalendarTimeColumn = () => {
   const currentHour = useMinuteTick().hour();
+  const timeFormat = useTimeFormat();
   const colors = useMemo(() => getColorsByHour(currentHour), [currentHour]);
-  const hourLabels = useMemo(() => getHourLabels(), []);
+  const hourLabels = useMemo(
+    () => getHourLabels(false, timeFormat),
+    [timeFormat],
+  );
 
   return (
     <div

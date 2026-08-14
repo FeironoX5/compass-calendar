@@ -21,6 +21,7 @@ import { useDemoEventsCmdItems } from "@web/components/CommandPalette/hooks/useD
 import { useLogoutCmdItems } from "@web/components/CommandPalette/hooks/useLogoutCmdItems";
 import { useShowAccountsCmdItems } from "@web/components/CommandPalette/hooks/useShowAccountsCmdItems";
 import { useThemeCmdItems } from "@web/components/CommandPalette/hooks/useThemeCmdItems";
+import { useTimeFormatCmdItems } from "@web/components/CommandPalette/hooks/useTimeFormatCmdItems";
 import { getMoreCommandPaletteSections } from "@web/components/CommandPalette/more.cmd.constants";
 import {
   getNavigationCommandItems,
@@ -295,6 +296,7 @@ export const CommandPalette = ({
   const showAccountsCmdItems = useShowAccountsCmdItems();
   const logoutCmdItems = useLogoutCmdItems();
   const themeCmdItems = useThemeCmdItems();
+  const timeFormatCmdItems = useTimeFormatCmdItems();
   const { undo, redo, canUndo, canRedo } = useUndoRedo(mutationDependencies);
   const recentCommandIds = useRecentCommandIds();
 
@@ -343,7 +345,7 @@ export const CommandPalette = ({
     {
       id: "appearance",
       heading: "Appearance",
-      items: themeCmdItems,
+      items: [...themeCmdItems, ...timeFormatCmdItems],
     },
     {
       id: "settings",
@@ -391,6 +393,7 @@ export const LifeCommandPalette = ({
   useAppLockReason("commandPalette", open);
   const navigate = useNavigate();
   const themeCmdItems = useThemeCmdItems();
+  const timeFormatCmdItems = useTimeFormatCmdItems();
 
   if (!open) return null;
 
@@ -410,7 +413,7 @@ export const LifeCommandPalette = ({
         {
           id: "appearance",
           heading: "Appearance",
-          items: themeCmdItems,
+          items: [...themeCmdItems, ...timeFormatCmdItems],
         },
         ...getMoreCommandPaletteSections("life"),
       ]}

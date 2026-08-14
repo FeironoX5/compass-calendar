@@ -88,7 +88,10 @@ class UserController {
     }
   };
 
-  updateMetadata = async (req: SReqBody<UserMetadata>, res: Response) => {
+  updateMetadata = async (
+    req: SReqBody<Partial<UserMetadata>>,
+    res: Response,
+  ) => {
     try {
       const user = zObjectId.parse(req.session?.getUserId());
 

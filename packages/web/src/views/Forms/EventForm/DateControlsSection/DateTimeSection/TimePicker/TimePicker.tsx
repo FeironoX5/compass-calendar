@@ -2,9 +2,13 @@ import type React from "react";
 import { useEffect, useId, useRef } from "react";
 import { type CSSObjectWithLabel, type Props as RSProps } from "react-select";
 import CreatableSelect from "react-select/creatable";
+import { useTimeFormat } from "@web/auth/state/user-metadata.store";
 import { type SelectOption } from "@web/common/types/component.types";
 import { type TimeOption } from "@web/common/types/util.types";
-import { parseUserTime } from "@web/common/utils/datetime/web.date.util";
+import {
+  getTimeOptionLabel,
+  parseUserTime,
+} from "@web/common/utils/datetime/web.date.util";
 import { useFloatingLayer } from "@web/shortcuts/floating-layer";
 
 export interface Props extends Omit<RSProps, "onChange" | "value"> {
@@ -43,6 +47,11 @@ export const TimePicker = ({
   ...props
 }: Props) => {
   const TIMEPICKER = "timepicker";
+  const timeFormat = useTimeFormat();
+  const displayValue = {
+    ...value,
+    label: getTimeOptionLabel(value.value, timeFormat),
+  };
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollRafRef = useRef<number | null>(null);
   const layerId = useId();
@@ -85,7 +94,7 @@ export const TimePicker = ({
         className={selectClassName}
         classNamePrefix={TIMEPICKER}
         styles={timePickerTextStyles}
-        value={value}
+        value={displayValue}
         maxMenuHeight={4 * 41}
         blurInputOnSelect
         menuIsOpen={isMenuOpen}
@@ -123,7 +132,7 @@ export const TimePicker = ({
         options={options}
         tabSelectsValue={false}
         isValidNewOption={(inputValue) => {
-          const parsed = parseUserTime(inputValue, value?.value);
+          const parsed = parseUserTime(inputValue, value?.value, timeFormat);
           if (!parsed) return false;
           // Don't show create row if the parsed time is already in options
           if (options?.some((o) => (o as TimeOption).value === parsed.value)) {
@@ -132,10 +141,17 @@ export const TimePicker = ({
           return true;
         }}
         getNewOptionData={(inputValue) => {
-          return parseUserTime(inputValue, value?.value) as TimeOption;
+          return parseUserTime(
+            inputValue,
+            value?.value,
+            timeFormat,
+          ) as TimeOption;
         }}
         formatCreateLabel={(inputValue) => {
-          return parseUserTime(inputValue, value?.value)?.label ?? inputValue;
+          return (
+            parseUserTime(inputValue, value?.value, timeFormat)?.label ??
+            inputValue
+          );
         }}
         createOptionPosition="first"
       />

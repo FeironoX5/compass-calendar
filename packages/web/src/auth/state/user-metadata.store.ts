@@ -1,8 +1,10 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import {
+  DEFAULT_TIME_FORMAT,
   type GoogleConnectionState,
   type GoogleSyncConnectionSummary,
+  type TimeFormat,
   type UserMetadata,
 } from "@core/types/user.types";
 import { IS_DEV } from "@web/common/constants/env.constants";
@@ -44,6 +46,23 @@ export const userMetadataActions = {
       { current: metadata, status: "loaded" },
       false,
       { type: "set" },
+    ),
+  setTimeFormat: (timeFormat: TimeFormat | undefined) =>
+    useUserMetadataStore.setState(
+      (state) => {
+        if (!state.current) return state;
+        return {
+          current: {
+            ...state.current,
+            preferences: {
+              ...state.current.preferences,
+              timeFormat,
+            },
+          },
+        };
+      },
+      false,
+      { type: "setTimeFormat" },
     ),
   clear: () =>
     useUserMetadataStore.setState(initialUserMetadataState, true, {
@@ -89,6 +108,15 @@ if (typeof window !== "undefined") {
 
 export const selectUserMetadataStatus = (state: UserMetadataState) =>
   state.status;
+
+export const selectTimeFormat = (state: UserMetadataState): TimeFormat =>
+  state.current?.preferences?.timeFormat ?? DEFAULT_TIME_FORMAT;
+
+export const getCurrentTimeFormat = (): TimeFormat =>
+  selectTimeFormat(useUserMetadataStore.getState());
+
+export const useTimeFormat = (): TimeFormat =>
+  useUserMetadataStore(selectTimeFormat);
 
 /**
  * Selects the unified Google connection state computed by the server.

@@ -1,0 +1,18 @@
+import { getUserMetadataStore } from "@backend/auth/ports/supertokens.registry";
+import userMetadataService from "@backend/user/services/user-metadata.service";
+import { describe, expect, it } from "bun:test";
+
+describe("UserMetadataService time format", () => {
+  it("writes the time format through the durable metadata store port", async () => {
+    await userMetadataService.updateUserMetadata({
+      userId: "user-1",
+      data: { preferences: { timeFormat: "24-hour" } },
+    });
+
+    const persisted = await getUserMetadataStore().getUserMetadata("user-1");
+
+    expect(persisted.metadata.preferences).toEqual({
+      timeFormat: "24-hour",
+    });
+  });
+});

@@ -1,3 +1,4 @@
+import { getCurrentTimeFormat } from "@web/auth/state/user-metadata.store";
 import { formatEventDragDelay } from "@web/calendar-tools/multiselect-drag.dom";
 import { ZIndex } from "@web/common/constants/web.constants";
 import { type GridEvent } from "@web/common/types/web.event.types";
@@ -53,7 +54,11 @@ export const updateDraftEventTimeLabel = (
   timeLabel.removeAttribute("aria-hidden");
   timeLabel.classList.remove("opacity-0");
   timeLabel.style.display = "block";
-  timeLabel.textContent = getTimesLabel(event.startDate, event.endDate);
+  timeLabel.textContent = getTimesLabel(
+    event.startDate,
+    event.endDate,
+    getCurrentTimeFormat(),
+  );
 };
 
 export const updateDraftEventDelayLabel = (

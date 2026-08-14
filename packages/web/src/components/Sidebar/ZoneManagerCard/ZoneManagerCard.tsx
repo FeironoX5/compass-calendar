@@ -2,8 +2,10 @@ import { PlusIcon, RepeatIcon } from "@phosphor-icons/react";
 import { type Zone } from "@core/types/zone.contracts";
 import dayjs from "@core/util/date/dayjs";
 import { shouldShowContextualLoadError } from "@web/api/util/api.util";
+import { useTimeFormat } from "@web/auth/state/user-metadata.store";
 import { calendarToolActions } from "@web/calendar-tools/calendar-tool.store";
 import { EVENT_COLOR_SLOT_HEX } from "@web/common/styles/theme.util";
+import { getTimesLabel } from "@web/common/utils/datetime/web.date.util";
 import { useZoneDefinitionsQuery } from "@web/zones/zone.query";
 import { zoneEditorActions } from "@web/zones/zone-editor.store";
 
@@ -75,9 +77,13 @@ function ZoneRow({
   onEdit: (zone: Zone) => void;
   zone: Zone;
 }) {
+  const timeFormat = useTimeFormat();
   const start = dayjs(zone.schedule.start);
-  const end = dayjs(zone.schedule.end);
-  const time = `${start.format("HH:mm")}–${end.format("HH:mm")}`;
+  const time = getTimesLabel(
+    zone.schedule.start,
+    zone.schedule.end,
+    timeFormat,
+  );
   const date = start.format("MMM D");
 
   return (
