@@ -27,10 +27,94 @@ volume archives consistent.
 
 Browser IndexedDB data is not included in Docker volume backups. That means:
 
-- anonymous events created before signup
-- any pre-signup local data not yet copied to the backend
+- device-local preferences such as calendar sets, calendar visibility, theme,
+  sidebar layout, and the default view
+- retained data from the removed Tasks feature, if this browser still has any
 
-There's no repo-supported export for browser-only data yet.
+Calendar events are not stored in IndexedDB. Legacy tasks can be recovered with
+the in-app data export.
+
+## Optional: change-aware encrypted Google Drive backups
+
+`self-host/drive-backup.sh` creates a portable logical backup and uploads it
+only when persisted state changed since the last successful upload. It checks:
+
+- Mongo content hashes for every non-system database
+- SuperTokens PostgreSQL insert/update/delete counters and server start time
+
+The first run always creates a backup. Later unchanged runs exit successfully
+without running `mongodump`, `pg_dump`, or an upload. The saved fingerprint is
+updated only after `rclone copyto` succeeds, so a failed upload is retried on
+the next invocation. A write racing with a backup leaves a newer fingerprint
+and therefore causes another snapshot next time.
+
+### Configure Drive
+
+Install `rclone`, then create two remotes with `rclone config`:
+
+1. a Google Drive remote using the `drive.appfolder` scope and the same Google
+   account used by Compass
+2. a `crypt` remote layered over that Drive remote
+
+For example, name them `compass-drive-appdata` and `compass-drive-crypt`, with
+the crypt remote pointing at:
+
+```text
+compass-drive-appdata:encrypted
+```
+
+Keep a separate offline copy of the rclone crypt password/configuration. The
+Drive objects cannot be restored without it.
+
+Set the encrypted destination and run a check:
+
+```bash
+export COMPASS_BACKUP_RCLONE_REMOTE='compass-drive-crypt:backups'
+self-host/drive-backup.sh --check
+```
+
+`--check` exits `0` when unchanged and `3` when a backup is needed; it never
+dumps or uploads. Run without an argument to back up only if changed, or use
+`--force` to create a snapshot regardless of the saved fingerprint:
+
+```bash
+self-host/drive-backup.sh
+self-host/drive-backup.sh --force
+```
+
+The uploaded encrypted archive contains:
+
+- a gzip-compressed `mongodump --archive --oplog` of both Compass databases
+- a custom-format `pg_dump` of the SuperTokens database
+- a checksum manifest
+
+The archive deliberately excludes `self-host/.env` and `compass.yaml`, because
+they contain Google OAuth credentials and database passwords. Back those files
+up separately in a password manager; the environment file is still read locally
+when the script needs the Compose project settings.
+
+Successful-backup state defaults to
+`~/.local/state/compass-drive-backup/<compose-project>/`. Override it with
+`COMPASS_BACKUP_STATE_DIR`. No automatic retention or deletion is performed.
+
+The temporary plaintext archive exists only in a mode-`0700` directory under
+`/tmp` and is removed on exit. The script refuses to upload unless the selected
+rclone destination is a `crypt` remote.
+
+### Schedule change checks with systemd
+
+On Linux, install the user-level timer after the encrypted rclone remote works:
+
+```bash
+self-host/install-drive-backup-systemd.sh compass-drive-crypt:backups
+systemctl --user start compass-drive-backup.service
+systemctl --user status compass-drive-backup.timer
+```
+
+The persistent timer checks hourly, with up to five minutes of randomized delay.
+Each activation computes the database fingerprint first, so unchanged runs do
+not create dumps or contact Drive for an upload. A missed check runs after the
+user systemd manager starts again.
 
 ## Before you start
 

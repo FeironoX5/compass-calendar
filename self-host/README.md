@@ -32,6 +32,11 @@ so the app stays fully writable with no paid gate. See
 - `compose.selfhosted.yaml` — overlay applied when `COMPOSE_PROFILES` includes `selfhosted` (waits for healthy bundled Mongo before starting backend).
 - `Dockerfile.web`, `Dockerfile.backend`, `Dockerfile.mongo`, `Dockerfile.sync` — the images for the web app, backend, local MongoDB, and Sync service.
 - `serve-web.ts` — the small web server that serves the built web app inside the web container.
+- `drive-backup.sh` — change-aware logical Mongo/PostgreSQL backup uploader;
+  requires an encrypted rclone Google Drive destination and skips unchanged
+  runs.
+- `install-drive-backup-systemd.sh` — installs and enables the hourly user-level
+  systemd timer for the encrypted Drive backup.
 - `compass.example.yaml` — example self-host config values. See [Configuration](../docs/Config/README.md) for the full reference.
 
 In this folder and the docs, `~/compass` means a `compass` folder in your home directory (e.g., `/Users/alex/compass` on macOS, `/home/alex/compass` on Linux). It is not a folder inside this repo.
