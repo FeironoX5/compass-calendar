@@ -19,6 +19,10 @@ import { createMockConnection } from "@web/__tests__/utils/factories/calendar.fa
 import { createMockEvent } from "@web/__tests__/utils/factories/event.factory";
 import { createCompassQueryClient } from "@web/api/query-client";
 import { userMetadataActions } from "@web/auth/state/user-metadata.store";
+import {
+  calendarToolActions,
+  useCalendarToolStore,
+} from "@web/calendar-tools/calendar-tool.store";
 import { calendarQueryKeys } from "@web/calendars/calendar.query";
 import { setCalendarVisibility } from "@web/calendars/calendar-visibility.store";
 import { getLocalCalendarSentinelId } from "@web/calendars/local-calendar.sentinel";
@@ -43,6 +47,10 @@ import {
 } from "@web/events/stores/draft.store";
 import { TIMED_EVENT_FAN_INDENT } from "@web/grid/grid.constants";
 import { type GridMeasurements } from "@web/grid/types/grid.types";
+import {
+  useZoneEditorStore,
+  zoneEditorActions,
+} from "@web/zones/zone-editor.store";
 import {
   afterEach,
   beforeEach,
@@ -285,6 +293,16 @@ const getTimedSlot = (index = 0) => {
   expect(slot).toBeDefined();
 
   return slot;
+};
+
+const getCalendarToolDragSurface = () => {
+  const surface = getTimedGrid().querySelector<HTMLElement>(
+    "[data-calendar-tool-drag-surface='zone']",
+  );
+
+  expect(surface).not.toBeNull();
+  if (!surface) throw new Error("Calendar tool drag surface was not rendered");
+  return surface;
 };
 
 const getAllDayRegion = () =>
@@ -1115,6 +1133,49 @@ describe("DayCalendarGrid", () => {
       expect(dayjs(draft?.startDate).format("HH:mm")).toBe("02:00");
       expect(dayjs(draft?.endDate).format("HH:mm")).toBe("05:00");
       expect(screen.getByRole("dialog", { name: "Event form" })).toBeVisible();
+    });
+  });
+
+  it("previews and opens a zone created by dragging the timed grid", async () => {
+    const calendar = makeCalendar("Primary", { isPrimary: true });
+    renderDayCalendarGrid([calendar]);
+    act(() => calendarToolActions.setMode("zone"));
+
+    fireEvent.mouseDown(getCalendarToolDragSurface(), {
+      button: 0,
+      clientX: 100,
+      clientY: 120,
+    });
+    fireEvent.mouseMove(window, {
+      buttons: 1,
+      clientX: 100,
+      clientY: 300,
+    });
+
+    expect(useCalendarToolStore.getState().selection?.kind).toBe("zone");
+    await waitFor(() => {
+      expect(screen.getByRole("status", { name: "New zone" })).toBeVisible();
+    });
+
+    fireEvent.mouseUp(window, {
+      button: 0,
+      clientX: 100,
+      clientY: 300,
+    });
+
+    await waitFor(() => {
+      expect(useZoneEditorStore.getState()).toMatchObject({
+        kind: "create",
+        calendarId: calendar.id,
+      });
+      expect(screen.getByRole("status", { name: "New zone" })).toBeVisible();
+    });
+
+    act(() => zoneEditorActions.close());
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("status", { name: "New zone" }),
+      ).not.toBeInTheDocument();
     });
   });
 

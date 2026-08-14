@@ -12,6 +12,10 @@ import {
   waitFor,
 } from "@web/__tests__/__mocks__/mock.render";
 import { createMockEvent } from "@web/__tests__/utils/factories/event.factory";
+import {
+  calendarToolActions,
+  useCalendarToolStore,
+} from "@web/calendar-tools/calendar-tool.store";
 import { type GridEvent } from "@web/common/types/web.event.types";
 import { gridEventDefaultPosition } from "@web/common/utils/event/event.util";
 import { editGridEventDraft } from "@web/events/grid-event-draft.adapter";
@@ -187,6 +191,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  act(() => calendarToolActions.setMode("edit"));
   cleanup();
   dayEventRegistry.clear();
   document.body.innerHTML = "";
@@ -267,5 +272,42 @@ describe("DayInteractionCoordinator", () => {
     expect(useDraftStore.getState().gridDraft?.values.title).toBe(
       timedEvent.title,
     );
+  });
+
+  it("toggles a timed event selection on click in multiselect mode", () => {
+    renderCoordinator();
+    const child = screen.getByTestId("timed-child");
+    act(() => calendarToolActions.setMode("multiselect"));
+
+    fireEvent.pointerDown(child, {
+      button: 0,
+      clientX: 160,
+      clientY: 160,
+      isPrimary: true,
+      pointerId: 1,
+    });
+    fireEvent.pointerUp(window, {
+      clientX: 160,
+      clientY: 160,
+      pointerId: 1,
+    });
+    expect(useCalendarToolStore.getState().selectedEventIds).toEqual([
+      TIMED_EVENT_ID,
+    ]);
+    expect(isFormOpen()).toBe(false);
+
+    fireEvent.pointerDown(child, {
+      button: 0,
+      clientX: 160,
+      clientY: 160,
+      isPrimary: true,
+      pointerId: 2,
+    });
+    fireEvent.pointerUp(window, {
+      clientX: 160,
+      clientY: 160,
+      pointerId: 2,
+    });
+    expect(useCalendarToolStore.getState().selectedEventIds).toEqual([]);
   });
 });

@@ -81,7 +81,7 @@ export const UpNextBanner: FC = () => {
     return (
       <section
         aria-label={isCurrentEvent ? "Events happening now" : "Upcoming event"}
-        className="border-border border-b"
+        className="w-96 max-w-[calc(100vw-2rem)] border-border border-b"
       >
         <button
           aria-controls={BANNER_CONTENT_ID}
@@ -113,7 +113,7 @@ export const UpNextBanner: FC = () => {
   return (
     <section
       aria-label={isCurrentEvent ? "Events happening now" : "Upcoming event"}
-      className="flex items-center gap-2.5 border-border border-b px-3 py-2.5"
+      className="flex w-96 max-w-[calc(100vw-2rem)] items-center gap-2.5 border-border border-b px-3 py-2.5"
     >
       <div
         className="flex min-w-0 flex-1 items-center gap-2.5"

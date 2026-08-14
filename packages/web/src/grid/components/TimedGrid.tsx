@@ -8,6 +8,10 @@ import {
 import { YEAR_MONTH_DAY_FORMAT } from "@core/constants/date.constants";
 import { type Dayjs } from "@core/util/date/dayjs";
 import {
+  selectCalendarToolMode,
+  useCalendarToolStore,
+} from "@web/calendar-tools/calendar-tool.store";
+import {
   DATA_TIMED_GRID_ROW,
   ID_GRID_COLUMNS_TIMED,
   ID_GRID_MAIN,
@@ -56,6 +60,7 @@ export const TimedGrid: FC<TimedGridProps> = ({
   visibleDates,
 }) => {
   const activeDayKeys = useEventJumpStore(selectEventJumpActiveDayKeys);
+  const calendarToolMode = useCalendarToolStore(selectCalendarToolMode);
   const todayColumnIndexes = visibleDates.flatMap(({ date }, index) =>
     date.isSame(today, "day") ? [index] : [],
   );
@@ -143,6 +148,21 @@ export const TimedGrid: FC<TimedGridProps> = ({
       </div>
 
       {eventsLayer}
+      {calendarToolMode === "zone" ? (
+        <div
+          aria-hidden="true"
+          className="absolute top-0 left-(--calendar-grid-margin-left) h-[calc(24*100%/var(--calendar-visible-hours))] w-[calc(100%-var(--calendar-grid-margin-left))] cursor-crosshair"
+          data-calendar-tool-drag-surface={calendarToolMode}
+          onMouseDown={onMouseDown}
+          style={
+            {
+              "--calendar-grid-margin-left": `${GRID_MARGIN_LEFT}px`,
+              "--calendar-visible-hours": TIMED_VISIBLE_HOURS,
+              zIndex: ZIndex.LAYER_5,
+            } as CSSVariables
+          }
+        />
+      ) : null}
     </ScrollableRegion>
   );
 };

@@ -1,11 +1,12 @@
 import classNames from "classnames";
-import { type PropsWithChildren } from "react";
+import { type PropsWithChildren, useLayoutEffect } from "react";
 import { useCollapsiblePanel } from "@web/common/hooks/useCollapsiblePanel";
 import { useResizableSidebar } from "@web/components/Sidebar/hooks/useResizableSidebar";
 import {
   SIDEBAR_DIVIDER_WIDTH,
   SIDEBAR_MAX_WIDTH,
   SIDEBAR_MIN_WIDTH,
+  SIDEBAR_OCCUPIED_WIDTH_CSS_VARIABLE,
 } from "@web/components/Sidebar/storage/sidebar-width.constants";
 
 interface Props extends PropsWithChildren {
@@ -22,6 +23,22 @@ export function ResizableSidebarPanel({ children, isOpen }: Props) {
   const transition = useCollapsiblePanel(isOpen);
   const { width, isResizing, dividerProps } = useResizableSidebar();
   const animatesWidth = !isResizing;
+
+  useLayoutEffect(() => {
+    const occupiedWidth = transition.isExpanded
+      ? width + SIDEBAR_DIVIDER_WIDTH
+      : 0;
+    document.documentElement.style.setProperty(
+      SIDEBAR_OCCUPIED_WIDTH_CSS_VARIABLE,
+      `${occupiedWidth}px`,
+    );
+
+    return () => {
+      document.documentElement.style.removeProperty(
+        SIDEBAR_OCCUPIED_WIDTH_CSS_VARIABLE,
+      );
+    };
+  }, [transition.isExpanded, width]);
 
   if (!transition.isMounted) {
     return null;

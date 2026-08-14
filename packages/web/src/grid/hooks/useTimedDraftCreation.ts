@@ -32,6 +32,8 @@ interface UseTimedDraftCreationOptions {
   onDragFinish?: (draft: GridEventDraft) => void;
   onDragPreview?: (draft: GridEventDraft) => void;
   onFinish: (draft: GridEventDraft) => void;
+  onToolClick?: (draft: GridEventDraft) => void;
+  resetKey?: unknown;
   shouldOverrideDrag?: () => boolean;
 }
 
@@ -43,16 +45,25 @@ export const useTimedDraftCreation = ({
   onDragFinish,
   onDragPreview,
   onFinish,
+  onToolClick,
+  resetKey,
   shouldOverrideDrag,
 }: UseTimedDraftCreationOptions) => {
   const isDrafting = useDraftStore(selectIsDrafting);
   const gestureRef = useRef<TimedDraftCreationGesture | null>(null);
+  const previousResetKeyRef = useRef(resetKey);
 
   useEffect(() => {
     return () => {
       gestureRef.current?.cancel();
     };
   }, []);
+
+  useEffect(() => {
+    if (Object.is(previousResetKeyRef.current, resetKey)) return;
+    previousResetKeyRef.current = resetKey;
+    gestureRef.current?.cancel();
+  }, [resetKey]);
 
   const startTimedDraftCreation = (
     event: ReactMouseEvent<HTMLElement>,
@@ -144,8 +155,12 @@ export const useTimedDraftCreation = ({
         return;
       }
 
-      if (hasMoved && overridesDrag) {
-        onDragFinish?.(nextDraft);
+      if (overridesDrag) {
+        if (hasMoved) {
+          onDragFinish?.(nextDraft);
+        } else {
+          onToolClick?.(nextDraft);
+        }
         return;
       }
 

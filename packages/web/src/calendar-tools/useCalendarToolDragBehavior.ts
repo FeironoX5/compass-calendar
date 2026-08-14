@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { type CalendarId } from "@core/types/domain-primitives";
 import { type Event } from "@core/types/event.contracts";
 import { type GridEventDraft } from "@web/events/event-draft.types";
@@ -8,6 +8,7 @@ import {
   type CalendarToolMode,
   type CalendarToolSelection,
   calendarToolActions,
+  selectCalendarToolMode,
   useCalendarToolStore,
 } from "./calendar-tool.store";
 
@@ -40,6 +41,28 @@ export function useCalendarToolDragBehavior({
   restrictSelectionToCalendar,
 }: UseCalendarToolDragBehaviorOptions) {
   const activeModeRef = useRef<Exclude<CalendarToolMode, "edit"> | null>(null);
+  const selectedMode = useCalendarToolStore(selectCalendarToolMode);
+  const previousModeRef = useRef(selectedMode);
+
+  useEffect(() => {
+    if (previousModeRef.current === selectedMode) return;
+    previousModeRef.current = selectedMode;
+    activeModeRef.current = null;
+    calendarToolActions.clearSelection();
+  }, [selectedMode]);
+
+  const getActiveMode = useCallback(() => {
+    const activeMode = activeModeRef.current;
+    if (
+      activeMode !== null &&
+      useCalendarToolStore.getState().mode !== activeMode
+    ) {
+      activeModeRef.current = null;
+      calendarToolActions.clearSelection();
+      return null;
+    }
+    return activeMode;
+  }, []);
 
   const shouldOverrideDrag = useCallback(() => {
     const mode = useCalendarToolStore.getState().mode;
@@ -49,7 +72,7 @@ export function useCalendarToolDragBehavior({
 
   const onDragPreview = useCallback(
     (draft: GridEventDraft) => {
-      const mode = activeModeRef.current;
+      const mode = getActiveMode();
       if (!mode) return;
 
       const selection = selectionFromDraft(draft, mode, defaultCalendarId);
@@ -57,7 +80,7 @@ export function useCalendarToolDragBehavior({
         calendarToolActions.setSelection(selection);
       }
     },
-    [defaultCalendarId],
+    [defaultCalendarId, getActiveMode],
   );
 
   const onDragCancel = useCallback(() => {
@@ -65,9 +88,34 @@ export function useCalendarToolDragBehavior({
     calendarToolActions.clearSelection();
   }, []);
 
+  const onToolClick = useCallback(
+    (draft: GridEventDraft) => {
+      const mode = getActiveMode();
+      activeModeRef.current = null;
+      calendarToolActions.clearSelection();
+      if (!mode) return;
+
+      if (mode === "multiselect") {
+        calendarToolActions.setSelectedEventIds([]);
+        return;
+      }
+
+      const selection = selectionFromDraft(draft, mode, defaultCalendarId);
+      if (selection?.calendarId) {
+        zoneEditorActions.create({
+          kind: "create",
+          calendarId: selection.calendarId,
+          start: selection.start,
+          end: selection.end,
+        });
+      }
+    },
+    [defaultCalendarId, getActiveMode],
+  );
+
   const onDragFinish = useCallback(
     (draft: GridEventDraft) => {
-      const mode = activeModeRef.current;
+      const mode = getActiveMode();
       activeModeRef.current = null;
       if (!mode) return;
 
@@ -91,13 +139,15 @@ export function useCalendarToolDragBehavior({
         });
       }
     },
-    [defaultCalendarId, events, restrictSelectionToCalendar],
+    [defaultCalendarId, events, getActiveMode, restrictSelectionToCalendar],
   );
 
   return {
     onDragCancel,
     onDragFinish,
     onDragPreview,
+    onToolClick,
+    resetKey: selectedMode,
     shouldOverrideDrag,
   };
 }

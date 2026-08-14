@@ -12,6 +12,7 @@ function renderHarness() {
   const onDragFinish = mock((_draft: GridEventDraft) => {});
   const onDragPreview = mock((_draft: GridEventDraft) => {});
   const onFinish = mock((_draft: GridEventDraft) => {});
+  const onToolClick = mock((_draft: GridEventDraft) => {});
   const shouldOverrideDrag = mock(() => true);
 
   function Harness() {
@@ -21,6 +22,7 @@ function renderHarness() {
       onDragFinish,
       onDragPreview,
       onFinish,
+      onToolClick,
       shouldOverrideDrag,
     });
 
@@ -37,6 +39,7 @@ function renderHarness() {
     onDragFinish,
     onDragPreview,
     onFinish,
+    onToolClick,
     shouldOverrideDrag,
   };
 }
@@ -44,7 +47,7 @@ function renderHarness() {
 afterEach(cleanup);
 
 describe("useTimedDraftCreation tool override", () => {
-  it("keeps a click as ordinary event creation in a non-edit mode", () => {
+  it("redirects a click to the active non-edit tool", () => {
     const callbacks = renderHarness();
     const target = screen.getByRole("button", { name: "Empty time" });
 
@@ -52,7 +55,8 @@ describe("useTimedDraftCreation tool override", () => {
     fireEvent.mouseUp(window, { button: 0, clientY: 0 });
 
     expect(callbacks.shouldOverrideDrag).toHaveBeenCalledTimes(1);
-    expect(callbacks.onFinish).toHaveBeenCalledTimes(1);
+    expect(callbacks.onToolClick).toHaveBeenCalledTimes(1);
+    expect(callbacks.onFinish).not.toHaveBeenCalled();
     expect(callbacks.onDragFinish).not.toHaveBeenCalled();
   });
 
@@ -68,5 +72,37 @@ describe("useTimedDraftCreation tool override", () => {
     expect(callbacks.onDragFinish).toHaveBeenCalledTimes(1);
     expect(callbacks.onFinish).not.toHaveBeenCalled();
     expect(useDraftStore.getState().gridDraft).toBeNull();
+  });
+
+  it("cancels a live event preview when its reset key changes", () => {
+    const onFinish = mock((_draft: GridEventDraft) => {});
+
+    function Harness({ resetKey }: { resetKey: string }) {
+      const { startTimedDraftCreation } = useTimedDraftCreation({
+        getStartDate: ({ y }) => origin.add(y, "minute"),
+        onFinish,
+        resetKey,
+      });
+
+      return (
+        <button onMouseDown={startTimedDraftCreation} type="button">
+          Empty time
+        </button>
+      );
+    }
+
+    const { rerender } = render(<Harness resetKey="edit" />);
+    const target = screen.getByRole("button", { name: "Empty time" });
+    fireEvent.mouseDown(target, { button: 0, clientY: 0 });
+    fireEvent.mouseMove(window, { buttons: 1, clientY: 60 });
+    expect(useDraftStore.getState().gridDraft).not.toBeNull();
+
+    rerender(<Harness resetKey="zone" />);
+    expect(useDraftStore.getState().gridDraft).toBeNull();
+
+    fireEvent.mouseMove(window, { buttons: 1, clientY: 90 });
+    fireEvent.mouseUp(window, { button: 0, clientY: 90 });
+    expect(useDraftStore.getState().gridDraft).toBeNull();
+    expect(onFinish).not.toHaveBeenCalled();
   });
 });

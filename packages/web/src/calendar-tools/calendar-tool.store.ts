@@ -2,6 +2,8 @@ import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import { type CalendarId } from "@core/types/domain-primitives";
 import { IS_DEV } from "@web/common/constants/env.constants";
+import { draftActions } from "@web/events/stores/draft.store";
+import { zoneEditorActions } from "@web/zones/zone-editor.store";
 
 export type CalendarToolMode = "edit" | "multiselect" | "zone";
 
@@ -36,18 +38,35 @@ export const calendarToolActions = {
     useCalendarToolStore.setState({ selection: null }, false, {
       type: "clearSelection",
     }),
-  setMode: (mode: CalendarToolMode) =>
+  setMode: (mode: CalendarToolMode) => {
+    if (useCalendarToolStore.getState().mode === mode) return;
+
+    draftActions.discard();
+    zoneEditorActions.close();
     useCalendarToolStore.setState(
       { mode, selectedEventIds: [], selection: null },
       false,
       {
         type: "setMode",
       },
-    ),
+    );
+  },
   setSelectedEventIds: (selectedEventIds: readonly string[]) =>
     useCalendarToolStore.setState({ selectedEventIds }, false, {
       type: "setSelectedEventIds",
     }),
+  toggleSelectedEventId: (eventId: string) =>
+    useCalendarToolStore.setState(
+      (state) => ({
+        selectedEventIds: state.selectedEventIds.includes(eventId)
+          ? state.selectedEventIds.filter(
+              (selectedId) => selectedId !== eventId,
+            )
+          : [...state.selectedEventIds, eventId],
+      }),
+      false,
+      { type: "toggleSelectedEventId" },
+    ),
   setSelection: (selection: CalendarToolSelection) =>
     useCalendarToolStore.setState({ selection }, false, {
       type: "setSelection",

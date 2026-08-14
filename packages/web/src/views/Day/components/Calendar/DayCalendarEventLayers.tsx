@@ -4,9 +4,9 @@ import { ZoneListQuerySchema } from "@core/types/zone.contracts";
 import { CalendarToolSelectionBlock } from "@web/calendar-tools/CalendarToolSelectionBlock";
 import {
   selectCalendarToolSelectedEventIds,
-  selectCalendarToolSelection,
   useCalendarToolStore,
 } from "@web/calendar-tools/calendar-tool.store";
+import { useCalendarToolSelectionPreview } from "@web/calendar-tools/useCalendarToolSelectionPreview";
 import {
   isGridEventInteractionReadOnly,
   resolveCalendarCardIdentity,
@@ -116,7 +116,7 @@ export const DayCalendarTimedEventsLayer = ({
     () => getCalendarEventIdSet(timedEvents),
     [timedEvents],
   );
-  const toolSelection = useCalendarToolStore(selectCalendarToolSelection);
+  const toolSelection = useCalendarToolSelectionPreview();
   const selectedEventIds = useCalendarToolStore(
     selectCalendarToolSelectedEventIds,
   );

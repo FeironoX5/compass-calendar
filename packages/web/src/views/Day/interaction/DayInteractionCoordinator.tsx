@@ -86,7 +86,7 @@ export const DayInteractionCoordinator: FC<Props> = ({
 
   const handleTimedEventClick = (event: GridEvent) => {
     if (useCalendarToolStore.getState().mode === "multiselect") {
-      if (event._id) calendarToolActions.setSelectedEventIds([event._id]);
+      if (event._id) calendarToolActions.toggleSelectedEventId(event._id);
       return;
     }
 

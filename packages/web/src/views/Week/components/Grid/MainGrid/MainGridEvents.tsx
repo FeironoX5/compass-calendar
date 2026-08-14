@@ -3,9 +3,9 @@ import { ZoneListQuerySchema } from "@core/types/zone.contracts";
 import { CalendarToolSelectionBlock } from "@web/calendar-tools/CalendarToolSelectionBlock";
 import {
   selectCalendarToolSelectedEventIds,
-  selectCalendarToolSelection,
   useCalendarToolStore,
 } from "@web/calendar-tools/calendar-tool.store";
+import { useCalendarToolSelectionPreview } from "@web/calendar-tools/useCalendarToolSelectionPreview";
 import {
   type CalendarCardIdentity,
   isGridEventInteractionReadOnly,
@@ -60,7 +60,7 @@ export const MainGridEvents = ({ measurements, weekProps }: Props) => {
   });
   const draftId = useDraftStore(selectDraftId);
   const gridDraft = useDraftStore(selectGridDraft);
-  const toolSelection = useCalendarToolStore(selectCalendarToolSelection);
+  const toolSelection = useCalendarToolSelectionPreview();
   const selectedEventIds = useCalendarToolStore(
     selectCalendarToolSelectedEventIds,
   );

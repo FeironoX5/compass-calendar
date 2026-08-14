@@ -23,7 +23,6 @@ const actual = {
     .ShortcutsOverlay,
   TasksRemovalNotice: (await import("./TasksRemovalNotice/TasksRemovalNotice"))
     .TasksRemovalNotice,
-  UpNextCard: (await import("./UpNextCard/UpNextCard")).UpNextCard,
 };
 let isMocked = true;
 
@@ -48,11 +47,6 @@ mock.module("./TasksRemovalNotice/TasksRemovalNotice", () => ({
     ...args: Parameters<typeof actual.TasksRemovalNotice>
   ) => (isMocked ? null : actual.TasksRemovalNotice(...args)),
 }));
-mock.module("./UpNextCard/UpNextCard", () => ({
-  UpNextCard: (...args: Parameters<typeof actual.UpNextCard>) =>
-    isMocked ? <div>Up next</div> : actual.UpNextCard(...args),
-}));
-
 afterAll(() => {
   isMocked = false;
 });

@@ -35,6 +35,7 @@ export function CalendarToolSelectionBlock({
     selection.kind === "multiselect"
       ? `Select ${formatDuration(durationMinutes)}`
       : "New zone";
+  const timeRange = `${dayjs(selection.start).format("HH:mm")}–${dayjs(selection.end).format("HH:mm")}`;
 
   const style = {
     height: position.height,
@@ -45,9 +46,9 @@ export function CalendarToolSelectionBlock({
     ...(selection.kind === "zone"
       ? {
           backgroundColor:
-            "color-mix(in srgb, var(--surface) 72%, transparent)",
+            "color-mix(in srgb, var(--accent) 13%, var(--surface) 72%)",
           backgroundImage:
-            "repeating-linear-gradient(135deg, color-mix(in srgb, var(--border) 58%, transparent) 0 1px, transparent 1px 7px)",
+            "repeating-linear-gradient(135deg, color-mix(in srgb, var(--accent) 38%, transparent) 0 1px, transparent 1px 7px)",
         }
       : {
           backgroundColor: "color-mix(in srgb, var(--accent) 22%, transparent)",
@@ -57,12 +58,19 @@ export function CalendarToolSelectionBlock({
   return (
     <div
       aria-label={label}
-      className="pointer-events-none absolute flex min-h-3 select-none items-start justify-end overflow-hidden rounded-xs border border-accent border-dashed px-1.5 py-1 font-semibold text-text-muted text-xs"
+      className="pointer-events-none absolute flex min-h-3 select-none items-start justify-end overflow-hidden rounded-xs border border-accent border-dashed px-1.5 py-1 text-text-muted text-xs shadow-sm"
       data-calendar-tool-selection={selection.kind}
       role="status"
       style={style}
     >
-      {label}
+      {selection.kind === "zone" ? (
+        <span className="flex flex-col items-end text-right">
+          <span className="font-semibold text-text">{label}</span>
+          <span>{timeRange}</span>
+        </span>
+      ) : (
+        <span className="font-semibold">{label}</span>
+      )}
     </div>
   );
 }
