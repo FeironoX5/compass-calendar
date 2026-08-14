@@ -14,6 +14,7 @@ import { CalendarList } from "./CalendarList/CalendarList";
 import { MonthPicker } from "./MonthPicker/MonthPicker";
 import { SidebarShell } from "./SidebarShell";
 import { TasksRemovalNotice } from "./TasksRemovalNotice/TasksRemovalNotice";
+import { ZoneManagerCard } from "./ZoneManagerCard/ZoneManagerCard";
 
 export interface SidebarProps extends HTMLAttributes<HTMLDivElement> {
   calendarDate: Dayjs;
@@ -82,6 +83,7 @@ export function Sidebar({
             selectedDate={calendarDate}
           />
           <CalendarList />
+          <ZoneManagerCard />
           <TasksRemovalNotice />
         </div>
       )}

@@ -15,6 +15,10 @@ const queryString = ({ start, end }: ZoneListQuery) => {
 };
 
 export const ZoneApi = {
+  async listAll(): Promise<Zone[]> {
+    const response = await BaseApi.get<unknown>("/zone");
+    return ZoneListResponseSchema.parse(response.data).zones;
+  },
   async list(query: ZoneListQuery): Promise<Zone[]> {
     const response = await BaseApi.get<unknown>(`/zone?${queryString(query)}`);
     return ZoneListResponseSchema.parse(response.data).zones;

@@ -46,11 +46,17 @@ class ZoneController {
   list = async (req: SessionRequest, res: Res_Promise) => {
     try {
       const userId = userIdFrom(req);
-      const query = ZoneListQuerySchema.parse({
-        start: req.query["start"],
-        end: req.query["end"],
-      });
-      const records = await zoneRepository.list(userId, query);
+      const hasRangeQuery =
+        req.query["start"] !== undefined || req.query["end"] !== undefined;
+      const records = hasRangeQuery
+        ? await zoneRepository.list(
+            userId,
+            ZoneListQuerySchema.parse({
+              start: req.query["start"],
+              end: req.query["end"],
+            }),
+          )
+        : await zoneRepository.listAll(userId);
       return res.promise(
         ZoneListResponseSchema.parse({ zones: records.map(mapZoneRecord) }),
       );

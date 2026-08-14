@@ -56,6 +56,21 @@ describe("ZoneRepository", () => {
     expect(hidden).toEqual([]);
   });
 
+  it("lists every owned zone definition without materializing occurrences", async () => {
+    const owner = new ObjectId();
+    const otherUser = new ObjectId();
+    const ownedRecord = recordFor(owner);
+    const otherRecord = recordFor(otherUser);
+    await zoneRepository.create(ownedRecord);
+    await zoneRepository.create(otherRecord);
+
+    const definitions = await zoneRepository.listAll(owner);
+
+    expect(definitions).toHaveLength(1);
+    expect(definitions[0]?._id).toEqual(ownedRecord._id);
+    expect(definitions[0]?.recurrence).toEqual(ownedRecord.recurrence);
+  });
+
   it("replaces and deletes only an owned zone", async () => {
     const owner = new ObjectId();
     const record = recordFor(owner);

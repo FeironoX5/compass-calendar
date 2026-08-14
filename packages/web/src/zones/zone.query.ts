@@ -18,6 +18,7 @@ export type RenderedZone = Zone & {
 
 export const zoneQueryKeys = {
   all: ["zones"] as const,
+  definitions: () => ["zones", "definitions"] as const,
   range: (query: ZoneListQuery) => ["zones", "range", query] as const,
 };
 
@@ -66,6 +67,15 @@ export function useZonesQuery(query: ZoneListQuery) {
   return useQuery({
     queryKey: zoneQueryKeys.range(query),
     queryFn: async () => expandZones(await ZoneApi.list(query), query),
+    staleTime: 2 * 60 * 1000,
+    refetchOnWindowFocus: "always",
+  });
+}
+
+export function useZoneDefinitionsQuery() {
+  return useQuery({
+    queryKey: zoneQueryKeys.definitions(),
+    queryFn: ZoneApi.listAll,
     staleTime: 2 * 60 * 1000,
     refetchOnWindowFocus: "always",
   });

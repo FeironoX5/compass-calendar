@@ -23,6 +23,8 @@ const actual = {
     .ShortcutsOverlay,
   TasksRemovalNotice: (await import("./TasksRemovalNotice/TasksRemovalNotice"))
     .TasksRemovalNotice,
+  ZoneManagerCard: (await import("./ZoneManagerCard/ZoneManagerCard"))
+    .ZoneManagerCard,
 };
 let isMocked = true;
 
@@ -46,6 +48,10 @@ mock.module("./TasksRemovalNotice/TasksRemovalNotice", () => ({
   TasksRemovalNotice: (
     ...args: Parameters<typeof actual.TasksRemovalNotice>
   ) => (isMocked ? null : actual.TasksRemovalNotice(...args)),
+}));
+mock.module("./ZoneManagerCard/ZoneManagerCard", () => ({
+  ZoneManagerCard: (...args: Parameters<typeof actual.ZoneManagerCard>) =>
+    isMocked ? <div>Zone manager</div> : actual.ZoneManagerCard(...args),
 }));
 afterAll(() => {
   isMocked = false;
@@ -101,6 +107,7 @@ describe("Sidebar", () => {
 
     expect(screen.getByText("Calendar picker")).toBeTruthy();
     expect(screen.getByText("Calendar list")).toBeTruthy();
+    expect(screen.getByText("Zone manager")).toBeTruthy();
     expect(screen.getByText("Sidebar actions")).toBeTruthy();
   });
 

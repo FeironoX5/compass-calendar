@@ -4,6 +4,13 @@ import mongoService from "@backend/common/services/mongo.service";
 import { type ZoneRecord } from "./zone.record";
 
 class ZoneRepository {
+  listAll(userId: ObjectId): Promise<ZoneRecord[]> {
+    return mongoService.zone
+      .find({ userId })
+      .sort({ "schedule.start": 1 })
+      .toArray();
+  }
+
   list(userId: ObjectId, query: ZoneListQuery): Promise<ZoneRecord[]> {
     return mongoService.zone
       .find({
