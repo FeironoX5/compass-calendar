@@ -17,7 +17,10 @@ export const useGridCoordinates = (
       mainGridRef.current?.getBoundingClientRect().left ??
       measurements.mainGrid?.left ??
       0;
-    const gridX = Math.max(0, x - gridLeft - GRID_MARGIN_LEFT);
+    const gridX = Math.max(
+      0,
+      x - gridLeft - (measurements.gridMarginLeft ?? GRID_MARGIN_LEFT),
+    );
     let dateIndex = 0;
     const totalWidth = measurements.colWidths.reduce((left, width, index) => {
       if (gridX >= left && gridX < left + width) {

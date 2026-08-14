@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import { type CalendarId } from "@core/types/domain-primitives";
-import { ZoneListQuerySchema } from "@core/types/zone.contracts";
 import { CalendarToolSelectionBlock } from "@web/calendar-tools/CalendarToolSelectionBlock";
 import {
   selectCalendarToolMode,
@@ -19,7 +18,6 @@ import {
   ID_GRID_EVENTS_TIMED,
 } from "@web/common/constants/web.constants";
 import { type GridEvent } from "@web/common/types/web.event.types";
-import { toUTCOffset } from "@web/common/utils/datetime/web.date.util";
 import { type GridEventDraft } from "@web/events/event-draft.types";
 import { GRID_MARGIN_LEFT } from "@web/grid/grid.constants";
 import { createTimedEventLayout } from "@web/grid/layout/timed-deck.layout";
@@ -28,7 +26,7 @@ import {
   type GridVisibleDate,
 } from "@web/grid/types/grid.types";
 import { CalendarZoneBlocks } from "@web/zones/CalendarZoneBlocks";
-import { useZonesQuery } from "@web/zones/zone.query";
+import { type RenderedZone } from "@web/zones/zone.query";
 import {
   DayAllDayCalendarEvent,
   DayTimedCalendarEvent,
@@ -59,6 +57,7 @@ interface DayTimedEventsProps {
   measurements: GridMeasurements;
   onOpenEvent: (event: GridEvent) => void;
   visibleDates: GridVisibleDate[];
+  zones?: readonly RenderedZone[];
 }
 
 export const DayCalendarAllDayEventsLayer = ({
@@ -78,8 +77,8 @@ export const DayCalendarAllDayEventsLayer = ({
       className="relative h-full"
       id={ID_GRID_EVENTS_ALLDAY}
       style={{
-        marginLeft: GRID_MARGIN_LEFT,
-        width: `calc(100% - ${GRID_MARGIN_LEFT}px)`,
+        marginLeft: measurements.gridMarginLeft ?? GRID_MARGIN_LEFT,
+        width: `calc(100% - ${measurements.gridMarginLeft ?? GRID_MARGIN_LEFT}px)`,
       }}
     >
       {allDayEvents.map((event) => (
@@ -110,6 +109,7 @@ export const DayCalendarTimedEventsLayer = ({
   measurements,
   onOpenEvent,
   visibleDates,
+  zones = [],
 }: DayTimedEventsProps) => {
   // One lookup build for the whole list (packet 08 step 5) - not per card.
   const calendarLookup = useCalendarLookup();
@@ -126,15 +126,6 @@ export const DayCalendarTimedEventsLayer = ({
     () => new Set(selectedEventIds),
     [selectedEventIds],
   );
-  const firstVisibleDate = visibleDates[0]?.date;
-  const zoneRange = ZoneListQuerySchema.parse({
-    start: toUTCOffset(firstVisibleDate?.startOf("day") ?? new Date()),
-    end: toUTCOffset(
-      firstVisibleDate?.add(1, "day").startOf("day") ??
-        new Date(Date.now() + 86_400_000),
-    ),
-  });
-  const { data: zones = [] } = useZonesQuery(zoneRange);
   const renderedEvents = useMemo(
     () =>
       addVisibleDraftEvent({
@@ -159,6 +150,7 @@ export const DayCalendarTimedEventsLayer = ({
   return (
     <div id={ID_GRID_EVENTS_TIMED}>
       <CalendarZoneBlocks
+        headerVariant="gutter"
         measurements={measurements}
         visibleDates={visibleDates}
         zones={zones}

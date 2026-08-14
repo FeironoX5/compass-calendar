@@ -3,7 +3,9 @@ import { type CSSVariables } from "@web/common/styles/css.types";
 import { GRID_MARGIN_LEFT } from "@web/grid/grid.constants";
 import { useWeekInteractionEdgeNavigationState } from "@web/views/Week/interaction/state/edge-navigation.state";
 
-export const EdgeNavigationIndicators: FC = () => {
+export const EdgeNavigationIndicators: FC<{ gridMarginLeft?: number }> = ({
+  gridMarginLeft = GRID_MARGIN_LEFT,
+}) => {
   const dragEdgeState = useWeekInteractionEdgeNavigationState();
   const { currentEdge, isDragging, progress } = dragEdgeState;
 
@@ -17,7 +19,7 @@ export const EdgeNavigationIndicators: FC = () => {
         {
           "--edge-opacity": 0.04 + (progress / 100) * 0.06,
           "--edge-width": `${24 + 32 * (progress / 100)}px`,
-          "--grid-margin-left": `${GRID_MARGIN_LEFT}px`,
+          "--grid-margin-left": `${gridMarginLeft}px`,
         } as CSSVariables
       }
     />

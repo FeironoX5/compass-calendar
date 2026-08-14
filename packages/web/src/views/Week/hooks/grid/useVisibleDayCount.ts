@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { GRID_MARGIN_LEFT } from "@web/grid/grid.constants";
 import { isWeekInteractionMotionActive } from "@web/views/Week/interaction/state/motion.state";
 import {
   computeVisibleDayCount,
@@ -12,42 +13,47 @@ import {
  * paints the unmeasured fallback). Updates freeze during drag interactions so
  * the window never re-derives mid-gesture.
  */
-export const useVisibleDayCount = () => {
+export const useVisibleDayCount = (
+  gridMarginLeft: number = GRID_MARGIN_LEFT,
+) => {
   const [visibleDayCount, setVisibleDayCount] = useState(WEEK_DAY_COUNT);
   const observerRef = useRef<ResizeObserver | null>(null);
 
-  const trackRef = useCallback((node: HTMLDivElement | null) => {
-    observerRef.current?.disconnect();
-    observerRef.current = null;
+  const trackRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      observerRef.current?.disconnect();
+      observerRef.current = null;
 
-    if (!node) {
-      return;
-    }
-
-    const measure = () => {
-      if (isWeekInteractionMotionActive()) {
+      if (!node) {
         return;
       }
 
-      const width = node.getBoundingClientRect().width;
-      if (!width) {
-        // Unmeasurable (e.g. jsdom): keep showing the full week
+      const measure = () => {
+        if (isWeekInteractionMotionActive()) {
+          return;
+        }
+
+        const width = node.getBoundingClientRect().width;
+        if (!width) {
+          // Unmeasurable (e.g. jsdom): keep showing the full week
+          return;
+        }
+
+        setVisibleDayCount(computeVisibleDayCount(width, gridMarginLeft));
+      };
+
+      measure();
+
+      if (typeof ResizeObserver === "undefined") {
         return;
       }
 
-      setVisibleDayCount(computeVisibleDayCount(width));
-    };
-
-    measure();
-
-    if (typeof ResizeObserver === "undefined") {
-      return;
-    }
-
-    const observer = new ResizeObserver(measure);
-    observer.observe(node);
-    observerRef.current = observer;
-  }, []);
+      const observer = new ResizeObserver(measure);
+      observer.observe(node);
+      observerRef.current = observer;
+    },
+    [gridMarginLeft],
+  );
 
   return { trackRef, visibleDayCount };
 };

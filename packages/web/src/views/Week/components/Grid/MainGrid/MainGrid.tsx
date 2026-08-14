@@ -18,6 +18,7 @@ import { useDragEventSmartScroll } from "@web/views/Week/hooks/grid/useDragEvent
 import { type Measurements_Grid } from "@web/views/Week/hooks/grid/useGridLayout";
 import { useTimedGridDraftCreation } from "@web/views/Week/hooks/grid/useTimedGridDraftCreation";
 import { type WeekProps } from "@web/views/Week/hooks/useWeek";
+import { type RenderedZone } from "@web/zones/zone.query";
 
 interface Props {
   children?: (props: MainGridRenderProps) => ReactNode;
@@ -28,6 +29,7 @@ interface Props {
   today: Dayjs;
   timedColumnsElementRef: RefCallback<HTMLDivElement>;
   weekProps: WeekProps;
+  zones?: readonly RenderedZone[];
 }
 
 interface MainGridRenderProps {
@@ -46,6 +48,7 @@ export const MainGrid: FC<Props> = ({
   today,
   timedColumnsElementRef,
   weekProps,
+  zones = [],
 }) => {
   const { component } = weekProps;
   const { weekDays } = component;
@@ -70,6 +73,7 @@ export const MainGrid: FC<Props> = ({
         measurements={measurements}
         onTimedMouseDown={startTimedDraftCreation}
         weekProps={weekProps}
+        zones={zones}
       >
         {children}
       </MainGridChildren>
@@ -85,6 +89,7 @@ export const MainGrid: FC<Props> = ({
       today={today}
       weekDays={weekDays}
       weekProps={weekProps}
+      zones={zones}
     />
   );
 };
@@ -96,6 +101,7 @@ interface MainGridChildrenProps {
     typeof useTimedGridDraftCreation
   >["startTimedDraftCreation"];
   weekProps: WeekProps;
+  zones: readonly RenderedZone[];
 }
 
 const MainGridChildren: FC<MainGridChildrenProps> = ({
@@ -103,6 +109,7 @@ const MainGridChildren: FC<MainGridChildrenProps> = ({
   measurements,
   onTimedMouseDown,
   weekProps,
+  zones,
 }) => {
   const timedEventsLayer = useMemo(
     () => (
@@ -111,10 +118,14 @@ const MainGridChildren: FC<MainGridChildrenProps> = ({
           measurements={measurements}
           weekProps={weekProps}
         />
-        <MainGridEvents measurements={measurements} weekProps={weekProps} />
+        <MainGridEvents
+          measurements={measurements}
+          weekProps={weekProps}
+          zones={zones}
+        />
       </>
     ),
-    [measurements, weekProps],
+    [measurements, weekProps, zones],
   );
 
   return (
@@ -137,6 +148,7 @@ interface MainGridCalendarProps {
   today: Dayjs;
   weekDays: Dayjs[];
   weekProps: WeekProps;
+  zones: readonly RenderedZone[];
 }
 
 const MainGridCalendar: FC<MainGridCalendarProps> = ({
@@ -147,6 +159,7 @@ const MainGridCalendar: FC<MainGridCalendarProps> = ({
   today,
   weekDays,
   weekProps,
+  zones,
 }) => {
   const timedEventsLayer = useMemo(
     () => (
@@ -155,15 +168,20 @@ const MainGridCalendar: FC<MainGridCalendarProps> = ({
           measurements={measurements}
           weekProps={weekProps}
         />
-        <MainGridEvents measurements={measurements} weekProps={weekProps} />
+        <MainGridEvents
+          measurements={measurements}
+          weekProps={weekProps}
+          zones={zones}
+        />
       </>
     ),
-    [measurements, weekProps],
+    [measurements, weekProps, zones],
   );
 
   return (
     <TimedGrid
       eventsLayer={timedEventsLayer}
+      gridMarginLeft={measurements.gridMarginLeft}
       onMouseDown={onTimedMouseDown}
       timedColumnsRef={timedColumnsElementRef}
       timedGridRef={mainGridElementRef}

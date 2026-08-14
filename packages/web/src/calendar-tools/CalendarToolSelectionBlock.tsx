@@ -6,7 +6,7 @@ import {
   type GridVisibleDate,
 } from "@web/grid/types/grid.types";
 import { getZonePosition } from "@web/zones/CalendarZoneBlocks";
-import { ZoneFrameHeader } from "@web/zones/ZoneFrameHeader";
+import { ZoneFrameHeader, ZoneInlineHeader } from "@web/zones/ZoneFrameHeader";
 import { type CalendarToolSelection } from "./calendar-tool.store";
 
 interface CalendarToolSelectionBlockProps {
@@ -14,6 +14,7 @@ interface CalendarToolSelectionBlockProps {
   measurements: GridMeasurements;
   selection: CalendarToolSelection;
   visibleDates: GridVisibleDate[];
+  zoneHeaderVariant?: "gutter" | "inline";
 }
 
 export function CalendarToolSelectionBlock({
@@ -21,6 +22,7 @@ export function CalendarToolSelectionBlock({
   measurements,
   selection,
   visibleDates,
+  zoneHeaderVariant = "gutter",
 }: CalendarToolSelectionBlockProps) {
   const schedule = {
     start: dayjs(selection.start).toISOString(),
@@ -63,17 +65,29 @@ export function CalendarToolSelectionBlock({
   return (
     <div
       aria-label={label}
-      className={`pointer-events-none absolute min-h-3 select-none rounded-xs border border-accent border-dashed text-text-muted text-xs shadow-sm ${
+      className={`pointer-events-none absolute min-h-3 select-none text-text-muted text-xs shadow-sm ${
         selection.kind === "zone"
-          ? "block overflow-visible"
-          : "flex items-start justify-end overflow-hidden px-1.5 py-1"
+          ? zoneHeaderVariant === "gutter"
+            ? "block overflow-visible rounded-r-xs border-accent border-y border-r border-dashed"
+            : "block overflow-visible rounded-xs border border-accent border-dashed"
+          : "flex items-start justify-end overflow-hidden rounded-xs border border-accent border-dashed px-1.5 py-1"
       }`}
       data-calendar-tool-selection={selection.kind}
       role="status"
       style={style}
     >
-      {selection.kind === "zone" ? (
-        <ZoneFrameHeader color="var(--accent)" label={label} />
+      {selection.kind === "zone" && zoneHeaderVariant === "gutter" ? (
+        <ZoneFrameHeader
+          color="var(--accent)"
+          isInteractive={false}
+          label={label}
+        />
+      ) : selection.kind === "zone" ? (
+        <ZoneInlineHeader
+          color="var(--accent)"
+          isInteractive={false}
+          label={label}
+        />
       ) : (
         <span className="font-semibold">{label}</span>
       )}

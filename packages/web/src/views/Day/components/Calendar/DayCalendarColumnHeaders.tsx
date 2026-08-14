@@ -3,15 +3,17 @@ import { GRID_MARGIN_LEFT } from "@web/grid/grid.constants";
 
 export const DayCalendarColumnHeaders = ({
   calendars,
+  gridMarginLeft = GRID_MARGIN_LEFT,
 }: {
   calendars: Calendar[];
+  gridMarginLeft?: number;
 }) => (
   <section
     aria-label="Calendars"
     className="grid min-h-12 shrink-0 bg-background"
     style={{
       gridTemplateColumns: `repeat(${calendars.length}, minmax(0, 1fr))`,
-      marginLeft: GRID_MARGIN_LEFT,
+      marginLeft: gridMarginLeft,
     }}
   >
     {calendars.map((calendar) => (

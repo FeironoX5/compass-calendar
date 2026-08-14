@@ -20,6 +20,7 @@ import {
 } from "@web/views/Week/hooks/grid/useGridLayout";
 import { type WeekProps } from "@web/views/Week/hooks/useWeek";
 import { GRID_Y_START } from "@web/views/Week/layout.constants";
+import { type RenderedZone } from "@web/zones/zone.query";
 
 interface Props {
   dateCalcs: DateCalcs;
@@ -27,6 +28,7 @@ interface Props {
   measurements: Measurements_Grid;
   today: Dayjs;
   weekProps: WeekProps;
+  zones?: readonly RenderedZone[];
 }
 
 export const Grid: FC<Props> = ({
@@ -35,6 +37,7 @@ export const Grid: FC<Props> = ({
   measurements,
   today,
   weekProps,
+  zones = [],
 }) => {
   const { allDayRef, allDayRowRef, mainGridElementRef, mainGridRef } = gridRefs;
   // Subscribes to the same cache entry the event layers read, so this reports
@@ -119,6 +122,7 @@ export const Grid: FC<Props> = ({
           timedColumnsElementRef={gridRefs.timedColumnsElementRef}
           today={today}
           weekProps={weekProps}
+          zones={zones}
         >
           {({ onTimedMouseDown, timedEventsLayer }) => (
             <div
@@ -136,6 +140,7 @@ export const Grid: FC<Props> = ({
                 allDayGridOffsetTopPx={GRID_Y_START}
                 allDayRowsCount={allDayRowsCount}
                 gridRefs={gridRefs}
+                gridMarginLeft={measurements.gridMarginLeft}
                 isErrorEvents={showEventsLoadError}
                 isImportingEmpty={isImportingEmpty}
                 isLoadingEvents={isLoadingEvents}
@@ -146,7 +151,9 @@ export const Grid: FC<Props> = ({
                 today={today}
                 visibleDates={visibleDates}
               />
-              <EdgeNavigationIndicators />
+              <EdgeNavigationIndicators
+                gridMarginLeft={measurements.gridMarginLeft}
+              />
             </div>
           )}
         </MainGrid>

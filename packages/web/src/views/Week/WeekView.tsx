@@ -1,6 +1,8 @@
 import { useCallback, useMemo, useRef } from "react";
+import { ZoneListQuerySchema } from "@core/types/zone.contracts";
 import { ID_MAIN } from "@web/common/constants/web.constants";
 import { useHorizontalNavigation } from "@web/common/hooks/useHorizontalNavigation";
+import { toUTCOffset } from "@web/common/utils/datetime/web.date.util";
 import { CommandPalette } from "@web/components/CommandPalette/CommandPalette";
 import { getCommandPalettePlaceholder } from "@web/components/CommandPalette/more.cmd.constants";
 import { ContextMenuWrapper } from "@web/components/ContextMenu/GridContextMenuWrapper";
@@ -40,6 +42,7 @@ import { useToday } from "@web/views/Week/hooks/useToday";
 import { useWeek } from "@web/views/Week/hooks/useWeek";
 import { WeekInteractionCoordinator } from "@web/views/Week/interaction/WeekInteractionCoordinator";
 import { ZoneEditorPanel } from "@web/zones/ZoneEditorPanel";
+import { useZonesQuery } from "@web/zones/zone.query";
 import {
   selectIsZoneEditorOpen,
   useZoneEditorStore,
@@ -79,6 +82,15 @@ export const WeekView = () => {
     weekProps.util.getLastNavigationSource(),
   );
 
+  const zoneRange = useMemo(
+    () =>
+      ZoneListQuerySchema.parse({
+        start: toUTCOffset(weekProps.query.startOfView),
+        end: toUTCOffset(weekProps.query.endOfView),
+      }),
+    [weekProps.query.endOfView, weekProps.query.startOfView],
+  );
+  const { data: zones = [] } = useZonesQuery(zoneRange);
   const { gridRefs, measurements } = useGridLayout(visibleDayCount);
 
   const scrollUtil = useScroll(gridRefs.mainGridRef);
@@ -176,6 +188,7 @@ export const WeekView = () => {
                 className="@container relative flex h-full w-full min-w-47.5 flex-col [container-name:week-grid-track]"
               >
                 <DayLabels
+                  gridMarginLeft={measurements.gridMarginLeft}
                   startOfView={weekProps.component.startOfView}
                   today={today}
                   week={weekProps.component.week}
@@ -193,6 +206,7 @@ export const WeekView = () => {
                       measurements={measurements}
                       today={today}
                       weekProps={weekProps}
+                      zones={zones}
                     />
                   </ContextMenuWrapper>
                 </WeekInteractionCoordinator>

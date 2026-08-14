@@ -7,6 +7,7 @@ import {
 import { YEAR_MONTH_DAY_FORMAT } from "@core/constants/date.constants";
 import { type Calendar } from "@core/types/calendar.contracts";
 import { type CalendarId } from "@core/types/domain-primitives";
+import { ZoneListQuerySchema } from "@core/types/zone.contracts";
 import dayjs from "@core/util/date/dayjs";
 import { shouldShowContextualLoadError } from "@web/api/util/api.util";
 import { useConnectGoogle } from "@web/auth/google/hooks/useConnectGoogle/useConnectGoogle";
@@ -18,6 +19,7 @@ import {
   useDefaultTargetCalendar,
 } from "@web/calendars/useDefaultTargetCalendar";
 import { type GridEvent } from "@web/common/types/web.event.types";
+import { toUTCOffset } from "@web/common/utils/datetime/web.date.util";
 import { onViewCommand } from "@web/common/utils/dom/view-command-bus";
 import {
   createAlldayDraft,
@@ -47,6 +49,8 @@ import { useDateInView } from "@web/views/Day/hooks/navigation/useDateInView";
 import { useDateNavigation } from "@web/views/Day/hooks/navigation/useDateNavigation";
 import { useDayEventNudgeShortcuts } from "@web/views/Day/hooks/shortcuts/useDayEventNudgeShortcuts";
 import { DayInteractionCoordinator } from "@web/views/Day/interaction/DayInteractionCoordinator";
+import { useZonesQuery } from "@web/zones/zone.query";
+import { createZoneHeaderLayout } from "@web/zones/zone-header.layout";
 import { DayCalendarBusyPeriodsLayer } from "./DayCalendarBusyPeriods";
 import { DayCalendarColumnHeaders } from "./DayCalendarColumnHeaders";
 import { useDayCalendarContextMenu } from "./DayCalendarContextMenu";
@@ -135,7 +139,21 @@ export function DayCalendarGrid() {
     isDisplayedEvent,
     visibleDates,
   } = useDayCalendarColumns({ allDayEvents, dateInView, timedEvents });
+  const zoneRange = useMemo(
+    () =>
+      ZoneListQuerySchema.parse({
+        start: toUTCOffset(dateInView.startOf("day")),
+        end: toUTCOffset(dateInView.add(1, "day").startOf("day")),
+      }),
+    [dateInView],
+  );
+  const { data: zones = [] } = useZonesQuery(zoneRange);
+  const zoneHeaderLayout = useMemo(
+    () => createZoneHeaderLayout(zones),
+    [zones],
+  );
   const { gridRefs, measurements } = useGridMeasurements({
+    gridMarginLeft: zoneHeaderLayout.gridMarginLeft,
     isInteractionMotionActive: isDayInteractionMotionActive,
     visibleDateCount: visibleDates.length,
   });
@@ -418,6 +436,7 @@ export function DayCalendarGrid() {
           measurements={measurements}
           onOpenEvent={openEventFormForEvent}
           visibleDates={visibleDates}
+          zones={zones}
         />
       </>
     ),
@@ -431,6 +450,7 @@ export function DayCalendarGrid() {
       measurements,
       openEventFormForEvent,
       visibleDates,
+      zones,
     ],
   );
 
@@ -449,12 +469,16 @@ export function DayCalendarGrid() {
         timedEvents={displayedTimedEvents}
       >
         {displayedCalendars.length > 0 ? (
-          <DayCalendarColumnHeaders calendars={displayedCalendars} />
+          <DayCalendarColumnHeaders
+            calendars={displayedCalendars}
+            gridMarginLeft={measurements.gridMarginLeft}
+          />
         ) : null}
         <EventGrid
           allDayEventsLayer={allDayEventsLayer}
           allDayRowsCount={allDayRowsCount}
           gridRefs={gridRefs}
+          gridMarginLeft={measurements.gridMarginLeft}
           isErrorEvents={showEventsLoadError}
           isImportingEmpty={isImportingEmpty}
           isLoadingEvents={isLoadingEvents}

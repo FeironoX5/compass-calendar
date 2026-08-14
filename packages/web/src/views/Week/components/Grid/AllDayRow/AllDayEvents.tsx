@@ -14,6 +14,7 @@ import {
 } from "@web/events/hooks/useGridDraftSchemaOverlay";
 import { useWeekEventViewModel } from "@web/events/queries/useWeekEventsQuery";
 import { selectDraftId, useDraftStore } from "@web/events/stores/draft.store";
+import { GRID_MARGIN_LEFT } from "@web/grid/grid.constants";
 import { AllDayEventMemo } from "@web/views/Week/components/Grid/AllDayRow/AllDayEvent";
 import { useGridEventDraftHandlers } from "@web/views/Week/components/Grid/useGridEventDraftHandlers";
 import { type Measurements_Grid } from "@web/views/Week/hooks/grid/useGridLayout";
@@ -87,8 +88,12 @@ export const AllDayEvents = ({
 
   return (
     <div
-      className="relative ml-[50px] h-full w-full"
+      className="relative h-full"
       id={ID_GRID_EVENTS_ALLDAY}
+      style={{
+        marginLeft: measurements.gridMarginLeft ?? GRID_MARGIN_LEFT,
+        width: `calc(100% - ${measurements.gridMarginLeft ?? GRID_MARGIN_LEFT}px)`,
+      }}
     >
       {!isLoadingWeekView &&
         visibleAllDayEventsWithIdentity.map(

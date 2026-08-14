@@ -24,6 +24,7 @@ describe("computeVisibleDayCount", () => {
     // (850 - 50 margin) / 140 usable = 5.7 -> 5 days
     expect(computeVisibleDayCount(850)).toBe(5);
     expect(computeVisibleDayCount(520)).toBe(3);
+    expect(computeVisibleDayCount(850, 190)).toBe(4);
   });
 
   it("never goes below one day or above seven", () => {

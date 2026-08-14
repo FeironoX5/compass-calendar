@@ -38,6 +38,7 @@ import {
 interface TimedGridProps {
   columnsId?: string;
   eventsLayer: ReactNode;
+  gridMarginLeft?: number;
   onMouseDown: MouseEventHandler<HTMLElement>;
   today: Dayjs;
   timedColumnsRef: RefCallback<HTMLDivElement>;
@@ -49,6 +50,7 @@ interface TimedGridProps {
 export const TimedGrid: FC<TimedGridProps> = ({
   columnsId = ID_GRID_COLUMNS_TIMED,
   eventsLayer,
+  gridMarginLeft = GRID_MARGIN_LEFT,
   onMouseDown,
   timedColumnsRef,
   timedGridId = ID_GRID_MAIN,
@@ -80,7 +82,7 @@ export const TimedGrid: FC<TimedGridProps> = ({
           {
             "--calendar-column-count": visibleDates.length,
             "--calendar-column-min-width": `${EVENT_WIDTH_MINIMUM}px`,
-            "--calendar-grid-margin-left": `${GRID_MARGIN_LEFT}px`,
+            "--calendar-grid-margin-left": `${gridMarginLeft}px`,
             "--calendar-visible-hours": TIMED_VISIBLE_HOURS,
           } as CSSVariables
         }
@@ -125,9 +127,10 @@ export const TimedGrid: FC<TimedGridProps> = ({
       </div>
 
       <div
-        className="absolute left-12.5 h-full w-[calc(100%-50px)]"
+        className="absolute left-[var(--calendar-grid-margin-left)] h-full w-[calc(100%-var(--calendar-grid-margin-left))]"
         style={
           {
+            "--calendar-grid-margin-left": `${gridMarginLeft}px`,
             "--calendar-visible-hours": TIMED_VISIBLE_HOURS,
           } as CSSVariables
         }

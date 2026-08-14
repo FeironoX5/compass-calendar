@@ -28,6 +28,7 @@ export interface GridMeasurement {
 export interface GridMeasurements {
   allDayRow: GridMeasurement | null;
   colWidths: number[];
+  gridMarginLeft?: number;
   hourHeight: number;
   mainGrid: GridMeasurement | null;
 }

@@ -2,6 +2,7 @@ import {
   type CSSProperties,
   type MouseEvent as ReactMouseEvent,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -26,7 +27,7 @@ import {
   type GridMeasurements,
   type GridVisibleDate,
 } from "@web/grid/types/grid.types";
-import { ZoneFrameHeader } from "./ZoneFrameHeader";
+import { ZoneFrameHeader, ZoneInlineHeader } from "./ZoneFrameHeader";
 import {
   getSnappedZoneMinuteDelta,
   transformZoneSchedule,
@@ -34,24 +35,52 @@ import {
 } from "./zone.interaction";
 import { type RenderedZone, useZoneMutations } from "./zone.query";
 import { zoneEditorActions } from "./zone-editor.store";
+import {
+  createZoneHeaderLayout,
+  ZONE_HEADER_LANE_WIDTH,
+  type ZoneHeaderPlacement,
+} from "./zone-header.layout";
 
 interface CalendarZoneBlocksProps {
+  headerVariant?: "gutter" | "inline";
   measurements: GridMeasurements;
   visibleDates: GridVisibleDate[];
   zones: readonly RenderedZone[];
 }
 
 export function CalendarZoneBlocks(props: CalendarZoneBlocksProps) {
+  const headerVariant = props.headerVariant ?? "gutter";
+  const headerLayout = useMemo(
+    () => createZoneHeaderLayout(headerVariant === "gutter" ? props.zones : []),
+    [headerVariant, props.zones],
+  );
+
   return props.zones.map((zone) => (
-    <CalendarZoneBlock key={zone.occurrenceKey} {...props} zone={zone} />
+    <CalendarZoneBlock
+      headerPlacement={
+        headerLayout.placements.get(zone.occurrenceKey) ?? {
+          laneOffset: 0,
+          laneWidth: ZONE_HEADER_LANE_WIDTH,
+        }
+      }
+      key={zone.occurrenceKey}
+      {...props}
+      headerVariant={headerVariant}
+      zone={zone}
+    />
   ));
 }
 
 function CalendarZoneBlock({
   measurements,
+  headerPlacement,
+  headerVariant = "gutter",
   visibleDates,
   zone,
-}: Omit<CalendarZoneBlocksProps, "zones"> & { zone: RenderedZone }) {
+}: Omit<CalendarZoneBlocksProps, "zones"> & {
+  headerPlacement: ZoneHeaderPlacement;
+  zone: RenderedZone;
+}) {
   const timeFormat = useTimeFormat();
   const mode = useCalendarToolStore(selectCalendarToolMode);
   const selectedZoneId = useCalendarToolStore(selectCalendarToolSelectedZoneId);
@@ -183,27 +212,49 @@ function CalendarZoneBlock({
   const zoneBodyClass = isZonePointerTarget
     ? "pointer-events-auto cursor-move"
     : "pointer-events-none";
-  const headerPointerClass =
-    mode === "edit" ? "pointer-events-none" : "pointer-events-auto";
+  const zoneFrameClass =
+    headerVariant === "gutter"
+      ? "rounded-r-xs border-y border-r"
+      : "rounded-xs border";
+  const zoneFillClass =
+    headerVariant === "gutter" ? "rounded-r-xs" : "rounded-xs";
 
   return (
     <div
-      className="pointer-events-none absolute block min-h-3 overflow-visible rounded-xs border border-dashed text-left text-xs"
+      className={`pointer-events-none absolute block min-h-3 overflow-visible border-dashed text-left text-xs ${zoneFrameClass}`}
       data-selected={isSelected ? "true" : undefined}
       style={style}
       title={`${zone.title} · ${time}`}
     >
       <div
         aria-hidden="true"
-        className={`absolute inset-0 rounded-xs ${zoneBodyClass}`}
+        className={`absolute inset-0 ${zoneFillClass} ${zoneBodyClass}`}
         onMouseDown={
           isZonePointerTarget
             ? (event) => startGesture(event, "move")
             : undefined
         }
       />
-      <div className={`sticky top-1 left-0 z-3 w-fit ${headerPointerClass}`}>
+      {headerVariant === "gutter" ? (
         <ZoneFrameHeader
+          color={color}
+          isInteractive={mode !== "edit"}
+          isSelected={isSelected}
+          label={zone.title}
+          laneOffset={headerPlacement.laneOffset}
+          laneWidth={headerPlacement.laneWidth}
+          onClick={(event) => {
+            event.stopPropagation();
+            if (!didMoveRef.current) selectZone();
+          }}
+          onMouseDown={
+            isZonePointerTarget
+              ? (event) => startGesture(event, "move")
+              : undefined
+          }
+        />
+      ) : (
+        <ZoneInlineHeader
           color={color}
           isInteractive={mode !== "edit"}
           isSelected={isSelected}
@@ -217,9 +268,8 @@ function CalendarZoneBlock({
               ? (event) => startGesture(event, "move")
               : undefined
           }
-          zoneTop={position.top}
         />
-      </div>
+      )}
       {canResize ? (
         <>
           <div
@@ -258,7 +308,10 @@ function getZoneDayDelta({
   const mainGridLeft = measurements.mainGrid?.left;
   let targetColumn = sourceColumn;
   if (mainGridLeft !== undefined) {
-    const localX = clientX - mainGridLeft - GRID_MARGIN_LEFT;
+    const localX =
+      clientX -
+      mainGridLeft -
+      (measurements.gridMarginLeft ?? GRID_MARGIN_LEFT);
     let passedWidth = 0;
     const found = measurements.colWidths.findIndex((width) => {
       passedWidth += width;
@@ -306,14 +359,20 @@ export function getZonePosition(
     date.isSame(start, "day") ? [measurements.colWidths[index] ?? 0] : [],
   );
 
-  if (matchingColumnWidths.length <= 1) return position;
+  if (matchingColumnWidths.length <= 1) {
+    return {
+      ...position,
+      left: position.left - TIMED_EVENT_COLUMN_INSET,
+      width: position.width + TIMED_EVENT_COLUMN_INSET * 2,
+    };
+  }
 
   return {
     ...position,
     width: Math.max(
       0,
-      matchingColumnWidths.reduce((total, width) => total + width, 0) -
-        TIMED_EVENT_COLUMN_INSET * 2,
+      matchingColumnWidths.reduce((total, width) => total + width, 0),
     ),
+    left: position.left - TIMED_EVENT_COLUMN_INSET,
   };
 }

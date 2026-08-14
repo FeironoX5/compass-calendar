@@ -7,6 +7,7 @@ import { type Dayjs } from "@core/util/date/dayjs";
 import { ZIndex } from "@web/common/constants/web.constants";
 import { AbsoluteOverflowLoader } from "@web/components/AbsoluteOverflowLoader/AbsoluteOverflowLoader";
 import { PixelPirateScouting } from "@web/components/WelcomeModal/PixelPirateScouting";
+import { GRID_MARGIN_LEFT } from "@web/grid/grid.constants";
 import {
   type GridRefs,
   type GridVisibleDate,
@@ -19,6 +20,7 @@ export interface EventGridProps {
   allDayGridOffsetTopPx?: number;
   allDayRowsCount?: number;
   gridRefs: GridRefs;
+  gridMarginLeft?: number;
   /** First load, or refetch after a failed load (Retry). */
   isLoadingEvents?: boolean;
   /** Failed fetch with nothing reliable to show. */
@@ -41,6 +43,7 @@ export const EventGrid: FC<EventGridProps> = ({
   allDayGridOffsetTopPx = 0,
   allDayRowsCount = 0,
   gridRefs,
+  gridMarginLeft = GRID_MARGIN_LEFT,
   isLoadingEvents = false,
   isErrorEvents = false,
   isImportingEmpty = false,
@@ -56,6 +59,7 @@ export const EventGrid: FC<EventGridProps> = ({
       allDayColumnsRef={gridRefs.allDayRef}
       allDayRowRef={gridRefs.allDayRowRef}
       eventsLayer={allDayEventsLayer}
+      gridMarginLeft={gridMarginLeft}
       gridOffsetTopPx={allDayGridOffsetTopPx}
       onMouseDown={onAllDayMouseDown}
       rowsCount={allDayRowsCount}
@@ -63,6 +67,7 @@ export const EventGrid: FC<EventGridProps> = ({
     />
     <TimedGrid
       eventsLayer={timedEventsLayer}
+      gridMarginLeft={gridMarginLeft}
       onMouseDown={onTimedMouseDown}
       timedColumnsRef={gridRefs.timedColumnsElementRef}
       timedGridRef={gridRefs.mainGridElementRef}

@@ -138,6 +138,7 @@ const AllDayRowCalendar: FC<AllDayRowCalendarProps> = ({
       allDayColumnsRef={allDayRef}
       allDayRowRef={allDayRowRef}
       eventsLayer={allDayEventsLayer}
+      gridMarginLeft={measurements.gridMarginLeft}
       gridOffsetTopPx={GRID_Y_START}
       rowsCount={allDayRowsCount}
       onMouseDown={onAllDayMouseDown}

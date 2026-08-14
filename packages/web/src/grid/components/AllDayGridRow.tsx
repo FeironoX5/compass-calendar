@@ -30,6 +30,7 @@ interface AllDayRowProps {
   allDayRowRef: RefCallback<HTMLElement>;
   columnsId?: string;
   eventsLayer: ReactNode;
+  gridMarginLeft?: number;
   gridOffsetTopPx?: number;
   onMouseDown: MouseEventHandler<HTMLElement>;
   rowsCount?: number;
@@ -57,6 +58,7 @@ export const AllDayGridRow: FC<AllDayRowProps> = ({
   allDayRowRef,
   columnsId = ID_ALLDAY_COLUMNS,
   eventsLayer,
+  gridMarginLeft = GRID_MARGIN_LEFT,
   gridOffsetTopPx = 0,
   onMouseDown,
   rowsCount = 0,
@@ -85,7 +87,7 @@ export const AllDayGridRow: FC<AllDayRowProps> = ({
           {
             "--calendar-column-count": visibleDates.length,
             "--calendar-column-min-width": `${EVENT_WIDTH_MINIMUM}px`,
-            "--calendar-grid-margin-left": `${GRID_MARGIN_LEFT}px`,
+            "--calendar-grid-margin-left": `${gridMarginLeft}px`,
           } as CSSVariables
         }
       >

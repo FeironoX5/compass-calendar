@@ -6,7 +6,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { TIMED_VISIBLE_HOURS } from "@web/grid/grid.constants";
+import {
+  GRID_MARGIN_LEFT,
+  TIMED_VISIBLE_HOURS,
+} from "@web/grid/grid.constants";
 import {
   type GridMeasurement,
   type GridMeasurements,
@@ -41,9 +44,11 @@ const areMeasurementsEqual = (
 };
 
 export const useGridMeasurements = ({
+  gridMarginLeft = GRID_MARGIN_LEFT,
   isInteractionMotionActive = () => false,
   visibleDateCount,
 }: {
+  gridMarginLeft?: number;
   isInteractionMotionActive?: () => boolean;
   visibleDateCount: number;
 }) => {
@@ -153,12 +158,13 @@ export const useGridMeasurements = ({
     () => ({
       allDayRow: allDayMeasurements,
       colWidths,
+      gridMarginLeft,
       hourHeight: mainMeasurements?.height
         ? mainMeasurements.height / TIMED_VISIBLE_HOURS
         : 0,
       mainGrid: mainMeasurements,
     }),
-    [allDayMeasurements, colWidths, mainMeasurements],
+    [allDayMeasurements, colWidths, gridMarginLeft, mainMeasurements],
   );
 
   return {

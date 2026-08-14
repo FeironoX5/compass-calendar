@@ -34,15 +34,15 @@ describe("ToolModePicker", () => {
     ).toBeInTheDocument();
     const createTools = screen.getByRole("group", { name: "Create tools" });
     expect(
-      within(createTools).getByRole("button", { name: "Create event" }),
+      within(createTools).getByRole("button", { name: "Event tool" }),
     ).toHaveAttribute("aria-pressed", "true");
     expect(
-      within(createTools).getByRole("button", { name: "Create zone" }),
+      within(createTools).getByRole("button", { name: "Zone tool" }),
     ).toHaveAttribute("aria-pressed", "false");
     expect(
-      screen.getByRole("button", { name: "Create event" }),
+      screen.getByRole("button", { name: "Event tool" }),
     ).toHaveTextContent("");
-    expect(screen.getByRole("button", { name: "Multiselect" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Select tool" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
@@ -52,12 +52,13 @@ describe("ToolModePicker", () => {
     const user = userEvent.setup();
     render(<ToolModePicker />);
 
-    await user.click(screen.getByRole("button", { name: "Multiselect" }));
+    await user.click(screen.getByRole("button", { name: "Select tool" }));
 
-    expect(
-      screen.getByRole("button", { name: "Create event" }),
-    ).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("button", { name: "Multiselect" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Event tool" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
+    expect(screen.getByRole("button", { name: "Select tool" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
@@ -67,9 +68,9 @@ describe("ToolModePicker", () => {
     const user = userEvent.setup();
     render(<ToolModePicker />);
 
-    await user.hover(screen.getByRole("button", { name: "Create event" }));
+    await user.hover(screen.getByRole("button", { name: "Event tool" }));
 
-    expect(await screen.findByText("Create event")).toBeInTheDocument();
+    expect(await screen.findByText("Event tool")).toBeInTheDocument();
     expect(
       screen.queryByText("Create and edit events"),
     ).not.toBeInTheDocument();
@@ -103,7 +104,7 @@ describe("ToolModePicker", () => {
     calendarToolActions.setSelectedEventIds(["event-1"]);
 
     render(<ToolModePicker />);
-    await user.click(screen.getByRole("button", { name: "Create zone" }));
+    await user.click(screen.getByRole("button", { name: "Zone tool" }));
 
     expect(useDraftStore.getState().gridDraft).toBeNull();
     expect(useZoneEditorStore.getState()).toEqual({ kind: "closed" });

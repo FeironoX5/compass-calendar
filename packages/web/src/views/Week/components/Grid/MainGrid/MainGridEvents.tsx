@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { ZoneListQuerySchema } from "@core/types/zone.contracts";
 import { CalendarToolSelectionBlock } from "@web/calendar-tools/CalendarToolSelectionBlock";
 import {
   selectCalendarToolMode,
@@ -16,7 +15,6 @@ import {
 } from "@web/calendars/useCalendarLookup";
 import { ID_GRID_EVENTS_TIMED } from "@web/common/constants/web.constants";
 import { type GridEvent } from "@web/common/types/web.event.types";
-import { toUTCOffset } from "@web/common/utils/datetime/web.date.util";
 import { suppressedSeriesIdForDraft } from "@web/events/grid-event-draft.adapter";
 import {
   mergeGridEventWithDraftOverlay,
@@ -41,15 +39,20 @@ import {
 } from "@web/views/Week/interaction/registry/week-event.registry";
 import { isTimedEventInVisibleDays } from "@web/views/Week/util/week-window.util";
 import { CalendarZoneBlocks } from "@web/zones/CalendarZoneBlocks";
-import { useZonesQuery } from "@web/zones/zone.query";
+import { type RenderedZone } from "@web/zones/zone.query";
 import { GridEventMemo } from "../../Event/Grid/GridEvent/GridEvent";
 
 interface Props {
   measurements: Measurements_Grid;
   weekProps: WeekProps;
+  zones?: readonly RenderedZone[];
 }
 
-export const MainGridEvents = ({ measurements, weekProps }: Props) => {
+export const MainGridEvents = ({
+  measurements,
+  weekProps,
+  zones = [],
+}: Props) => {
   const draftOverlay = useGridDraftSchemaOverlay();
   const {
     events: weekEvents,
@@ -71,11 +74,6 @@ export const MainGridEvents = ({ measurements, weekProps }: Props) => {
     [selectedEventIds],
   );
   const weekDays = weekProps.component.weekDays;
-  const zoneRange = ZoneListQuerySchema.parse({
-    start: toUTCOffset(weekProps.query.startOfView),
-    end: toUTCOffset(weekProps.query.endOfView),
-  });
-  const { data: zones = [] } = useZonesQuery(zoneRange);
   // One lookup build for the whole list (packet 08 step 5) - not per card.
   const calendarLookup = useCalendarLookup();
   // While the user is actively changing a series' recurrence, its saved
@@ -137,6 +135,7 @@ export const MainGridEvents = ({ measurements, weekProps }: Props) => {
   return (
     <div id={ID_GRID_EVENTS_TIMED}>
       <CalendarZoneBlocks
+        headerVariant="inline"
         measurements={measurements}
         visibleDates={weekDays.map((date) => ({
           date,
@@ -152,6 +151,7 @@ export const MainGridEvents = ({ measurements, weekProps }: Props) => {
             date,
             key: date.format("YYYY-MM-DD"),
           }))}
+          zoneHeaderVariant="inline"
         />
       ) : null}
       {!isLoadingWeekView &&

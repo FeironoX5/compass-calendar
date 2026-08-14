@@ -25,12 +25,12 @@ type ToolModeOption = {
 const CREATE_TOOL_MODES: ToolModeOption[] = [
   {
     id: "edit",
-    label: "Create event",
+    label: "Event tool",
     icon: CalendarPlusIcon,
   },
   {
     id: "zone",
-    label: "Create zone",
+    label: "Zone tool",
     icon: BoundingBoxIcon,
   },
 ];
@@ -38,7 +38,7 @@ const CREATE_TOOL_MODES: ToolModeOption[] = [
 const SELECTION_TOOL_MODES: ToolModeOption[] = [
   {
     id: "multiselect",
-    label: "Multiselect",
+    label: "Select tool",
     icon: SelectionAllIcon,
   },
 ];
