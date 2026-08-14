@@ -131,6 +131,24 @@ describe("DescriptionEditor", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer nofollow");
   });
 
+  it("detects a URL written as plain description text", () => {
+    render(
+      <DescriptionEditor
+        value="Docs: https://example.com/calendar/setup"
+        onChange={mock()}
+        editable={false}
+        resetKey="test-plain-url"
+      />,
+    );
+
+    const link = screen.getByRole("link", {
+      name: "https://example.com/calendar/setup",
+    });
+    expect(link).toHaveAttribute("href", "https://example.com/calendar/setup");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer nofollow");
+  });
+
   it("neutralizes attacker-supplied target/rel pasted mid-session, not just on load", () => {
     // The previous test only covers the `value`-prop load path, which goes
     // through DOMPurify. Pasting into a live editor skips DOMPurify entirely

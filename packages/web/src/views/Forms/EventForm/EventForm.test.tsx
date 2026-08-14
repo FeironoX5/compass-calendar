@@ -2,6 +2,7 @@ import { HotkeyManager, resolveModifier } from "@tanstack/react-hotkeys";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { act, type SetStateAction, useState } from "react";
+import { getCalendarCapabilities } from "@core/types/calendar.contracts";
 import { type EventId } from "@core/types/domain-primitives";
 import { EventScheduleSchema } from "@core/types/event.contracts";
 import dayjs from "@core/util/date/dayjs";
@@ -10,7 +11,9 @@ import {
   renderWithStore,
 } from "@web/__tests__/render-with-store";
 import { toNormalizedEventQueryData } from "@web/__tests__/utils/event-query-test-data";
+import { createMockCalendar } from "@web/__tests__/utils/factories/calendar.factory";
 import { createMockEvent } from "@web/__tests__/utils/factories/event.factory";
+import { calendarQueryKeys } from "@web/calendars/calendar.query";
 import { ID_GRID_MAIN } from "@web/common/constants/web.constants";
 import { Categories_Event } from "@web/common/types/web.event.types";
 import { focusEventFormField } from "@web/common/utils/form/form.util";
@@ -331,6 +334,60 @@ describe("EventForm", () => {
     expect(wrapper?.className).not.toContain("overflow-y-auto");
     expect(description.textContent).toContain("Paragraph 1:");
     expect(description.textContent).toContain("Paragraph 12:");
+  });
+
+  it("keeps description reference copy actions available on read-only events", async () => {
+    const user = userEvent.setup();
+    const writeText = mock(() => Promise.resolve());
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    const draft = createEditDraft({
+      description: "https://app.todoist.com/app/task/6hGPQ5vWC2fPfcpX",
+    });
+    if (draft.kind !== "edit" || !draft.source.calendarId) {
+      throw new Error("expected an edit draft with a calendar");
+    }
+
+    const { queryClient, wrapper } = createStoreWrapper();
+    queryClient.setQueryData(calendarQueryKeys.all, [
+      createMockCalendar({
+        id: draft.source.calendarId,
+        access: "reader",
+        capabilities: getCalendarCapabilities("reader"),
+      }),
+    ]);
+
+    render(
+      <EventForm
+        draft={draft}
+        isDraft={false}
+        isExistingEvent={true}
+        onClose={mock()}
+        onDelete={mock()}
+        onDuplicate={mock()}
+        onSubmit={mock()}
+        setDraft={mock()}
+      />,
+      { wrapper },
+    );
+
+    expect(screen.getByText(/Read-only/)).toBeTruthy();
+    const description = screen.getByRole("textbox", { name: "Description" });
+    const copyButton = screen.getByRole("button", {
+      name: "Copy Todoist task ID 6hGPQ5vWC2fPfcpX",
+    });
+    const descriptionCard = description.closest(".bg-surface-overlay");
+    expect(descriptionCard?.contains(copyButton)).toBe(false);
+    expect(
+      description.compareDocumentPosition(copyButton) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    await user.click(copyButton);
+
+    expect(writeText).toHaveBeenCalledWith("6hGPQ5vWC2fPfcpX");
   });
 
   it("duplicates the event with Mod+D while the title field is focused", async () => {

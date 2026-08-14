@@ -36,6 +36,11 @@ import {
 import { showErrorToast } from "@web/common/utils/toast/error-toast.util";
 import { AutoResizeTextarea } from "@web/components/AutoResizeTextarea/AutoResizeTextarea";
 import { DescriptionEditor } from "@web/components/DescriptionEditor/DescriptionEditor";
+import { DescriptionReferences } from "@web/components/DescriptionEditor/DescriptionReferences";
+import {
+  extractDescriptionReferences,
+  prepareDescriptionHtml,
+} from "@web/components/DescriptionEditor/description-links";
 import {
   Focusable,
   INPUT_RESET_CLASSNAME,
@@ -229,6 +234,10 @@ export const EventForm: React.FC<GridEventFormProps> = memo(
         : undefined;
 
     const { title, description, location, color } = draft.values;
+    const descriptionReferences = useMemo(
+      () => extractDescriptionReferences(prepareDescriptionHtml(description)),
+      [description],
+    );
     const { base: eventColor } = useEventPalette(color ?? undefined);
     const category =
       draft.values.schedule.kind === "allDay"
@@ -745,7 +754,7 @@ export const EventForm: React.FC<GridEventFormProps> = memo(
             />
 
             {/* Same fieldset mechanism as the title above, covering
-              date/recurrence/calendar/description in one wrapper. Its
+              date/recurrence/calendar/location in one wrapper. Its
               display: contents keeps the cards direct flex items of the
               gap-3 body. */}
             <fieldset className="contents" disabled={isReadOnly}>
@@ -839,19 +848,23 @@ export const EventForm: React.FC<GridEventFormProps> = memo(
                   />
                 </div>
               </FormCard>
-
-              <FormCard>
-                <DescriptionEditor
-                  id={EVENT_FORM_DESCRIPTION_ID}
-                  resetKey={draft.kind === "edit" ? draft.source.id : "create"}
-                  value={description}
-                  onChange={(html) => patchDraftFields({ description: html })}
-                  editable={!isReadOnly}
-                  underlineColor={eventColor}
-                  onKeyDown={handleIgnoredKeys}
-                />
-              </FormCard>
             </fieldset>
+
+            {/* DescriptionEditor owns its read-only state. Keep it outside
+              the disabled fieldset so detected-link copy actions remain
+              available on events from read-only calendars. */}
+            <FormCard>
+              <DescriptionEditor
+                id={EVENT_FORM_DESCRIPTION_ID}
+                resetKey={draft.kind === "edit" ? draft.source.id : "create"}
+                value={description}
+                onChange={(html) => patchDraftFields({ description: html })}
+                editable={!isReadOnly}
+                underlineColor={eventColor}
+                onKeyDown={handleIgnoredKeys}
+              />
+            </FormCard>
+            <DescriptionReferences references={descriptionReferences} />
 
             {/* Outside the fieldset: read-only display, not an editable
               control, so it stays interactive (the "+N more" toggle) even

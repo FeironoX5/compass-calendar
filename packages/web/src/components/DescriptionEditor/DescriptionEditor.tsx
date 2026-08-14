@@ -9,22 +9,9 @@ import { Placeholder } from "@tiptap/extension-placeholder";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import classNames from "classnames";
-import DOMPurify from "dompurify";
 import { type KeyboardEvent, useEffect, useMemo, useState } from "react";
+import { prepareDescriptionHtml } from "@web/components/DescriptionEditor/description-links";
 import { Divider } from "@web/components/Divider/Divider";
-
-// Google's description HTML is untrusted input - strip everything but the
-// formatting this editor actually supports. TipTap's own schema (StarterKit
-// with headings/code/blockquote/etc disabled below) is a second filter: any
-// surviving tag it doesn't recognize as a node/mark just becomes plain text.
-// `href` is the only attribute let through - target/rel are forced by the
-// SafeLink mark below regardless of what (if anything) survived on the
-// source tag.
-const sanitizeDescriptionHtml = (html: string): string =>
-  DOMPurify.sanitize(html, {
-    ALLOWED_TAGS: ["p", "br", "b", "strong", "i", "em", "ul", "ol", "li", "a"],
-    ALLOWED_ATTR: ["href"],
-  });
 
 // DOMPurify only runs on the `value` prop at (re)creation - pasting into a
 // live editor goes straight through ProseMirror's own HTML parser instead,
@@ -92,8 +79,9 @@ export const DescriptionEditor = ({
   // on every keystroke (onUpdate → onChange → parent re-render → this prop
   // ticks), for a value TipTap would just discard. Deliberately keyed on
   // resetKey only, matching useEditor's own [resetKey] below.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: resetKey is the intentional editor-identity boundary.
   const initialContent = useMemo(
-    () => sanitizeDescriptionHtml(value),
+    () => prepareDescriptionHtml(value),
     [resetKey],
   );
 
