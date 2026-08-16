@@ -60,6 +60,36 @@ describe("config.constants", () => {
     expect(isStripeConfigured(env)).toBe(false);
   });
 
+  it("maps a complete Compass MCP configuration", () => {
+    const env = parseRawConfig({
+      ...baseRawConfig,
+      mcp: {
+        enabled: true,
+        apiKey: "a".repeat(64),
+        userId: "6a7de1d0404a8072a7dfc514",
+        timeZone: "Europe/Moscow",
+        todoistCalendarName: "Todoist",
+        logCalendarName: "Log",
+      },
+    });
+
+    expect(env.MCP_ENABLED).toBe(true);
+    expect(env.MCP_USER_ID).toBe("6a7de1d0404a8072a7dfc514");
+    expect(env.MCP_TIME_ZONE).toBe("Europe/Moscow");
+  });
+
+  it("rejects an enabled MCP endpoint without credentials", () => {
+    expect(() =>
+      parseConfigFromEnv({ ...validEnv, MCP_ENABLED: "true" }),
+    ).toThrow("MCP requires an API key");
+  });
+
+  it("rejects an invalid MCP timezone", () => {
+    expect(() =>
+      parseConfigFromEnv({ ...validEnv, MCP_TIME_ZONE: "Mars/Olympus" }),
+    ).toThrow("Invalid IANA timezone");
+  });
+
   it("rejects a partial Stripe configuration", () => {
     expect(() =>
       parseConfigFromEnv({

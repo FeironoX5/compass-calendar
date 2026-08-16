@@ -15,4 +15,17 @@ describe("UserMetadataService time format", () => {
       timeFormat: "24-hour",
     });
   });
+
+  it("persists and reads the selected Log calendar", async () => {
+    const logCalendarId = "6a7def3ff9c1fcba778ade26";
+
+    await userMetadataService.updateUserMetadata({
+      userId: "user-1",
+      data: { preferences: { logCalendarId } },
+    });
+
+    await expect(
+      userMetadataService.getUserPreferences("user-1"),
+    ).resolves.toEqual({ logCalendarId });
+  });
 });

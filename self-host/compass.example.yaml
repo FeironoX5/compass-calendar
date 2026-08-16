@@ -48,6 +48,16 @@ supertokens:
 #   priceId: REPLACE_WITH_STRIPE_PRICE_ID
 # Omit this block on self-host. Compass stays fully writable without Stripe.
 
+# Local-only MCP for a dedicated personal agent. Keep the bearer token outside
+# Git and do not expose /api/mcp through a public reverse proxy.
+# mcp:
+#   enabled: true
+#   apiKey: generate-a-random-secret-of-at-least-32-characters
+#   userId: 0123456789abcdef01234567
+#   timeZone: Europe/Moscow
+#   todoistCalendarName: Todoist
+#   logCalendarName: Log
+
 # Compass Sync service — self-host runs the same architecture as Compass
 # Cloud: this is required, not optional. It uses the SAME bundled mongo as
 # `mongo:` above, isolated to its own `compass_sync` database — no separate

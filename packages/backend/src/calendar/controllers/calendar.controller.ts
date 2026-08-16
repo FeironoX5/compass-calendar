@@ -65,7 +65,7 @@ const parseAvailabilityQuery = (query: SessionRequest["query"]) => {
 // A sync failure on either call rejects (rather than returning an empty or
 // email-less list) so the browser surfaces a load error and retries, instead
 // of silently hiding every calendar.
-const listCalendarsFromSync = async (
+export const listCalendarsFromSync = async (
   userId: string,
 ): Promise<CalendarListResponse> => {
   const client = getSyncServiceClient();

@@ -14,6 +14,7 @@ import { useDisconnectGoogleAccount } from "@web/auth/google/hooks/useDisconnect
 import { useGoogleSyncRefreshSnapshot } from "@web/auth/google/state/google.sync.refresh";
 import {
   selectGoogleSyncConnections,
+  selectLogCalendarId,
   useUserMetadataStore,
 } from "@web/auth/state/user-metadata.store";
 import { useCalendarsQuery } from "@web/calendars/calendar.query";
@@ -42,6 +43,7 @@ import {
   OverlayPanelActionButton,
   OverlayPanelActions,
 } from "@web/components/OverlayPanel/OverlayPanel";
+import { saveLogCalendarPreference } from "@web/settings/log-calendar/log-calendar.preference";
 import {
   selectIsSettingsOpen,
   settingsActions,
@@ -81,6 +83,7 @@ export const SettingsModal: FC = () => {
 
   const { data } = useCalendarsQuery();
   const connections = useUserMetadataStore(selectGoogleSyncConnections);
+  const logCalendarId = useUserMetadataStore(selectLogCalendarId);
   const accountEmailOrder = useConnectedAccountEmails();
   // useDefaultTargetCalendar subscribes to session reconnect overrides, so
   // writableCalendars recomputes when a 410 lands before Sync metadata catches up.
@@ -147,6 +150,11 @@ export const SettingsModal: FC = () => {
             connections={connections}
             resolvedDefault={resolvedDefault}
           />
+          <LogCalendarPicker
+            calendars={writableCalendars}
+            connections={connections}
+            selectedId={logCalendarId}
+          />
           <AccountsSection
             confirmingId={confirmingId}
             connections={connections}
@@ -177,6 +185,61 @@ export const SettingsModal: FC = () => {
         </div>
       </div>
     </OverlayPanel>
+  );
+};
+
+interface LogCalendarPickerProps {
+  calendars: Calendar[];
+  connections: GoogleSyncConnectionSummary[];
+  selectedId: CalendarId | undefined;
+}
+
+const LogCalendarPicker: FC<LogCalendarPickerProps> = ({
+  calendars,
+  connections,
+  selectedId,
+}) => {
+  if (calendars.length === 0) return null;
+
+  const { groups, ungrouped } = groupCalendarsByAccount(calendars, connections);
+  const fallback =
+    calendars.find((calendar) => calendar.name === "Log") ?? calendars[0];
+  const value = selectedId ?? fallback?.id ?? "";
+
+  return (
+    <div>
+      <label className="mb-1 block text-sm text-text" htmlFor="log-calendar">
+        Log Calendar
+      </label>
+      <select
+        className="c-focus-ring w-full rounded border border-border bg-surface-overlay px-2 py-1 text-sm text-text hover:bg-surface-panel"
+        id="log-calendar"
+        onChange={(event) =>
+          void saveLogCalendarPreference(event.target.value as CalendarId)
+        }
+        value={value}
+      >
+        {groups
+          .filter((group) => group.calendars.length > 0)
+          .map((group) => (
+            <optgroup key={group.accountEmail} label={group.accountEmail}>
+              {group.calendars.map((calendar) => (
+                <option key={calendar.id} value={calendar.id}>
+                  {calendar.name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        {ungrouped.map((calendar) => (
+          <option key={calendar.id} value={calendar.id}>
+            {calendar.name}
+          </option>
+        ))}
+      </select>
+      <p className="mt-1 text-text-muted text-xs">
+        DJ records what you actually did here. Todoist remains read-only.
+      </p>
+    </div>
   );
 };
 

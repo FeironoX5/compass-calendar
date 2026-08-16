@@ -2,9 +2,11 @@ import { loadCompassConfig } from "@core/config/compass.config";
 import { copyStaticAssets } from "./copy-static-assets";
 import { postcssPlugin } from "./plugins/postcss.plugin";
 import { execSync } from "node:child_process";
+import { mkdir, readdir, rm } from "node:fs/promises";
 import path from "node:path";
 
 const config = loadCompassConfig();
+const nodeEnv = config.runtime.nodeEnv || "production";
 
 function getBuildHash(): string {
   const fallbackBuildRef = process.env.COMPASS_BUILD_REF || "self-host";
@@ -42,7 +44,7 @@ const OUTDIR = path.resolve(import.meta.dir, "../../build/web");
 // process.env.NODE_ENV and process.env["NODE_ENV"] are both replaced correctly.
 const define: Record<string, string> = {
   "process.env": JSON.stringify({
-    NODE_ENV: config.runtime.nodeEnv || "production",
+    NODE_ENV: nodeEnv,
     API_BASEURL: config.backend.apiUrl,
     GOOGLE_CLIENT_ID: config.google?.clientId || "",
     POSTHOG_KEY: config.posthog?.key || "",
@@ -55,10 +57,21 @@ const define: Record<string, string> = {
 // biome-ignore lint/suspicious/noConsole: Preserve build progress output.
 console.log(`Building version ${BUILD_VERSION}...`);
 
+// Split chunks are content-addressed while index.js is not. Remove the old
+// graph so an open browser cannot keep loading stale UI from previous builds.
+// Preserve OUTDIR itself because self-hosting may bind-mount that directory.
+await mkdir(OUTDIR, { recursive: true });
+await Promise.all(
+  (await readdir(OUTDIR)).map((entry) =>
+    rm(path.join(OUTDIR, entry), { force: true, recursive: true }),
+  ),
+);
+
 const result = await Bun.build({
   entrypoints: [path.resolve(import.meta.dir, "src/index.tsx")],
   outdir: OUTDIR,
   target: "browser",
+  jsx: { development: nodeEnv !== "production" },
   sourcemap: "external",
   minify: true,
   splitting: true,

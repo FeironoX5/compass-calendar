@@ -14,6 +14,17 @@ import {
 const logger = Logger("app:constants");
 
 const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
+const IanaTimeZoneSchema = z.string().refine(
+  (timeZone) => {
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  { message: "Invalid IANA timezone" },
+);
 
 const ConfigSchema = z
   .object({
@@ -49,6 +60,15 @@ const ConfigSchema = z
     STRIPE_SECRET_KEY: z.string().nonempty().optional(),
     STRIPE_WEBHOOK_SECRET: z.string().nonempty().optional(),
     STRIPE_PRICE_ID: z.string().nonempty().optional(),
+    MCP_ENABLED: z.boolean().default(false),
+    MCP_API_KEY: z.string().min(32).optional(),
+    MCP_USER_ID: z
+      .string()
+      .regex(/^[0-9a-f]{24}$/i)
+      .optional(),
+    MCP_TIME_ZONE: IanaTimeZoneSchema.default("UTC"),
+    MCP_TODOIST_CALENDAR_NAME: z.string().nonempty().default("Todoist"),
+    MCP_LOG_CALENDAR_NAME: z.string().nonempty().default("Log"),
   })
   .strict()
   .superRefine((env, context) => {
@@ -82,6 +102,23 @@ const ConfigSchema = z
           "Stripe configuration requires secretKey, webhookSecret, and priceId together",
         path: ["STRIPE_SECRET_KEY"],
       });
+    }
+
+    if (env.MCP_ENABLED) {
+      if (!env.MCP_API_KEY) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "MCP requires an API key",
+          path: ["MCP_API_KEY"],
+        });
+      }
+      if (!env.MCP_USER_ID) {
+        context.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "MCP requires a Compass user id",
+          path: ["MCP_USER_ID"],
+        });
+      }
     }
   });
 
@@ -122,6 +159,12 @@ export function parseRawConfig(config: CompassConfig): Config {
     STRIPE_SECRET_KEY: nonEmpty(config.stripe?.secretKey),
     STRIPE_WEBHOOK_SECRET: nonEmpty(config.stripe?.webhookSecret),
     STRIPE_PRICE_ID: nonEmpty(config.stripe?.priceId),
+    MCP_ENABLED: config.mcp?.enabled ?? false,
+    MCP_API_KEY: nonEmpty(config.mcp?.apiKey),
+    MCP_USER_ID: nonEmpty(config.mcp?.userId),
+    MCP_TIME_ZONE: nonEmpty(config.mcp?.timeZone),
+    MCP_TODOIST_CALENDAR_NAME: nonEmpty(config.mcp?.todoistCalendarName),
+    MCP_LOG_CALENDAR_NAME: nonEmpty(config.mcp?.logCalendarName),
   });
 }
 
@@ -156,6 +199,12 @@ export function parseConfigFromEnv(
     STRIPE_SECRET_KEY: nonEmpty(rawEnv["STRIPE_SECRET_KEY"]),
     STRIPE_WEBHOOK_SECRET: nonEmpty(rawEnv["STRIPE_WEBHOOK_SECRET"]),
     STRIPE_PRICE_ID: nonEmpty(rawEnv["STRIPE_PRICE_ID"]),
+    MCP_ENABLED: rawEnv["MCP_ENABLED"] === "true",
+    MCP_API_KEY: nonEmpty(rawEnv["MCP_API_KEY"]),
+    MCP_USER_ID: nonEmpty(rawEnv["MCP_USER_ID"]),
+    MCP_TIME_ZONE: nonEmpty(rawEnv["MCP_TIME_ZONE"]),
+    MCP_TODOIST_CALENDAR_NAME: nonEmpty(rawEnv["MCP_TODOIST_CALENDAR_NAME"]),
+    MCP_LOG_CALENDAR_NAME: nonEmpty(rawEnv["MCP_LOG_CALENDAR_NAME"]),
   });
 }
 

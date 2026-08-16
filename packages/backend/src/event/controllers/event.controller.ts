@@ -138,7 +138,10 @@ const listAllFullEvents = async (
 // instances from sync and translate to the browser Event contract.
 // Fail-closed — a sync outage surfaces as an error rather than silently
 // falling back to legacy (which would show a different, stale store).
-const readAllFromSync = async (userId: string, query: EventListQuery) => {
+export const readAllFromSync = async (
+  userId: string,
+  query: EventListQuery,
+) => {
   const client = getSyncServiceClient();
   const calendarIds = await resolveSyncCalendarIds(
     client,
@@ -216,14 +219,17 @@ const submitCommandOrThrow = async (
   return result.value.command;
 };
 
-const createFromSync = async (userId: string, input: CreateEventInput) => {
+export const createFromSync = async (
+  userId: string,
+  input: CreateEventInput,
+) => {
   const client = getSyncServiceClient();
   const { request, responseEvent } = toCreateSubmitRequest(input);
   await submitCommandOrThrow(client, userId, request);
   return responseEvent;
 };
 
-const replaceFromSync = async (
+export const replaceFromSync = async (
   userId: string,
   eventId: string,
   input: ReplaceEventInput,
@@ -249,7 +255,7 @@ const replaceFromSync = async (
   return responseEvent;
 };
 
-const deleteFromSync = async (
+export const deleteFromSync = async (
   userId: string,
   eventId: string,
   input: DeleteEventInput,

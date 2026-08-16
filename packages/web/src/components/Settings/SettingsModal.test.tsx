@@ -6,11 +6,15 @@ import { createTestToastPort } from "@web/__tests__/helpers/web-test-seams";
 import { createStoreWrapper } from "@web/__tests__/render-with-store";
 import { createMockCalendar } from "@web/__tests__/utils/factories/calendar.factory";
 import { AuthApi } from "@web/api/auth.api";
+import { UserApi } from "@web/api/user.api";
 import {
   markAccountReconnectRequired,
   resetGoogleReconnectRequiredForTests,
 } from "@web/auth/google/state/google.reconnect.state";
-import { userMetadataActions } from "@web/auth/state/user-metadata.store";
+import {
+  userMetadataActions,
+  useUserMetadataStore,
+} from "@web/auth/state/user-metadata.store";
 import { calendarQueryKeys } from "@web/calendars/calendar.query";
 import { STORAGE_KEYS } from "@web/common/constants/storage.constants";
 import {
@@ -416,6 +420,29 @@ describe("SettingsModal", () => {
     expect(persistentBrowserStore.get(STORAGE_KEYS.DEFAULT_CALENDAR_ID)).toBe(
       side.id,
     );
+  });
+
+  it("persists the calendar DJ should use as the Log", async () => {
+    const primary = createMockCalendar({ name: "Personal", isPrimary: true });
+    const log = createMockCalendar({ name: "Actual time" });
+    const updateMetadata = spyOn(UserApi, "updateMetadata").mockResolvedValue({
+      preferences: { logCalendarId: log.id },
+    });
+    const user = userEvent.setup({ delay: null });
+    renderSettings({ calendars: [primary, log] });
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Log Calendar" }),
+      log.id,
+    );
+
+    expect(updateMetadata).toHaveBeenCalledWith({
+      preferences: { logCalendarId: log.id },
+    });
+    expect(
+      useUserMetadataStore.getState().current?.preferences?.logCalendarId,
+    ).toBe(log.id);
+    updateMetadata.mockRestore();
   });
 
   it("groups the picker by account even with a single account connected", () => {

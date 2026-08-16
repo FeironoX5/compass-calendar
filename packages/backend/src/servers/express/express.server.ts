@@ -19,6 +19,7 @@ import {
 import { ConfigRoutes } from "@backend/config/config.routes.config";
 import { EventRoutes } from "@backend/event/event.routes.config";
 import { HealthRoutes } from "@backend/health/health.routes.config";
+import { CompassMcpRoutes } from "@backend/mcp/compass-mcp.routes.config";
 import { EventsRoutes } from "@backend/servers/sse/events-stream.routes.config";
 import { UserRoutes } from "@backend/user/user.routes.config";
 import { ZoneRoutes } from "@backend/zone/zone.routes.config";
@@ -48,6 +49,7 @@ export const initExpressServer = () => {
 
   const routes: Array<CommonRoutesConfig> = [];
   routes.push(new HealthRoutes(app));
+  routes.push(new CompassMcpRoutes(app));
   routes.push(new ConfigRoutes(app));
   routes.push(new AuthRoutes(app));
   routes.push(new UserRoutes(app));

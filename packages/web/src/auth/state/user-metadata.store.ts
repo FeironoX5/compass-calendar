@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
+import { type CalendarId } from "@core/types/domain-primitives";
 import {
   DEFAULT_TIME_FORMAT,
   type GoogleConnectionState,
@@ -64,6 +65,23 @@ export const userMetadataActions = {
       false,
       { type: "setTimeFormat" },
     ),
+  setLogCalendarId: (logCalendarId: CalendarId | undefined) =>
+    useUserMetadataStore.setState(
+      (state) => {
+        if (!state.current) return state;
+        return {
+          current: {
+            ...state.current,
+            preferences: {
+              ...state.current.preferences,
+              logCalendarId,
+            },
+          },
+        };
+      },
+      false,
+      { type: "setLogCalendarId" },
+    ),
   clear: () =>
     useUserMetadataStore.setState(initialUserMetadataState, true, {
       type: "clear",
@@ -117,6 +135,10 @@ export const getCurrentTimeFormat = (): TimeFormat =>
 
 export const useTimeFormat = (): TimeFormat =>
   useUserMetadataStore(selectTimeFormat);
+
+export const selectLogCalendarId = (
+  state: UserMetadataState,
+): CalendarId | undefined => state.current?.preferences?.logCalendarId;
 
 /**
  * Selects the unified Google connection state computed by the server.

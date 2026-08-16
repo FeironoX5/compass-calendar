@@ -1,5 +1,9 @@
 import mergeWith from "lodash/mergeWith";
-import { type UserMetadata } from "@core/types/user.types";
+import {
+  type UserMetadata,
+  type UserPreferences,
+  UserPreferencesSchema,
+} from "@core/types/user.types";
 import { getUserMetadataStore } from "@backend/auth/ports/supertokens.registry";
 import {
   type GoogleConnectionFromSync,
@@ -48,6 +52,11 @@ class UserMetadataService {
     return resolveGoogleConnectionFromSync(client, toSyncPrincipal(userId));
   };
 
+  getUserPreferences = async (userId: string): Promise<UserPreferences> => {
+    const metadata = await this.getStoredUserMetadata(userId);
+    return UserPreferencesSchema.parse(metadata.preferences ?? {});
+  };
+
   /*
    * updateUserMetadata
    *
@@ -70,6 +79,10 @@ class UserMetadataService {
     const cleanData = hasLegacyEmailUpdatesMetadata(data)
       ? removeLegacyEmailUpdatesMetadata(data)
       : data;
+
+    if (cleanData.preferences !== undefined) {
+      UserPreferencesSchema.partial().parse(cleanData.preferences);
+    }
 
     const update = mergeWith(value, cleanData) as UserMetadata;
 

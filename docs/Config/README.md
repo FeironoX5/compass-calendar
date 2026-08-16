@@ -101,3 +101,18 @@ database and must not share the backend's database user/data.
 | `stripe.secretKey` | No | Stripe secret (`sk_test_...` is fine on staging). All three Stripe keys are required together; omit the whole `stripe:` block on self-host. |
 | `stripe.webhookSecret` | No | Stripe webhook signing secret. |
 | `stripe.priceId` | No | Stripe Price id for the $7.99/month plan. |
+
+## Local MCP
+
+The optional `mcp` block enables the loopback-only DJ endpoint at
+`POST /api/mcp`. See [Compass MCP](../backend/compass-mcp.md) for its security
+and write boundaries.
+
+| key | Required when enabled | Description |
+|---|---|---|
+| `mcp.enabled` | Yes | Set `true` to register the endpoint. |
+| `mcp.apiKey` | Yes | Random bearer token of at least 32 characters. Keep it outside Git. |
+| `mcp.userId` | Yes | Fixed 24-character Compass user ID used for every tool call. |
+| `mcp.timeZone` | Yes | IANA timezone used to interpret local dates. |
+| `mcp.todoistCalendarName` | No | Todoist calendar bootstrap name; defaults to `Todoist`. |
+| `mcp.logCalendarName` | No | Log bootstrap name before Settings saves a calendar ID; defaults to `Log`. |

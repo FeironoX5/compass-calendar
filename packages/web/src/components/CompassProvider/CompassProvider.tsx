@@ -8,7 +8,7 @@ import { queryClient as defaultQueryClient } from "@web/api/query-client";
 import { SessionProvider } from "@web/auth/compass/session/SessionProvider";
 import { getPosthogClient } from "@web/auth/posthog/posthog.bootstrap";
 import { PostHogProvider } from "@web/auth/posthog/posthog-react";
-import { ENV_WEB } from "@web/common/constants/env.constants";
+import { ENV_WEB, IS_DEV } from "@web/common/constants/env.constants";
 import { useEscapeToDismissToast } from "@web/common/utils/toast/useEscapeToDismissToast";
 import { AboutModal } from "@web/components/About/AboutModal";
 import { DeleteAccountConfirmationProvider } from "@web/components/DeleteAccountConfirmation/DeleteAccountConfirmationProvider";
@@ -78,7 +78,7 @@ export const CompassRequiredProviders = ({
         </GoogleOAuthProvider>
       </SessionProvider>
     </HotkeysProvider>
-    <ReactQueryDevtools initialIsOpen={false} />
+    {IS_DEV ? <ReactQueryDevtools initialIsOpen={false} /> : null}
   </QueryClientProvider>
 );
 

@@ -1,5 +1,6 @@
 import type SupertokensUserMetadata from "supertokens-node/recipe/usermetadata";
 import { z } from "zod/v4";
+import { CalendarIdSchema } from "./domain-primitives";
 import { type WithId } from "./type.utils";
 
 export const TimeFormatSchema = z.enum(["12-hour", "24-hour"]);
@@ -8,6 +9,7 @@ export const DEFAULT_TIME_FORMAT: TimeFormat = "12-hour";
 
 export const UserPreferencesSchema = z.object({
   timeFormat: TimeFormatSchema.optional(),
+  logCalendarId: CalendarIdSchema.optional(),
 });
 export type UserPreferences = z.infer<typeof UserPreferencesSchema>;
 

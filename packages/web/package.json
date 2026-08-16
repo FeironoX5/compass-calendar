@@ -58,7 +58,7 @@
     "typescript": "^7.0.2"
   },
   "scripts": {
-    "build": "bun run build.ts",
+    "build": "NODE_ENV=production bun run build.ts",
     "dev": "bun run dev.ts"
   }
 }

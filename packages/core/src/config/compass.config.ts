@@ -4,6 +4,17 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const optionalString = z.string().nullish();
+const IanaTimeZoneSchema = z.string().refine(
+  (timeZone) => {
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone });
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  { message: "Invalid IANA timezone" },
+);
 
 const CompassConfigSchema = z
   .object({
@@ -64,6 +75,16 @@ const CompassConfigSchema = z
         secretKey: optionalString,
         webhookSecret: optionalString,
         priceId: optionalString,
+      })
+      .nullish(),
+    mcp: z
+      .object({
+        enabled: z.boolean(),
+        apiKey: z.string().min(32),
+        userId: z.string().regex(/^[0-9a-f]{24}$/i),
+        timeZone: IanaTimeZoneSchema,
+        todoistCalendarName: z.string().trim().min(1).default("Todoist"),
+        logCalendarName: z.string().trim().min(1).default("Log"),
       })
       .nullish(),
     // Compass Sync service configuration. Every deployment runs Sync (self-host

@@ -22,6 +22,7 @@ Backend routes are registered from
 | Area | Source | Notes |
 | --- | --- | --- |
 | Health | `packages/backend/src/health/health.routes.config.ts` | `GET /api/health` is unauthenticated and checks Mongo reachability. |
+| DJ MCP | `packages/backend/src/mcp/compass-mcp.routes.config.ts` | Local-only bearer-authenticated MCP at `POST /api/mcp`; Todoist reads and Log-only writes. |
 | Config | `packages/backend/src/config/config.routes.config.ts` | Public runtime config used by the web app. |
 | Auth | `packages/backend/src/auth/auth.routes.config.ts` | Compass-owned auth helpers and authenticated Google connect. SuperTokens also mounts recipe routes under `/api`. |
 | User | `packages/backend/src/user/user.routes.config.ts` | Profile and metadata for the active session. |
@@ -86,5 +87,6 @@ Primary files:
 
 - [Backend Request Flow](./backend-request-flow.md)
 - [Backend Error Handling](./backend-error-handling.md)
+- [Compass MCP](./compass-mcp.md)
 - [Config](../Config/README.md#sync-service)
 - [Google Sync And SSE Flow](../features/google-sync-and-sse-flow.md)
