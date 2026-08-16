@@ -414,6 +414,24 @@ describe("self-host helper", () => {
     );
   });
 
+  it("requires Sync readiness when the sync profile is active", () => {
+    const helper = readRepoFile("self-host/compass");
+    const healthBlock = helper.slice(
+      helper.indexOf("check_health()"),
+      helper.indexOf("wait_for_health()"),
+    );
+
+    expect(helper).toContain(
+      "SYNC_HEALTH_URL=" +
+        "$" +
+        "{COMPASS_SYNC_HEALTH_URL:-http://localhost:$" +
+        "{SYNC_PORT:-3010}/health/ready}",
+    );
+    expect(healthBlock).toContain('check_url "$HEALTH_URL"');
+    expect(healthBlock).toContain("*,sync,*)");
+    expect(healthBlock).toContain('check_url "$SYNC_HEALTH_URL"');
+  });
+
   it("updates in place with compose wait", () => {
     const helper = readRepoFile("self-host/compass");
 

@@ -22,6 +22,7 @@ ENV_LOADED=0
 PROJECT_NAME=$(basename "$INSTALL_DIR")
 APP_URL=http://localhost:9080
 HEALTH_URL=http://localhost:3000/api/health
+SYNC_HEALTH_URL=http://localhost:3010/health/ready
 
 [ -f "$CONFIG_HELPER_FILE" ] || {
   printf '%s\n' "Compass: Missing config helper: $CONFIG_HELPER_FILE. Run ./compass update or reinstall Compass." >&2
@@ -85,6 +86,7 @@ set_compose_env() {
   export WEB_PORT="$(strip_quotes "$(read_config_value web.port)")"
   export PORT="$(strip_quotes "$(read_config_value backend.port)")"
   export SYNC_PORT="$(strip_quotes "$(read_config_value sync.port)")"
+  SYNC_HEALTH_URL=${COMPASS_SYNC_HEALTH_URL:-http://localhost:${SYNC_PORT:-3010}/health/ready}
   export MONGO_INITDB_ROOT_USERNAME="$(strip_quotes "$(read_config_value mongo.username)")"
   export MONGO_INITDB_ROOT_PASSWORD="$(strip_quotes "$(read_config_value mongo.password)")"
   export MONGO_REPLICA_SET_KEY="$(strip_quotes "$(read_config_value mongo.replicaSetKey)")"
@@ -120,18 +122,29 @@ compose() {
   docker compose --project-name "$PROJECT_NAME" -f "$COMPOSE_FILE" "$@"
 }
 
-check_health() {
+check_url() {
+  check_target_url=$1
+
   if command -v curl >/dev/null 2>&1; then
-    curl -fsS "$HEALTH_URL" >/dev/null 2>&1
+    curl -fsS "$check_target_url" >/dev/null 2>&1
     return $?
   fi
 
   if command -v wget >/dev/null 2>&1; then
-    wget -q -O /dev/null "$HEALTH_URL" >/dev/null 2>&1
+    wget -q -O /dev/null "$check_target_url" >/dev/null 2>&1
     return $?
   fi
 
   fail "curl or wget is required to check backend health."
+}
+
+check_health() {
+  check_url "$HEALTH_URL" || return $?
+
+  case ",${COMPOSE_PROFILES:-}," in
+    *,sync,*) check_url "$SYNC_HEALTH_URL" ;;
+    *) return 0 ;;
+  esac
 }
 
 wait_for_health() {
@@ -171,7 +184,7 @@ start_stack() {
   if wait_for_health; then
     info "Compass is running at $APP_URL"
   else
-    fail "Compass started, but the backend health check did not pass. Run './compass logs' for details."
+    fail "Compass started, but the stack health check did not pass. Run './compass logs' for details."
   fi
 }
 
@@ -180,7 +193,7 @@ rebuild_stack() {
   if wait_for_health; then
     info "Compass is running at $APP_URL"
   else
-    fail "Compass built, but the backend health check did not pass. Run './compass logs' for details."
+    fail "Compass built, but the stack health check did not pass. Run './compass logs' for details."
   fi
 }
 
@@ -211,7 +224,7 @@ case $command_name in
     if wait_for_health; then
       info "Compass is running at $APP_URL"
     else
-      fail "Compass restarted, but the backend health check did not pass. Run './compass logs' for details."
+      fail "Compass restarted, but the stack health check did not pass. Run './compass logs' for details."
     fi
     ;;
   rebuild)
@@ -239,7 +252,7 @@ case $command_name in
     else
       compose ps -a >&2 || true
       compose logs --tail=100 mongo backend sync >&2 || true
-      fail "Compass updated, but the backend health check did not pass. Run './compass logs' for details."
+      fail "Compass updated, but the stack health check did not pass. Run './compass logs' for details."
     fi
     ;;
   open)
